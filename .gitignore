@@ -1,0 +1,20 @@
+.gradle/
+build/
+app/build/
+.kotlin/
+local.properties
+*.hprof
+captures/
+
+# Artefactos de build y binarios grandes (usar GitHub Releases)
+*.apk
+*.idsig
+
+# Respaldos locales sensibles (no publicar)
+backup-run-keys*.txt
+
+# Keystores / signing (no publicar)
+*.jks
+*.keystore
+*.pepk
+keystore.properties

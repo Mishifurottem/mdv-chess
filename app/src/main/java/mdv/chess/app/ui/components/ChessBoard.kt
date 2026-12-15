@@ -1,0 +1,317 @@
+package mdv.chess.app.ui.components
+
+import android.graphics.Paint
+import android.graphics.Typeface
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
+import mdv.chess.app.ui.chess.BoardPalette
+import mdv.chess.app.ui.chess.PieceSet
+import mdv.chess.app.ui.chess.PieceSets
+import mdv.chess.app.ui.chess.isWhitePiece
+import mdv.chess.app.ui.chess.pieceGlyph
+import mdv.chess.core.MoveGeneratorKt
+import mdv.chess.core.Position
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
+
+/**
+ * Tablero 8x8 dibujado en un único Canvas (una sola capa de layout):
+ * casillas, resaltados, piezas, coordenadas, jaque y flecha. Tocar se resuelve con
+ * pointerInput, y la pieza movida se anima 160 ms entre casillas.
+ */
+@Composable
+fun ChessBoard(
+    position: Position,
+    palette: BoardPalette,
+    modifier: Modifier = Modifier,
+    selected: Int? = null,
+    targets: Set<Int> = emptySet(),
+    lastMove: Pair<Int, Int>? = null,
+    flipped: Boolean = false,
+    showCoordinates: Boolean = true,
+    pieceSet: PieceSet = PieceSets[0],
+    showArrow: Boolean = false,
+    onSquare: (Int) -> Unit = {},
+) {
+    val cs = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(10.dp)
+
+    // El jaque exige generación de movimientos: se calcula una sola vez por posición.
+    val checkedKing = remember(position) {
+        if (MoveGeneratorKt.isInCheck(position)) position.kingSquare(position.isWhiteTurn()) else -1
+    }
+    val glyphs = remember(position, pieceSet) {
+        List(64) { sq ->
+            val piece = position.pieceAt(sq)
+            if (piece == '.') "" else pieceGlyph(piece, pieceSet)
+        }
+    }
+
+    val piecePaint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER } }
+    val coordPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
+    val progress = remember { Animatable(1f) }
+    val selectProgress = remember { Animatable(0f) }
+    val targetsProgress = remember { Animatable(0f) }
+    val checkProgress = remember { Animatable(0f) }
+
+    // Deslizamiento de la pieza: 240 ms con easing suave.
+    LaunchedEffect(lastMove) {
+        if (lastMove != null) {
+            progress.snapTo(0f)
+            progress.animateTo(1f, animationSpec = tween(320, easing = FastOutSlowInEasing))
+        }
+    }
+
+    // "Levantar" la pieza seleccionada.
+    LaunchedEffect(selected) {
+        selectProgress.animateTo(
+            if (selected != null) 1f else 0f,
+            animationSpec = tween(190, easing = FastOutSlowInEasing),
+        )
+    }
+
+    // Aparición de destinos legales.
+    LaunchedEffect(targets) {
+        if (targets.isEmpty()) {
+            targetsProgress.animateTo(0f, tween(120))
+        } else {
+            targetsProgress.snapTo(0f)
+            targetsProgress.animateTo(1f, tween(210, easing = FastOutSlowInEasing))
+        }
+    }
+
+    // Pulso del rey en jaque.
+    LaunchedEffect(checkedKing) {
+        if (checkedKing >= 0) {
+            checkProgress.snapTo(0f)
+            checkProgress.animateTo(1f, tween(320, easing = FastOutSlowInEasing))
+        } else {
+            checkProgress.snapTo(0f)
+        }
+    }
+
+    Canvas(
+        modifier
+            .aspectRatio(1f)
+            .clip(shape)
+            .border(1.dp, cs.outline.copy(alpha = 0.8f), shape)
+            .pointerInput(flipped) {
+                detectTapGestures { offset ->
+                    val side = size.width / 8f
+                    val col = (offset.x / side).toInt().coerceIn(0, 7)
+                    val row = (offset.y / side).toInt().coerceIn(0, 7)
+                    val square = if (flipped) {
+                        row * 8 + (7 - col)
+                    } else {
+                        (7 - row) * 8 + col
+                    }
+                    onSquare(square)
+                }
+            },
+    ) {
+        val side = size.width / 8f
+        val animation = progress.value
+        val moving = if (lastMove != null && animation < 1f) lastMove else null
+
+        fun centerOf(square: Int): Offset {
+            val rank = square / 8
+            val file = square % 8
+            val row = if (flipped) rank else 7 - rank
+            val col = if (flipped) 7 - file else file
+            return Offset((col + 0.5f) * side, (row + 0.5f) * side)
+        }
+
+        // 1) Casillas base
+        for (displayRow in 0 until 8) {
+            for (displayCol in 0 until 8) {
+                val isLight = (displayRow + displayCol) % 2 == 0
+                drawRect(
+                    color = if (isLight) palette.light else palette.dark,
+                    topLeft = Offset(displayCol * side, displayRow * side),
+                    size = Size(side, side),
+                )
+            }
+        }
+
+        // 2) Resaltados (una pasada, sin nodos extra)
+        fun highlight(square: Int, color: Color, radiusFraction: Float = 0f) {
+            val rank = square / 8
+            val file = square % 8
+            val row = if (flipped) rank else 7 - rank
+            val col = if (flipped) 7 - file else file
+            val topLeft = Offset(col * side, row * side)
+            if (radiusFraction > 0f) {
+                drawCircle(
+                    color = color,
+                    radius = side * radiusFraction,
+                    center = Offset(topLeft.x + side / 2, topLeft.y + side / 2),
+                )
+            } else {
+                drawRect(color = color, topLeft = topLeft, size = Size(side, side))
+            }
+        }
+        lastMove?.let {
+            highlight(it.first, cs.secondary.copy(alpha = 0.22f))
+            highlight(it.second, cs.secondary.copy(alpha = 0.22f))
+        }
+        selected?.let {
+            highlight(it, cs.primary.copy(alpha = 0.40f))
+            drawCircle(
+                color = cs.primary.copy(alpha = 0.45f + 0.35f * selectProgress.value),
+                radius = side * (0.36f + 0.05f * selectProgress.value),
+                center = centerOf(it),
+                style = Stroke(width = side * 0.035f),
+            )
+        }
+        if (checkedKing >= 0) {
+            highlight(checkedKing, cs.error.copy(alpha = 0.25f + 0.30f * checkProgress.value))
+        }
+        val targetAlpha = targetsProgress.value
+        targets.forEach { target ->
+            val occupied = position.pieceAt(target) != '.'
+            if (occupied) {
+                val rank = target / 8
+                val file = target % 8
+                val row = if (flipped) rank else 7 - rank
+                val col = if (flipped) 7 - file else file
+                drawCircle(
+                    color = Color(0xFF04120B).copy(alpha = 0.35f * targetAlpha),
+                    radius = side * 0.46f,
+                    center = Offset((col + 0.5f) * side, (row + 0.5f) * side),
+                    style = Stroke(width = side * 0.08f),
+                )
+            } else {
+                highlight(
+                    target,
+                    Color(0xFF04120B).copy(alpha = 0.30f * targetAlpha),
+                    radiusFraction = 0.14f * targetAlpha,
+                )
+            }
+        }
+
+        // 3) Piezas (texto nativo, sin nodos de texto por casilla)
+        piecePaint.typeface = Typeface.DEFAULT
+        for (sq in 0..63) {
+            val glyph = glyphs[sq]
+            if (glyph.isEmpty()) continue
+            if (moving != null && sq == moving.second) continue
+            piecePaint.textSize = side * 0.72f * if (sq == selected) (1f + 0.08f * selectProgress.value) else 1f
+            val rank = sq / 8
+            val file = sq % 8
+            val row = if (flipped) rank else 7 - rank
+            val col = if (flipped) 7 - file else file
+            val white = position.pieceAt(sq).isUpperCase()
+            piecePaint.color = if (white) android.graphics.Color.rgb(248, 251, 249) else android.graphics.Color.rgb(14, 19, 22)
+            piecePaint.setShadowLayer(
+                side * 0.03f,
+                0f,
+                side * 0.02f,
+                if (white) android.graphics.Color.argb(140, 0, 0, 0) else android.graphics.Color.argb(70, 255, 255, 255),
+            )
+            val cx = (col + 0.5f) * side
+            val cy = (row + 0.5f) * side - (piecePaint.ascent() + piecePaint.descent()) / 2f
+            drawContext.canvas.nativeCanvas.drawText(glyph, cx, cy, piecePaint)
+        }
+
+        // 4) Pieza en movimiento
+        if (moving != null) {
+            piecePaint.textSize = side * 0.72f
+            val from = centerOf(moving.first)
+            val to = centerOf(moving.second)
+            val cx = from.x + (to.x - from.x) * animation
+            val cy = from.y + (to.y - from.y) * animation
+            val glyph = glyphs.getOrNull(moving.second).orEmpty()
+            val white = position.pieceAt(moving.second).isUpperCase()
+            piecePaint.color = if (white) android.graphics.Color.rgb(248, 251, 249) else android.graphics.Color.rgb(14, 19, 22)
+            piecePaint.setShadowLayer(side * 0.03f, 0f, side * 0.02f, android.graphics.Color.argb(140, 0, 0, 0))
+            drawContext.canvas.nativeCanvas.drawText(
+                glyph,
+                cx,
+                cy - (piecePaint.ascent() + piecePaint.descent()) / 2f,
+                piecePaint,
+            )
+        }
+
+        // 5) Coordenadas
+        if (showCoordinates) {
+            coordPaint.textSize = side * 0.16f
+            coordPaint.typeface = Typeface.MONOSPACE
+            for (displayRow in 0 until 8) {
+                for (displayCol in 0 until 8) {
+                    val isLight = (displayRow + displayCol) % 2 == 0
+                    val coordColor = if (isLight) palette.dark else palette.light
+                    coordPaint.color = android.graphics.Color.argb(
+                        240,
+                        (coordColor.red * 255).toInt(),
+                        (coordColor.green * 255).toInt(),
+                        (coordColor.blue * 255).toInt(),
+                    )
+                    val rank = if (flipped) displayRow else 7 - displayRow
+                    val file = if (flipped) 7 - displayCol else displayCol
+                    if (displayCol == 0) {
+                        coordPaint.textAlign = Paint.Align.LEFT
+                        drawContext.canvas.nativeCanvas.drawText(
+                            "${rank + 1}",
+                            displayCol * side + side * 0.05f,
+                            displayRow * side + side * 0.18f,
+                            coordPaint,
+                        )
+                    }
+                    if (displayRow == 7) {
+                        coordPaint.textAlign = Paint.Align.RIGHT
+                        drawContext.canvas.nativeCanvas.drawText(
+                            ('a' + file).toString(),
+                            displayCol * side + side * 0.95f,
+                            displayRow * side + side * 0.95f,
+                            coordPaint,
+                        )
+                    }
+                }
+            }
+        }
+
+        // 6) Flecha del último movimiento
+        if (showArrow && lastMove != null && moving == null) {
+            val from = centerOf(lastMove.first)
+            val to = centerOf(lastMove.second)
+            val color = cs.primary.copy(alpha = 0.75f)
+            val stroke = side * 0.10f
+            val head = side * 0.28f
+            val angle = atan2(to.y - from.y, to.x - from.x)
+            val end = Offset(to.x - cos(angle) * head * 0.6f, to.y - sin(angle) * head * 0.6f)
+            drawLine(color, from, end, strokeWidth = stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            val left = Offset(to.x - cos(angle - 0.5f) * head, to.y - sin(angle - 0.5f) * head)
+            val right = Offset(to.x - cos(angle + 0.5f) * head, to.y - sin(angle + 0.5f) * head)
+            val path = Path().apply {
+                moveTo(to.x, to.y)
+                lineTo(left.x, left.y)
+                lineTo(right.x, right.y)
+                close()
+            }
+            drawPath(path, color)
+        }
+    }
+}
