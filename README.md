@@ -15,19 +15,6 @@ Ajedrez para Android, **100 % local**: sin cuentas, sin conexión y sin telemetr
 - **Biblioteca:** guardar y abrir partidas (PGN) y posiciones (FEN).
 - **Ajustes:** tema, piezas, tablero y preferencias.
 
-## Capturas
-
-<p align="center">
-  <img src="screenshots/imagen_1.jpeg" width="32%" />
-  <img src="screenshots/imagen_2.jpeg" width="32%" />
-  <img src="screenshots/imagen_3.jpeg" width="32%" />
-</p>
-<p align="center">
-  <img src="screenshots/imagen_4.jpeg" width="32%" />
-  <img src="screenshots/imagen_5.jpeg" width="32%" />
-  <img src="screenshots/imagen_6.jpeg" width="32%" />
-</p>
-
 ## Instalar
 
 Descarga el APK desde [Releases](https://github.com/Mishifurottem/mdv-chess/releases/tag/v0.3.0-alpha) e instálalo en tu dispositivo Android.
