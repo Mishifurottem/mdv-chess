@@ -4,6 +4,8 @@
 
 **Ajedrez para Android, local y sin distracciones.**
 
+<img src="app/src/main/res/drawable/ic_launcher_photo.jpg" alt="MDV Chess" width="120" style="border-radius: 24px; margin: 10px 0;" />
+
 <p>
   <a href="https://github.com/Mishifurottem/mdv-chess/releases/tag/v0.3.0-alpha">
     <img src="https://img.shields.io/badge/Release-v0.3.0--alpha-2ea44f?style=for-the-badge" alt="Release" />
