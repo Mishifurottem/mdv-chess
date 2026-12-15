@@ -102,6 +102,21 @@ o `tools/run-phone.sh`.
 sh tools/core-check.sh            # 31 comprobaciones del núcleo + perft
 ```
 
+## Verificar descarga
+
+Antes de instalar, comprueba que el APK descargado es el mismo publicado en el
+[Release](https://github.com/Mishifurottem/mdv-chess/releases/tag/v0.3.0-alpha):
+
+```sh
+# Integridad (el archivo es idéntico bit a bit al publicado)
+sha256sum -c MDV-Chess-0.3.0-alpha-release.apk.sha256
+
+# Autenticidad (firmado con la clave de release del proyecto)
+apksigner verify --print-certs MDV-Chess-0.3.0-alpha-release.apk
+```
+
+Si el SHA-256 no coincide o la firma no es válida, no instales el APK.
+
 ## Créditos
 
 Mishifu.
