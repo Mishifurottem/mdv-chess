@@ -1,9 +1,11 @@
 # MDV Chess
 
-Ajedrez para Android, **100 % local**: sin cuentas, sin conexión y sin telemetría.
+Ajedrez para Android, ligero y **100% local**.  
+Abre, juega, analiza. Sin cuentas. Sin conexión. Sin ruido.
 
-- **Paquete:** `mdv.chess.app`
+- **Android:** 8.0+ (API 26+)
 - **Versión:** 0.3.0-alpha
+- **Paquete:** `mdv.chess.app`
 - **Licencia:** Apache-2.0 (`LICENSE`)
 - **Autor:** Mishifu
 
