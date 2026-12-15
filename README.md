@@ -20,19 +20,24 @@
 
 ## Capturas
 
-<div align="center">
+<div align="center" style="padding: 8px;">
 
-![MDV Chess - Home](capturas/imagen_1.jpeg)
-![MDV Chess - Play](capturas/imagen_2.jpeg)
-![MDV Chess - Analyze](capturas/imagen_3.jpeg)
-![MDV Chess - Train](capturas/imagen_4.jpeg)
-![MDV Chess - Library](capturas/imagen_5.jpeg)
-![MDV Chess - Settings](capturas/imagen_6.jpeg)
-![MDV Chess - Puzzle](capturas/imagen_7.jpeg)
-![MDV Chess - Puzzle](capturas/imagen_8.jpeg)
-![MDV Chess - Library list](capturas/imagen_8.jpeg)
-![MDV Chess - Menu](capturas/imagen_10.jpeg)
-![MDV Chess - End](capturas/imagen_11.jpeg)
+<!-- Grid: 5 images per row -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; width: 100%; max-width: 800px; margin: 0 auto;">
+
+<img src="capturas/imagen_1.jpeg" alt="MDV Chess - Home" style="width:100%; height:auto; border-radius: 8px; object-fit: cover;" />
+<img src="capturas/imagen_2.jpeg" alt="MDV Chess - Play" style="width:100%; height:auto; border-radius: 8px; object-fit: cover;" />
+<img src="capturas/imagen_3.jpeg" alt="MDV Chess - Analyze" style="width:100%; height:auto; border-radius: 8px; object-fit: cover;" />
+<img src="capturas/imagen_4.jpeg" alt="MDV Chess - Train" style="width:100%; height:auto; border-radius: 8px; object-fit: cover;" />
+<img src="capturas/imagen_5.jpeg" alt="MDV Chess - Library" style="width:100%; height:auto; border-radius: 8px; object-fit: cover;" />
+<img src="capturas/imagen_6.jpeg" alt="MDV Chess - Settings" style="width:100%; height:auto; border-radius: 8px; object-fit: cover;" />
+<img src="capturas/imagen_7.jpeg" alt="MDV Chess - Puzzle" style="width:100%; height:auto; border-radius: 8px; object-fit: cover;" />
+<img src="capturas/imagen_8.jpeg" alt="MDV Chess - Puzzle" style="width:100%; height:auto; border-radius: 8px; object-fit: cover;" />
+<img src="capturas/imagen_9.jpeg" alt="MDV Chess - Library list" style="width:100%; height:auto; border-radius: 8px; object-fit: cover;" />
+<img src="capturas/imagen_10.jpeg" alt="MDV Chess - Menu" style="width:100%; height:auto; border-radius: 8px; object-fit: cover;" />
+<img src="capturas/imagen_11.jpeg" alt="MDV Chess - End" style="width:100%; height:auto; border-radius: 8px; object-fit: cover;" />
+
+</div>
 
 </div>
 
