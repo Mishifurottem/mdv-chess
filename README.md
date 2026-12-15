@@ -20,52 +20,90 @@
 
 ## Capturas
 
-<div align="center" style="text-align: center;">
+<div align="center">
 
-<!-- 11 imágenes en filas de 3 cajones -->
-<!-- display: inline-block + width: 30% = 3 por fila -->
-<span style="display: inline-block; width: 30%; margin: 4px;">
-  <img src="capturas/imagen_1.jpeg" alt="MDV Chess - Home" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-</span>
-<span style="display: inline-block; width: 30%; margin: 4px;">
-  <img src="capturas/imagen_2.jpeg" alt="MDV Chess - Play" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-</span>
-<span style="display: inline-block; width: 30%; margin: 4px;">
-  <img src="capturas/imagen_3.jpeg" alt="MDV Chess - Analyze" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-</span>
+<!-- Tabla HTML: 3 columnas por fila -->
+<table style="width: 100%; max-width: 900px; border-collapse: collapse; margin: 10px auto;">
+  <tbody>
+    <tr>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/imagen_1.jpeg" target="_blank">
+          <img src="capturas/imagen_1.jpeg" alt="MDV Chess - Home" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+        </a>
+        <br><sub>Home</sub>
+      </td>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/imagen_2.jpeg" target="_blank">
+          <img src="capturas/imagen_2.jpeg" alt="MDV Chess - Play" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+        </a>
+        <br><sub>Play</sub>
+      </td>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/imagen_3.jpeg" target="_blank">
+          <img src="capturas/imagen_3.jpeg" alt="MDV Chess - Analyze" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+        </a>
+        <br><sub>Analyze</sub>
+      </td>
+    </tr>
+    <tr>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/imagen_4.jpeg" target="_blank">
+          <img src="capturas/imagen_4.jpeg" alt="MDV Chess - Train" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+        </a>
+        <br><sub>Train</sub>
+      </td>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/imagen_5.jpeg" target="_blank">
+          <img src="capturas/imagen_5.jpeg" alt="MDV Chess - Library" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+        </a>
+        <br><sub>Library</sub>
+      </td>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/imagen_6.jpeg" target="_blank">
+          <img src="capturas/imagen_6.jpeg" alt="MDV Chess - Settings" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+        </a>
+        <br><sub>Settings</sub>
+      </td>
+    </tr>
+    <tr>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/imagen_7.jpeg" target="_blank">
+          <img src="capturas/imagen_7.jpeg" alt="MDV Chess - Puzzle" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+        </a>
+        <br><sub>Puzzle</sub>
+      </td>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/imagen_8.jpeg" target="_blank">
+          <img src="capturas/imagen_8.jpeg" alt="MDV Chess - Library list" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+        </a>
+        <br><sub>Library list</sub>
+      </td>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/imagen_9.jpeg" target="_blank">
+          <img src="capturas/imagen_9.jpeg" alt="MDV Chess - Menu" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+        </a>
+        <br><sub>Menu</sub>
+      </td>
+    </tr>
+    <tr>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/imagen_10.jpeg" target="_blank">
+          <img src="capturas/imagen_10.jpeg" alt="MDV Chess - Menu" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+        </a>
+        <br><sub>Menu</sub>
+      </td>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/imagen_11.jpeg" target="_blank">
+          <img src="capturas/imagen_11.jpeg" alt="MDV Chess - End" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+        </a>
+        <br><sub>End</sub>
+      </td>
+      <td style="width: 33%; padding: 4px; text-align: center;">&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
 
-<br />
-
-<span style="display: inline-block; width: 30%; margin: 4px;">
-  <img src="capturas/imagen_4.jpeg" alt="MDV Chess - Train" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-</span>
-<span style="display: inline-block; width: 30%; margin: 4px;">
-  <img src="capturas/imagen_5.jpeg" alt="MDV Chess - Library" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-</span>
-<span style="display: inline-block; width: 30%; margin: 4px;">
-  <img src="capturas/imagen_6.jpeg" alt="MDV Chess - Settings" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
 </div>
-
-<br />
-
-<span style="display: inline-block; width: 30%; margin: 4px;">
-  <img src="capturas/imagen_7.jpeg" alt="MDV Chess - Puzzle" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-</span>
-<span style="display: inline-block; width: 30%; margin: 4px;">
-  <img src="capturas/imagen_8.jpeg" alt="MDV Chess - Library list" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-</span>
-<span style="display: inline-block; width: 30%; margin: 4px;">
-  <img src="capturas/imagen_9.jpeg" alt="MDV Chess - Menu" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-</div>
-
-<br />
-
-<span style="display: inline-block; width: 30%; margin: 4px;">
-  <img src="capturas/imagen_10.jpeg" alt="MDV Chess - Menu" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-</span>
-<span style="display: inline-block; width: 30%; margin: 4px;">
-  <img src="capturas/imagen_11.jpeg" alt="MDV Chess - End" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-</p>
 
 <p align="center">
   <sub>11 capturas en filas de 3 cajones cada una (3+3+3+2)</sub>
