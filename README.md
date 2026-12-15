@@ -22,17 +22,17 @@
 
 <div align="center">
 
-<img src="capturas/imagen_1.jpeg" alt="MDV Chess - Home" width="18%" style="margin: 2px;" />
-<img src="capturas/imagen_2.jpeg" alt="MDV Chess - Play" width="18%" style="margin: 2px;" />
-<img src="capturas/imagen_3.jpeg" alt="MDV Chess - Analyze" width="18%" style="margin: 2px;" />
-<img src="capturas/imagen_4.jpeg" alt="MDV Chess - Train" width="18%" style="margin: 2px;" />
-<img src="capturas/imagen_5.jpeg" alt="MDV Chess - Library" width="18%" style="margin: 2px;" />
-<img src="capturas/imagen_6.jpeg" alt="MDV Chess - Settings" width="18%" style="margin: 2px;" />
-<img src="capturas/imagen_7.jpeg" alt="MDV Chess - Puzzle" width="18%" style="margin: 2px;" />
-<img src="capturas/imagen_8.jpeg" alt="MDV Chess - Puzzle" width="18%" style="margin: 2px;" />
-<img src="capturas/imagen_9.jpeg" alt="MDV Chess - Library list" width="18%" style="margin: 2px;" />
-<img src="capturas/imagen_10.jpeg" alt="MDV Chess - Menu" width="18%" style="margin: 2px;" />
-<img src="capturas/imagen_11.jpeg" alt="MDV Chess - End" width="18%" style="margin: 2px;" />
+![MDV Chess - Home](capturas/imagen_1.jpeg)
+![MDV Chess - Play](capturas/imagen_2.jpeg)
+![MDV Chess - Analyze](capturas/imagen_3.jpeg)
+![MDV Chess - Train](capturas/imagen_4.jpeg)
+![MDV Chess - Library](capturas/imagen_5.jpeg)
+![MDV Chess - Settings](capturas/imagen_6.jpeg)
+![MDV Chess - Puzzle](capturas/imagen_7.jpeg)
+![MDV Chess - Puzzle](capturas/imagen_8.jpeg)
+![MDV Chess - Library list](capturas/imagen_8.jpeg)
+![MDV Chess - Menu](capturas/imagen_10.jpeg)
+![MDV Chess - End](capturas/imagen_11.jpeg)
 
 </div>
 
