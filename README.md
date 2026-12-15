@@ -22,29 +22,29 @@
 
 <div align="center" style="padding: 8px;">
 
-<!-- Grid: auto-fit min 150px, fill available width -->
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; width: 100%;">
+<!-- Grid fijo: 3 columnas, filas automáticas -->
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(150px, auto); gap: 10px; width: 100%; max-width: 100%;">
 
-<!-- Images with natural aspect ratio, hover zoom -->
-<img src="capturas/imagen_1.jpeg" alt="MDV Chess - Home" style="width:100%; height:auto; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" />
-<img src="capturas/imagen_2.jpeg" alt="MDV Chess - Play" style="width:100%; height:auto; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" />
-<img src="capturas/imagen_3.jpeg" alt="MDV Chess - Analyze" style="width:100%; height:auto; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" />
-<img src="capturas/imagen_4.jpeg" alt="MDV Chess - Train" style="width:100%; height:auto; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" />
-<img src="capturas/imagen_5.jpeg" alt="MDV Chess - Library" style="width:100%; height:auto; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" />
-<img src="capturas/imagen_6.jpeg" alt="MDV Chess - Settings" style="width:100%; height:auto; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" />
-<img src="capturas/imagen_6.jpeg" alt="MDV Chess - Puzzle" style="width:100%; height:auto; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" />
-<img src="capturas/imagen_7.jpeg" alt="MDV Chess - Puzzle" style="width:100%; height:auto; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" />
-<img src="capturas/imagen_8.jpeg" alt="MDV Chess - Library list" style="width:100%; height:auto; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" />
-<img src="capturas/imagen_9.jpeg" alt="MDV Chess - Menu" style="width:100%; height:auto; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" />
-<img src="capturas/imagen_10.jpeg" alt="MDV Chess - Menu" style="width:100%; height:auto; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" />
-<img src="capturas/imagen_11.jpeg" alt="MDV Chess - End" style="width:100%; height:auto; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" />
+<!-- Images with hover, natural aspect ratio -->
+<img src="capturas/imagen_1.jpeg" alt="MDV Chess - Home" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" />
+<img src="capturas/imagen_2.jpeg" alt="MDV Chess - Play" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" />
+<img src="capturas/imagen_3.jpeg" alt="MDV Chess - Analyze" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" />
+<img src="capturas/imagen_4.jpeg" alt="MDV Chess - Train" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" />
+<img src="capturas/imagen_5.jpeg" alt="MDV Chess - Library" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" />
+<img src="capturas/imagen_6.jpeg" alt="MDV Chess - Settings" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" />
+<img src="capturas/imagen_6.jpeg" alt="MDV Chess - Puzzle" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" />
+<img src="capturas/imagen_7.jpeg" alt="MDV Chess - Puzzle" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" />
+<img src="capturas/imagen_8.jpeg" alt="MDV Chess - Library list" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" />
+<img src="capturas/imagen_9.jpeg" alt="MDV Chess - Menu" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" />
+<img src="capturas/imagen_10.jpeg" alt="MDV Chess - Menu" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" />
+<img src="capturas/imagen_11.jpeg" alt="MDV Chess - End" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; transition: transform 0.15s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" />
 
 </div>
 
 </div>
 
 <p align="center">
-  <sub>11 capturas ordenadas cronológicamente (click/hover para ampliar)</sub>
+  <sub>11 capturas en grid de 3 columnas (11 imágenes: 3+3+3+2)</sub>
 </p>
 
 ---
