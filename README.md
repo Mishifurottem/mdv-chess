@@ -13,14 +13,14 @@ Sin cuentas · Sin conexión · Sin ruido
 
 ---
 
-## Lo que trae
+## tenemos:
 
 - **Jugar** — contra el motor o en dos jugadores, con reloj opcional.
 - **Analizar** — carga PGN/FEN y revisa jugadas con el motor.
 - **Entrenar** — puzzles offline con validación.
 - **Biblioteca** — guarda y abre partidas y posiciones.
 
-## Instalar
+## Instalar asi:
 
 Descarga el APK desde [Releases](https://github.com/Mishifurottem/mdv-chess/releases/tag/v0.3.0-alpha) e instálalo en tu Android.
 
