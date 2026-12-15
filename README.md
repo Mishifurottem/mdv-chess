@@ -20,31 +20,55 @@
 
 ## Capturas
 
-<div align="center" style="padding: 8px;">
+<div align="center" style="text-align: center;">
 
-<!-- Grid fijo: exactamente 3 columnas, filas automáticas -->
-<div style="display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 150px; gap: 10px; width: 100%; max-width: 100%; box-sizing: border-box;">
+<!-- 11 imágenes en filas de 3 cajones -->
+<!-- display: inline-block + width: 30% = 3 por fila -->
+<span style="display: inline-block; width: 30%; margin: 4px;">
+  <img src="capturas/imagen_1.jpeg" alt="MDV Chess - Home" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+</span>
+<span style="display: inline-block; width: 30%; margin: 4px;">
+  <img src="capturas/imagen_2.jpeg" alt="MDV Chess - Play" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+</span>
+<span style="display: inline-block; width: 30%; margin: 4px;">
+  <img src="capturas/imagen_3.jpeg" alt="MDV Chess - Analyze" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+</span>
 
-<!-- Cada imagen ocupa su cajón (3x4 = 11 imágenes: 3+3+3+2) -->
-<img src="capturas/imagen_1.jpeg" alt="MDV Chess - Home" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; background: #e0e0e0;" />
-<img src="capturas/imagen_2.jpeg" alt="MDV Chess - Play" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; background: #e0e0e0;" />
-<img src="capturas/imagen_3.jpeg" alt="MDV Chess - Analyze" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; background: #e0e0e0;" />
-<img src="capturas/imagen_4.jpeg" alt="MDV Chess - Train" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; background: #e0e0e0;" />
-<img src="capturas/imagen_5.jpeg" alt="MDV Chess - Library" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; background: #e0e0e0;" />
-<img src="capturas/imagen_6.jpeg" alt="MDV Chess - Settings" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; background: #e0e0e0;" />
-<img src="capturas/imagen_6.jpeg" alt="MDV Chess - Puzzle" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; background: #e0e0e0;" />
-<img src="capturas/imagen_7.jpeg" alt="MDV Chess - Puzzle" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; background: #e0e0e0;" />
-<img src="capturas/imagen_8.jpeg" alt="MDV Chess - Library list" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; background: #e0e0e0;" />
-<img src="capturas/imagen_9.jpeg" alt="MDV Chess - Menu" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; background: #e0e0e0;" />
-<img src="capturas/imagen_10.jpeg" alt="MDV Chess - Menu" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; background: #e0e0e0;" />
-<img src="capturas/imagen_11.jpeg" alt="MDV Chess - End" style="width:100%; height:100%; object-fit: cover; border-radius: 8px; background: #e0e0e0;" />
+<br />
 
+<span style="display: inline-block; width: 30%; margin: 4px;">
+  <img src="capturas/imagen_4.jpeg" alt="MDV Chess - Train" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+</span>
+<span style="display: inline-block; width: 30%; margin: 4px;">
+  <img src="capturas/imagen_5.jpeg" alt="MDV Chess - Library" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+</span>
+<span style="display: inline-block; width: 30%; margin: 4px;">
+  <img src="capturas/imagen_6.jpeg" alt="MDV Chess - Settings" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
 </div>
 
+<br />
+
+<span style="display: inline-block; width: 30%; margin: 4px;">
+  <img src="capturas/imagen_7.jpeg" alt="MDV Chess - Puzzle" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+</span>
+<span style="display: inline-block; width: 30%; margin: 4px;">
+  <img src="capturas/imagen_8.jpeg" alt="MDV Chess - Library list" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+</span>
+<span style="display: inline-block; width: 30%; margin: 4px;">
+  <img src="capturas/imagen_9.jpeg" alt="MDV Chess - Menu" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
 </div>
+
+<br />
+
+<span style="display: inline-block; width: 30%; margin: 4px;">
+  <img src="capturas/imagen_10.jpeg" alt="MDV Chess - Menu" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+</span>
+<span style="display: inline-block; width: 30%; margin: 4px;">
+  <img src="capturas/imagen_11.jpeg" alt="MDV Chess - End" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
+</p>
 
 <p align="center">
-  <sub>11 capturas en grid de 3 columnas (11 imágenes: 3+3+3+2)</sub>
+  <sub>11 capturas en filas de 3 cajones cada una (3+3+3+2)</sub>
 </p>
 
 ---
