@@ -1,26 +1,44 @@
 <div align="center">
-  <img src="app/src/main/res/drawable/ic_launcher_photo.jpg" alt="MDV Chess" width="140" style="border-radius: 24px;" />
 
-  # MDV Chess
+# MDV Chess
 
-  **Ajedrez para Android, local y sin distracciones.**
+**Ajedrez para Android, local y sin distracciones.**
 
-  <p>
-    <a href="https://github.com/Mishifurottem/mdv-chess/releases/tag/v0.3.0-alpha">
-      <img src="https://img.shields.io/badge/Release-v0.3.0--alpha-2ea44f?style=for-the-badge" alt="Release" />
-    </a>
-    <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
-    <a href="LICENSE">
-      <img src="https://img.shields.io/badge/License-Apache--2.0-blue?style=for-the-badge" alt="License Apache-2.0" />
-    </a>
-  </p>
-
-  <p>
-    Jugar · Analizar · Entrenar · Biblioteca<br/>
-    <sub>Sin cuentas · Sin conexión · Sin telemetría</sub>
-  </p>
+<p>
+  <a href="https://github.com/Mishifurottem/mdv-chess/releases/tag/v0.3.0-alpha">
+    <img src="https://img.shields.io/badge/Release-v0.3.0--alpha-2ea44f?style=for-the-badge" alt="Release" />
+  </a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-Apache--2.0-blue?style=for-the-badge" alt="License Apache-2.0" />
+  </a>
+</p>
 
 </div>
+
+---
+
+## Capturas
+
+<div align="center">
+
+<img src="capturas/imagen_1.jpeg" alt="MDV Chess - Home" width="18%" style="margin: 2px;" />
+<img src="capturas/imagen_2.jpeg" alt="MDV Chess - Play" width="18%" style="margin: 2px;" />
+<img src="capturas/imagen_3.jpeg" alt="MDV Chess - Analyze" width="18%" style="margin: 2px;" />
+<img src="capturas/imagen_4.jpeg" alt="MDV Chess - Train" width="18%" style="margin: 2px;" />
+<img src="capturas/imagen_5.jpeg" alt="MDV Chess - Library" width="18%" style="margin: 2px;" />
+<img src="capturas/imagen_6.jpeg" alt="MDV Chess - Settings" width="18%" style="margin: 2px;" />
+<img src="capturas/imagen_7.jpeg" alt="MDV Chess - Puzzle" width="18%" style="margin: 2px;" />
+<img src="capturas/imagen_8.jpeg" alt="MDV Chess - Puzzle" width="18%" style="margin: 2px;" />
+<img src="capturas/imagen_9.jpeg" alt="MDV Chess - Library list" width="18%" style="margin: 2px;" />
+<img src="capturas/imagen_10.jpeg" alt="MDV Chess - Menu" width="18%" style="margin: 2px;" />
+<img src="capturas/imagen_11.jpeg" alt="MDV Chess - End" width="18%" style="margin: 2px;" />
+
+</div>
+
+<p align="center">
+  <sub>11 capturas ordenadas cronológicamente</sub>
+</p>
 
 ---
 
