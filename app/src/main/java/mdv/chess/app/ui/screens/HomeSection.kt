@@ -131,7 +131,7 @@ fun HomeSection(
         ) {
             Mono("Calvin: incluido (MIT)", size = 11.sp, color = cs.primary)
             Text(
-                "MDV Engine y Calvin funcionan offline. El proyecto se distribuye bajo Apache-2.0.",
+                "Juego local, sin conexión.",
                 style = MaterialTheme.typography.bodySmall,
                 color = cs.onSurfaceVariant,
             )

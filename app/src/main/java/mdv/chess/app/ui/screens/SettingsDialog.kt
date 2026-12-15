@@ -119,16 +119,6 @@ fun SettingsDialog(
                     )
                     Spacer(Modifier.height(4.dp))
                     Mono("Calvin: incluido (MIT)", size = 11.sp, color = cs.primary)
-                    Text(
-                        "Calvin 6.1.1 corre en ART vía app_process; su NNUE fue adaptado a Android sin la Vector API.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = cs.onSurfaceVariant,
-                    )
-                    Text(
-                        "MDV Chess se distribuye bajo Apache-2.0. El código fuente está en el proyecto.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = cs.onSurfaceVariant,
-                    )
                 }
 
                 SettingGroup("Datos") {

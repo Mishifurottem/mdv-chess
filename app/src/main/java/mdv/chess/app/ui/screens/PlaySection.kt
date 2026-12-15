@@ -417,7 +417,7 @@ fun PlaySection(
                         contentPadding = PaddingValues(0.dp),
                     )
                     Text(
-                        "La fuerza en Elo no está calibrada; los niveles limitan profundidad y tiempo.",
+                        "Los niveles ajustan la dificultad del motor.",
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )
@@ -445,7 +445,7 @@ fun PlaySection(
                 Spacer(Modifier.height(4.dp))
                 Mono(engineManager.selectedEngineId().name, color = cs.primary)
                 Text(
-                    "Motores incluidos: MDV Engine, Calvin (MIT) y Experimental. Todo offline.",
+                    "Juego local, sin conexión.",
                     style = MaterialTheme.typography.bodySmall,
                     color = cs.onSurfaceVariant,
                 )
