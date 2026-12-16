@@ -163,7 +163,7 @@ Los avisos de terceros se encuentran en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOT
 ## Identidad del desarrollador y filosofía de MDV
 
 ### Yo
-Soy **Mishifu**, un **desarrollador independiente** que crea software de código abierto para Android. No soy una empresa, no tengo empleados ni recibo financiamiento corporativo.
+Soy **Mishifu**, un **desarrollador independiente** que crea software libre. No soy una empresa, no tengo empleados ni recibo financiamiento corporativo.
 
 ### Marca
 **MDV Software** es el seudónimo bajo el que publico mis proyectos. Es un nombre de marca personal, no una compañía registrada.
