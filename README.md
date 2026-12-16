@@ -141,23 +141,25 @@ Descarga el APK desde la página de [Releases](https://github.com/Mishifurottem/
 
 ## Canales de descarga
 
-| Canal | APK | Descripción |
+| Versión | APK | Descripción |
 |---|---|---|
-| **Estable** | `MDV-Chess-0.3.0-alpha-stable.apk` | Versión publicada verificada. No recibe parches. |
-| **Experimental** | `MDV-Chess-0.3.0-alpha-experimental.apk` | Últimos cambios en prueba. |
+| **v9** (más nueva) | `MDV-Chess-v9.apk` | Últimos cambios en prueba. |
+| **v8** | `MDV-Chess-v8.apk` | Versión estable aprobada. No recibe parches. |
+| **v7** | `MDV-Chess-v7.apk` | Versión anterior. |
 
-Los arreglos se acumulan solo en el canal experimental. Cuando una build experimental
-queda verificada en dispositivo, se promociona como estable y la estable anterior se
-retira; nunca se parchea la estable directamente.
+Los números vN son el `versionCode` del APK. Los arreglos se acumulan solo en la
+versión más nueva (en prueba). Cuando una build nueva queda verificada, se aprueba
+como estable y la estable anterior deja de actualizarse; nunca se parchea la estable
+directamente.
 
 ## Verificar descarga
 
 ```sh
 # Integridad (elige el .sha256 del APK descargado)
-sha256sum -c MDV-Chess-0.3.0-alpha-stable.apk.sha256
+sha256sum -c MDV-Chess-v8.apk.sha256
 
 # Autenticidad (firma del APK)
-apksigner verify --print-certs MDV-Chess-0.3.0-alpha-stable.apk
+apksigner verify --print-certs MDV-Chess-v8.apk
 ```
 
 Si la verificación falla, no instales el archivo.
