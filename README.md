@@ -2,9 +2,7 @@
 
 # MDV Chess
 
-**Ajedrez para Android, local y sin distracciones.**
-
-<img src="app/src/main/res/drawable/ic_launcher_photo.jpg" alt="MDV Chess" width="120" style="border-radius: 24px; margin: 10px 0;" />
+**Ajedrez para Android, local y sin distracciones. Primera versión (v0.3.0-alpha).**
 
 <p>
   <a href="https://github.com/Mishifurottem/mdv-chess/releases/tag/v0.3.0-alpha">
@@ -15,6 +13,8 @@
     <img src="https://img.shields.io/badge/License-Apache--2.0-blue?style=for-the-badge" alt="License Apache-2.0" />
   </a>
 </p>
+
+<img src="app/src/main/res/drawable/ic_launcher_photo.jpg" alt="MDV Chess" width="120" style="border-radius: 24px; margin: 10px 0;" />
 
 </div>
 
@@ -160,5 +160,28 @@ Los avisos de terceros se encuentran en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOT
 ---
 
 <div align="center">
-  <sub>Desarrollado por <strong>Mishifu</strong></sub>
+
+## TAREA: Identidad del desarrollador y filosofía de MDV
+
+### Identidad
+- **Nombre:** MDV Software
+- **Rol:** Independent Software Developer
+- **Lema:** Privacy First. Independently Developed.
+
+MDV Chess fue desarrollado por una sola persona: el creador del proyecto. No es una empresa ni un equipo.
+
+### Filosofía
+MDV es una iniciativa independiente enfocada en:
+- Privacidad y autonomía digital.
+- Funcionamiento local y reducción de dependencias externas.
+- Transparencia técnica y respeto por los datos del usuario.
+- Software libre y documentación clara de licencias.
+
+### Presentación personal
+Soy un desarrollador principiante, en proceso de aprendizaje. Acepto críticas constructivas, sugerencias, reportes de errores y colaboraciones de manera respetuosa y trataré cada una a la brevedad posible.
+
+---
+
+<div align="center">
+  <sub>Desarrollado por <strong>Mishifu</strong> para <strong>MDV Software</strong></sub>
 </div>
