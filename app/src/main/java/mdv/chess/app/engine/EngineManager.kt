@@ -1,14 +1,11 @@
 package mdv.chess.app.engine
 
 import android.content.Context
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import mdv.chess.app.data.AppPrefs
-import java.io.File
 
 /**
  * Selección, ciclo de vida y errores del subsistema de motores.
@@ -17,18 +14,12 @@ import java.io.File
 class EngineManager private constructor(private val context: Context) {
 
     private val prefs = AppPrefs.of(context)
-    private val calvinDir = File(context.filesDir, "calvin")
-    private val calvinDex = File(calvinDir, "classes.dex")
-    private val calvinNnue = File(calvinDir, "calvin1024_8b.nnue")
     private var active: ChessEngine? = null
     private val searchLock = Mutex()
 
-    fun calvinPath(): String = calvinDir.absolutePath
-
     fun engineIds(): List<EngineId> = listOf(
         MdvEngine().id,
-        LegacyBotEngine().id,
-        CalvinEngineId,
+        RushaEngine().id,
     )
 
     fun selectedEngineId(): EngineId =
@@ -62,28 +53,8 @@ class EngineManager private constructor(private val context: Context) {
     }
 
     private suspend fun create(key: String): ChessEngine = when (key) {
-        "legacy" -> LegacyBotEngine()
-        "calvin" -> {
-            ensureCalvinFiles()
-            CalvinEngine(calvinDex, calvinNnue, calvinDir)
-        }
+        "legacy" -> RushaEngine()
         else -> MdvEngine()
-    }
-
-    private suspend fun ensureCalvinFiles() = withContext(Dispatchers.IO) {
-        calvinDir.mkdirs()
-        copyAsset("calvin/classes.dex", calvinDex)
-        copyAsset("calvin/calvin1024_8b.nnue", calvinNnue)
-    }
-
-    private fun copyAsset(name: String, target: File) {
-        if (!target.isFile || target.length() == 0L) {
-            context.assets.open(name).use { input ->
-                target.outputStream().use { output -> input.copyTo(output) }
-            }
-        }
-        // ART rechaza dex escribibles: el dex y la red se dejan de solo lectura.
-        target.setReadOnly()
     }
 
     suspend fun shutdown() {

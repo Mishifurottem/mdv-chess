@@ -94,13 +94,13 @@ class MdvEngine : LocalSearchEngine(
     },
 )
 
-/** Bot básico conservado como alternativa ligera/experimental. */
-class LegacyBotEngine : LocalSearchEngine(
+/** Rusha: motor ligero alternativo (bot básico). */
+class RushaEngine : LocalSearchEngine(
     EngineId(
         key = "legacy",
-        name = "Experimental",
+        name = "Rusha",
         kind = EngineKind.LOCAL,
-        description = "Bot básico conservado como adversario ligero. Fuerza no calibrada.",
+        description = "Motor ligero alternativo. Fuerza no calibrada.",
     ),
     runSearch = { position, limits, onInfo, cancelled ->
         val depth = limits.depth ?: 2

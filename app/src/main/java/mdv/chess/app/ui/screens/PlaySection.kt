@@ -18,6 +18,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,6 +44,7 @@ import mdv.chess.app.data.GameOutcome
 import mdv.chess.app.data.LibraryItem
 import mdv.chess.app.data.LibraryType
 import mdv.chess.app.data.StatsStore
+import mdv.chess.app.engine.BotLevels
 import mdv.chess.app.engine.EngineManager
 import mdv.chess.app.engine.SearchLimits
 import mdv.chess.app.ui.chess.BoardPalettes
@@ -62,11 +64,8 @@ import mdv.chess.core.Move
 import mdv.chess.core.MoveGeneratorKt
 import mdv.chess.core.PgnKt
 import mdv.chess.core.Position
+import kotlin.math.roundToInt
 import kotlin.random.Random
-
-private val clockOptions = listOf("Sin reloj", "3+2", "5+3", "10+0")
-private val clockBase = listOf(0L, 3 * 60_000L, 5 * 60_000L, 10 * 60_000L)
-private val clockIncrement = listOf(0L, 2_000L, 3_000L, 0L)
 
 private fun formatClock(ms: Long): String {
     val safe = ms.coerceAtLeast(0)
@@ -94,8 +93,10 @@ fun PlaySection(
     // Configuración
     var mode by remember { mutableIntStateOf(0) } // 0 = contra bot, 1 = dos jugadores
     var colorChoice by remember { mutableIntStateOf(0) } // 0 blancas, 1 negras, 2 aleatorio
-    var difficulty by remember { mutableIntStateOf(prefs.botLevel) }
-    var clockChoice by remember { mutableIntStateOf(0) }
+    var difficulty by remember { mutableIntStateOf(prefs.botLevel.coerceIn(BotLevels.MIN, BotLevels.MAX)) }
+    var clockEnabled by remember { mutableStateOf(false) }
+    var clockMinutes by remember { mutableIntStateOf(5) }
+    var clockIncrementSeconds by remember { mutableIntStateOf(3) }
 
     // Partida
     var started by remember { mutableStateOf(false) }
@@ -163,7 +164,7 @@ fun PlaySection(
         lastMove = Pair(move.from, move.to)
         selected = null
         targets = emptySet()
-        if (clockBase[clockChoice] > 0) {
+        if (clockEnabled) {
             if (moverWasWhite) whiteMs += incrementMs else blackMs += incrementMs
         }
         val status = ChessGameStatus.statusOf(next, positions)
@@ -201,8 +202,8 @@ fun PlaySection(
         pendingPromotion = null
         thinking = false
         flipped = !pw
-        val base = clockBase[clockChoice]
-        incrementMs = clockIncrement[clockChoice]
+        val base = if (clockEnabled) clockMinutes * 60_000L else 0L
+        incrementMs = if (clockEnabled) clockIncrementSeconds * 1_000L else 0L
         whiteMs = base
         blackMs = base
         clockRunning = base > 0
@@ -257,11 +258,7 @@ fun PlaySection(
         thinking = true
         var best: String? = null
         try {
-            val limits = when (difficulty) {
-                0 -> SearchLimits(depth = 2, timeMs = 500)
-                1 -> SearchLimits(depth = 3, timeMs = 1200)
-                else -> SearchLimits(depth = 4, timeMs = 2500)
-            }
+            val limits = BotLevels.limits(difficulty)
             engineManager.search(position.fen(), emptyList(), limits).collect { info ->
                 info.bestMove?.let { best = it }
             }
@@ -282,7 +279,7 @@ fun PlaySection(
     fun undo() {
         if (resultMessage != null) {
             resultMessage = null
-            clockRunning = clockBase[clockChoice] > 0
+            clockRunning = clockEnabled
             return
         }
         val drop = if (!twoPlayers) 2 else 1
@@ -404,20 +401,21 @@ fun PlaySection(
                         contentPadding = PaddingValues(0.dp),
                     )
                     Spacer(Modifier.height(14.dp))
-                    Text("Dificultad", style = MaterialTheme.typography.titleSmall)
-                    Spacer(Modifier.height(6.dp))
-                    PillSelector(
-                        options = listOf("Fácil", "Medio", "Difícil"),
-                        selectedIndex = difficulty,
-                        onSelect = {
-                            difficulty = it
-                            prefs.updateBotLevel(it)
+                    Text(
+                        "Dificultad · nivel $difficulty/13 · ${BotLevels.label(difficulty)}",
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Slider(
+                        value = difficulty.toFloat(),
+                        onValueChange = {
+                            difficulty = it.roundToInt().coerceIn(BotLevels.MIN, BotLevels.MAX)
                         },
-                        compact = true,
-                        contentPadding = PaddingValues(0.dp),
+                        onValueChangeFinished = { prefs.updateBotLevel(difficulty) },
+                        valueRange = BotLevels.MIN.toFloat()..BotLevels.MAX.toFloat(),
+                        steps = BotLevels.MAX - BotLevels.MIN - 1,
                     )
                     Text(
-                        "Los niveles ajustan la dificultad del motor.",
+                        "13 niveles: más nivel, más profundidad y tiempo de búsqueda.",
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )
@@ -426,12 +424,37 @@ fun PlaySection(
                 Text("Reloj", style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(6.dp))
                 PillSelector(
-                    options = clockOptions,
-                    selectedIndex = clockChoice,
-                    onSelect = { clockChoice = it },
+                    options = listOf("Sin reloj", "Personalizado"),
+                    selectedIndex = if (clockEnabled) 1 else 0,
+                    onSelect = { clockEnabled = it == 1 },
                     compact = true,
                     contentPadding = PaddingValues(0.dp),
                 )
+                if (clockEnabled) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "Minutos: $clockMinutes",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant,
+                    )
+                    Slider(
+                        value = clockMinutes.toFloat(),
+                        onValueChange = { clockMinutes = it.roundToInt().coerceIn(1, 60) },
+                        valueRange = 1f..60f,
+                        steps = 58,
+                    )
+                    Text(
+                        "Incremento: ${clockIncrementSeconds}s",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant,
+                    )
+                    Slider(
+                        value = clockIncrementSeconds.toFloat(),
+                        onValueChange = { clockIncrementSeconds = it.roundToInt().coerceIn(0, 30) },
+                        valueRange = 0f..30f,
+                        steps = 29,
+                    )
+                }
                 Spacer(Modifier.height(16.dp))
                 Button(onClick = { begin() }, modifier = Modifier.fillMaxWidth()) {
                     Text("Empezar partida")
@@ -488,7 +511,7 @@ fun PlaySection(
             }) { Text("Nueva") }
         }
 
-        if (clockBase[clockChoice] > 0) {
+        if (clockEnabled) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

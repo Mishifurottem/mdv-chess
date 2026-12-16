@@ -61,3 +61,22 @@ data class EngineStatus(
     val ready: Boolean = false,
     val detail: String = "",
 )
+
+/** Escala de dificultad del bot: 13 niveles (1 = más fácil, 13 = más difícil). */
+object BotLevels {
+    const val MIN = 1
+    const val MAX = 13
+
+    fun limits(level: Int): SearchLimits {
+        val l = level.coerceIn(MIN, MAX)
+        return SearchLimits(depth = 1 + l / 2, timeMs = 300L + l * 250L)
+    }
+
+    fun label(level: Int): String = when (level.coerceIn(MIN, MAX)) {
+        in 1..3 -> "Principiante"
+        in 4..6 -> "Fácil"
+        in 7..9 -> "Intermedio"
+        in 10..11 -> "Avanzado"
+        else -> "Experto"
+    }
+}

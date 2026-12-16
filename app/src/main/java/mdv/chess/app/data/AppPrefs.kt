@@ -43,11 +43,16 @@ class AppPrefs private constructor(context: Context) {
     var sounds by mutableStateOf(prefs.getBoolean("sounds", true))
         private set
 
-    /** 0 = fácil, 1 = medio, 2 = difícil. */
-    var botLevel by mutableIntStateOf(prefs.getInt("bot_level", 1))
+    /** Nivel del bot: 1 (más fácil) a 13 (más difícil). */
+    var botLevel by mutableIntStateOf(
+        prefs.getInt("bot_level", 6).let { stored ->
+            // Migración de la escala antigua (0 fácil, 1 medio, 2 difícil).
+            if (stored in 0..2) listOf(3, 6, 10)[stored] else stored.coerceIn(1, 13)
+        },
+    )
         private set
 
-    /** Motor preferido: mdv | legacy | calvin. */
+    /** Motor preferido: mdv | legacy. */
     var engineKey by mutableStateOf(prefs.getString("engine_key", "mdv") ?: "mdv")
         private set
 

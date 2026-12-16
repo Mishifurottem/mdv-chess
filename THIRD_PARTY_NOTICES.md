@@ -1,7 +1,7 @@
 # Avisos de terceros · MDV Chess
 
 MDV Chess se distribuye bajo **Apache-2.0** (`LICENSE`). Todas las dependencias
-incluidas en la app usan licencias permisivas compatibles: Apache-2.0, MIT y
+incluidas en la app usan licencias permisivas compatibles: Apache-2.0 y
 SIL Open Font License 1.1. No hay componentes propietarios, de código cerrado ni
 con cláusulas copyleft en la distribución.
 
@@ -12,7 +12,6 @@ Los textos completos de las licencias viajan también dentro del APK, en
 
 | Dependencia | Versión | Titular | Licencia | Ubicación |
 |---|---|---|---|---|
-| Calvin (motor y red NNUE) | 6.1.1 | Dan Kelsey | **MIT** | `assets/calvin/` (modificado para Android) |
 | Inter | 4.001 | The Inter Project Authors | **SIL OFL 1.1** | `res/font/inter.ttf` |
 | JetBrains Mono | 2.211 | The JetBrains Mono Project Authors | **SIL OFL 1.1** | `res/font/jetbrains_mono.ttf` |
 | AndroidX / Jetpack Compose | Compose BOM 2024.12.01 (Compose 1.7.6, Material3 1.3.1, Activity 1.9.3, AppCompat 1.7.0) | Google / Android Open Source Project | **Apache-2.0** | Código compilado en el APK |
@@ -21,14 +20,6 @@ Los textos completos de las licencias viajan también dentro del APK, en
 | kotlinx-coroutines | 1.7.3 (Android / Core) | JetBrains | **Apache-2.0** | Código compilado en el APK |
 | Guava `listenablefuture` | 1.0 | Google | **Apache-2.0** | Código compilado en el APK |
 | JetBrains Annotations | 23.0.0 | JetBrains | **Apache-2.0** | Código compilado en el APK |
-
-### Detalle de Calvin
-
-- Fuente: <https://github.com/kelseyde/calvin-chess-engine> (tag 6.1.1), licencia MIT.
-- La red `calvin1024_8b.nnue` proviene del mismo repositorio y queda cubierta por su
-  licencia MIT.
-- Modificaciones para Android documentadas en `third_party/calvin/MODIFICATIONS.md`.
-- Copia de la licencia MIT: `third_party/calvin/LICENSE` y `assets/calvin/LICENSE`.
 
 ### Detalle de las fuentes (SIL OFL 1.1)
 

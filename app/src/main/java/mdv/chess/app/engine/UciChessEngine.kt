@@ -8,7 +8,7 @@ import kotlinx.coroutines.sync.withLock
 
 /**
  * Motor UCI externo genérico: gestiona el proceso y expone el contrato [ChessEngine].
- * El comando concreto lo decide cada subclase (hoy: Calvin en ART).
+ * El comando concreto lo decide cada subclase.
  */
 open class UciChessEngine(
     override val id: EngineId,

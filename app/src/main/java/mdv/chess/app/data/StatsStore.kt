@@ -40,18 +40,42 @@ class StatsStore private constructor(context: Context) {
             .apply()
     }
 
-    fun recordPuzzle(success: Boolean, currentStreak: Int) {
+    fun recordPuzzle(category: PuzzleCategory?, success: Boolean, currentStreak: Int) {
         puzzlesAttempted++
         if (success) {
             puzzlesSolved++
             if (currentStreak > bestStreak) bestStreak = currentStreak
         }
-        prefs.edit()
+        val editor = prefs.edit()
             .putInt("puzzles", puzzlesAttempted)
             .putInt("solved", puzzlesSolved)
             .putInt("streak", bestStreak)
-            .apply()
+        if (category != null) {
+            val attempts = prefs.getInt(catAttemptsKey(category), 0) + 1
+            val solved = prefs.getInt(catSolvedKey(category), 0) + if (success) 1 else 0
+            editor
+                .putInt(catAttemptsKey(category), attempts)
+                .putInt(catSolvedKey(category), solved)
+        }
+        editor.apply()
     }
+
+    /** Foto local (sin red) para elegir el siguiente puzzle recomendado. */
+    fun trainingProfile(): TrainingProfile = TrainingProfile(
+        games = gamesPlayed,
+        wins = wins,
+        losses = losses,
+        draws = draws,
+        puzzleAccuracy = puzzleAccuracy,
+        categoryAccuracy = PuzzleCategory.entries.mapNotNull { category ->
+            val attempts = prefs.getInt(catAttemptsKey(category), 0)
+            if (attempts == 0) null
+            else category to (prefs.getInt(catSolvedKey(category), 0) * 100 / attempts)
+        }.toMap(),
+    )
+
+    private fun catAttemptsKey(category: PuzzleCategory) = "cat_${category.name}_att"
+    private fun catSolvedKey(category: PuzzleCategory) = "cat_${category.name}_sol"
 
     fun reset() {
         prefs.edit().clear().apply()

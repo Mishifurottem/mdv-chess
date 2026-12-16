@@ -117,8 +117,6 @@ fun SettingsDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(4.dp))
-                    Mono("Calvin: incluido (MIT)", size = 11.sp, color = cs.primary)
                 }
 
                 SettingGroup("Datos") {
@@ -151,8 +149,7 @@ fun SettingsDialog(
                         }
                     }
                     Text(
-                        "MDV Chess: Apache-2.0 · Calvin: MIT · " +
-                            "Inter y JetBrains Mono: SIL OFL.",
+                        "MDV Chess: Apache-2.0 · Inter y JetBrains Mono: SIL OFL.",
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )

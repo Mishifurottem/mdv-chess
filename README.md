@@ -144,7 +144,7 @@ Descarga el APK desde la página de [Releases](https://github.com/Mishifurottem/
 | Canal | APK | Descripción |
 |---|---|---|
 | **Estable** | `MDV-Chess-0.3.0-alpha-stable.apk` | Versión publicada verificada. No recibe parches. |
-| **Experimental** | `MDV-Chess-0.3.0-alpha-experimental.apk` | Últimos cambios en prueba (puzzles y motor Calvin). |
+| **Experimental** | `MDV-Chess-0.3.0-alpha-experimental.apk` | Últimos cambios en prueba. |
 
 Los arreglos se acumulan solo en el canal experimental. Cuando una build experimental
 queda verificada en dispositivo, se promociona como estable y la estable anterior se

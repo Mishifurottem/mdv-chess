@@ -33,14 +33,16 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mdv.chess.app.data.AppPrefs
-import mdv.chess.app.data.PuzzleCategory
 import mdv.chess.app.data.PuzzleLibrary
+import mdv.chess.app.data.recommendCategory
 import mdv.chess.app.data.StatsStore
+import mdv.chess.app.data.loadLichessPuzzles
 import mdv.chess.app.ui.chess.BoardPalettes
 import mdv.chess.app.ui.chess.MateSolver
 import mdv.chess.app.ui.chess.PieceSets
@@ -74,18 +76,19 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
     val haptics = rememberHaptics(prefs.haptics)
     val scope = rememberCoroutineScope()
 
-    val categoryLabels = listOf("Todo") + PuzzleCategory.entries.map { it.label }
-    var categoryIndex by remember { mutableIntStateOf(0) }
-    val filtered = remember(categoryIndex) {
-        if (categoryIndex == 0) PuzzleLibrary
-        else PuzzleLibrary.filter { it.category == PuzzleCategory.entries[categoryIndex - 1] }
+    val context = LocalContext.current
+    val allPuzzles = remember { PuzzleLibrary + loadLichessPuzzles(context) }
+    // Recomendación local: partidas contra el bot + precisión por categoría.
+    val recommended = remember(stats.gamesPlayed) { recommendCategory(stats.trainingProfile()) }
+    val pool = remember(recommended, allPuzzles) {
+        allPuzzles.filter { it.category == recommended }.ifEmpty { allPuzzles }
     }
-    var index by remember(categoryIndex) { mutableIntStateOf(0) }
-    if (filtered.isEmpty()) {
-        EmptyState("Sin puzzles", "Esta categoría todavía no tiene contenido.")
+    var index by remember(recommended) { mutableIntStateOf(0) }
+    if (pool.isEmpty()) {
+        EmptyState("Sin puzzles", "Todavía no hay puzzles disponibles.")
         return
     }
-    val puzzle = filtered[index.coerceIn(filtered.indices)]
+    val puzzle = pool[index.coerceIn(pool.indices)]
     // Clave por puzzle completo: hay FEN repetidos entre categorías y con solo el FEN
     // el estado (resuelto, tablero…) no se reiniciaba al cambiar de puzzle.
     val startPosition = remember(puzzle) { Position.INSTANCE.parse(puzzle.fen) }
@@ -130,14 +133,14 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
         if (success) {
             solved = true
             streak++
-            stats.recordPuzzle(true, streak)
+            stats.recordPuzzle(puzzle.category, true, streak)
             haptics.success()
             message = if (puzzle.mateIn > 0) "¡Resuelto! Mate en ${puzzle.mateIn}" else "¡Jugada correcta!"
             messageIsError = false
             if (puzzle.title !in solvedTitles) solvedTitles.add(puzzle.title)
         } else {
             streak = 0
-            stats.recordPuzzle(false, 0)
+            stats.recordPuzzle(puzzle.category, false, 0)
             haptics.error()
             message = "Esa no es la jugada… inténtalo de nuevo"
             messageIsError = true
@@ -279,11 +282,11 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
             modifier = Modifier.padding(horizontal = 20.dp),
         )
 
-        PillSelector(
-            options = categoryLabels,
-            selectedIndex = categoryIndex,
-            onSelect = { categoryIndex = it },
-            compact = true,
+        Text(
+            "Recomendado: ${recommended.label}",
+            style = MaterialTheme.typography.labelMedium,
+            color = cs.primary,
+            modifier = Modifier.padding(horizontal = 20.dp),
         )
 
         Row(
@@ -310,7 +313,7 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
                     )
                 }
                 Text(
-                    "${index + 1}/${filtered.size}",
+                    "${index + 1}/${pool.size}",
                     style = MaterialTheme.typography.labelMedium,
                     color = cs.primary,
                 )
@@ -358,7 +361,7 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
                 OutlinedButton(onClick = { flipped = (flipped == false) }) { Text("⇅") }
                 Button(
                     onClick = {
-                        index = (index + 1) % filtered.size
+                        index = (index + 1) % pool.size
                     },
                     modifier = Modifier.weight(1f),
                 ) {
@@ -367,42 +370,5 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
             }
         }
 
-        Panel(
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-            contentPadding = PaddingValues(14.dp),
-        ) {
-            Text("Colección", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(4.dp))
-            filtered.forEachIndexed { i, item ->
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { index = i }
-                        .padding(horizontal = 8.dp, vertical = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        "${i + 1}. ${item.title}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (i == index) cs.primary else cs.onSurfaceVariant,
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (item.title in solvedTitles) {
-                        Text(
-                            "✓",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = cs.primary,
-                            modifier = Modifier.padding(end = 6.dp),
-                        )
-                    }
-                    Text(
-                        item.category.label,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = cs.onSurfaceVariant,
-                    )
-                }
-            }
-        }
     }
 }

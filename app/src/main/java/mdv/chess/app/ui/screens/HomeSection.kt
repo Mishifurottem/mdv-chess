@@ -129,7 +129,6 @@ fun HomeSection(
             subtitle = engineManager.selectedEngineId().name,
             contentPadding = PaddingValues(14.dp),
         ) {
-            Mono("Calvin: incluido (MIT)", size = 11.sp, color = cs.primary)
             Text(
                 "Juego local, sin conexión.",
                 style = MaterialTheme.typography.bodySmall,
