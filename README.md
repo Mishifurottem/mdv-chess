@@ -39,19 +39,42 @@ conexión.
 
 ## Sobre el desarrollador
 
-**MDV Software** es el nombre personal bajo el que publico proyectos. MDV Chess fue
-desarrollado por **Mishifu** (Independent Software Developer), como proyecto independiente
-(no es una empresa ni un equipo).
+### Identidad
 
-**Filosofía:** *Independently Developed. Privacy First.*
+| Campo | Valor |
+|---|---|
+| Nombre | **MDV Software** |
+| Desarrollador | **Mishifu** |
+| Rol | Independent Software Developer |
+| Naturaleza | Proyecto independiente desarrollado individualmente |
+| Filosofía | Privacy First |
+| Lema | Independently Developed. Privacy First. |
 
-- **Privacidad:** los datos del usuario quedan bajo su control; la app funciona localmente.
-- **Independencia:** sin dependencia innecesaria de servicios externos.
-- **Transparencia:** se documentan funciones, límites, dependencias y licencias.
-- **Autonomía digital:** sin cuentas obligatorias ni servicios remotos.
-- **Desarrollo continuo:** proyecto en evolución; acepto críticas constructivas, reportes y sugerencias.
+MDV Chess fue concebido y desarrollado por una sola persona: **Mishifu**.
+MDV Software es el nombre personal bajo el que se publican los proyectos; **no es
+una empresa, corporación ni estudio con empleados**, y no representa a ningún equipo
+de desarrollo.
 
-Contacto: [Issues del repositorio](https://github.com/Mishifurottem/mdv-chess/issues). Más en [docs/ABOUT.md](docs/ABOUT.md).
+### El desarrollador
+
+Soy Mishifu, un desarrollador independiente **principiante**, en proceso de
+aprendizaje. MDV Chess es un proyecto individual que representa una etapa de
+aprendizaje y experimentación: construyo, pruebo y corrijo el software yo mismo.
+
+- Acepto **críticas constructivas**, sugerencias y reportes de errores.
+- Agradezco **contribuciones y colaboraciones externas**.
+- Estoy dispuesto a **reconocer errores y mejorar**.
+
+La forma de contacto es a través de los
+[Issues del repositorio](https://github.com/Mishifurottem/mdv-chess/issues).
+
+### Filosofía
+
+- **Privacidad:** la información del usuario permanece bajo su control; se prioriza el procesamiento local.
+- **Independencia:** software sin depender innecesariamente de infraestructuras externas o servicios propietarios.
+- **Transparencia:** se documentan funcionalidades, limitaciones, dependencias, licencias y decisiones técnicas.
+- **Autonomía digital:** uso sin cuentas obligatorias ni servicios remotos cuando la arquitectura lo permite.
+- **Desarrollo continuo:** el software evoluciona; las características planeadas no se presentan como terminadas.
 
 ## Cambios v12 (beta)
 
