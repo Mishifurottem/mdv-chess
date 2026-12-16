@@ -108,7 +108,6 @@
 </div>
 
 <p align="center">
-  <sub>11 capturas en filas de 3 cajones cada una (3+3+3+2)</sub>
 </p>
 
 ---
