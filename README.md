@@ -190,46 +190,6 @@ Soy un desarrollador **principiante**, en proceso de aprendizaje. Acepto crític
 
 ---
 
-## Descripción
-
-MDV Chess es una aplicación de ajedrez para Android diseñada para funcionar de forma completamente local. Permite jugar partidas, analizar posiciones, resolver ejercicios y gestionar una biblioteca personal, con una experiencia simple y cuidada.
-
-## Características
-
-- **Juego local** — partida contra el motor o entre dos jugadores, con reloj opcional.
-- **Análisis** — importación de PGN/FEN, navegación de jugadas y evaluación con motor.
-- **Entrenamiento** — ejercicios offline con validación de solución.
-- **Biblioteca** — guardado y apertura de partidas (PGN) y posiciones (FEN).
-- **Personalización** — temas, piezas, tablero y preferencias.
-- **Privacidad** — sin cuentas, sin conexión a internet y sin telemetría.
-
-## Requisitos
-
-- Android **8.0 (Oreo)** o superior (API 26+).
-
-## Descarga
-
-<p>
-  <a href="https://github.com/Mishifurottem/mdv-chess/releases/tag/v0.3.0-alpha">
-    <img src="https://img.shields.io/badge/Descargar-APK-2ea44f?style=for-the-badge&logo=android&logoColor=white" alt="Descargar APK" />
-  </a>
-</p>
-
-Descarga el APK desde la página de [Releases](https://github.com/Mishifurottem/mdv-chess/releases/tag/v0.3.0-alpha) e instálalo en tu dispositivo.
-
-## Verificar descarga
-
-```sh
-# Integridad (el archivo debe coincidir con el publicado)
-sha256sum -c MDV-Chess-0.3.0-alpha-release.apk.sha256
-
-# Autenticidad (firma del APK)
-apksigner verify --print-certs MDV-Chess-0.3.0-alpha-release.apk
-```
-
-Si la verificación falla, no instales el archivo.
-
-## Licencia
 
 Distribuido bajo la licencia [Apache-2.0](LICENSE).  
 Los avisos de terceros se encuentran en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) y dentro del APK en `assets/legal/`.
