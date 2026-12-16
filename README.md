@@ -2,7 +2,9 @@
 
 # MDV Chess
 
-**Ajedrez para Android, local y sin distracciones. Primera versión (v0.3.0-alpha).**
+**Ajedrez para Android, 100 % local.**
+
+<i>Independently Developed. Privacy First.</i>
 
 <p>
   <a href="https://github.com/Mishifurottem/mdv-chess/releases/tag/v0.3.0-alpha">
@@ -18,112 +20,89 @@
 
 </div>
 
----
+## Tabla de contenido
+
+- [Qué es](#qué-es)
+- [Capturas](#capturas)
+- [Funciones](#funciones)
+- [Requisitos](#requisitos)
+- [Descarga](#descarga)
+- [Limitaciones](#limitaciones)
+- [Documentación](#documentación)
+- [Licencia](#licencia)
+
+## Qué es
+
+MDV Chess es una aplicación de ajedrez para Android que funciona de forma
+completamente local: jugar, analizar, entrenar y guardar partidas sin cuentas ni
+conexión.
+
+Está desarrollada por **Mishifu**, un desarrollador independiente que publica como
+**MDV Software**. No es una empresa ni un equipo: es un proyecto individual.
+Más en [docs/ABOUT.md](docs/ABOUT.md).
 
 ## Capturas
 
 <div align="center">
 
-<!-- Tabla HTML: 3 columnas por fila -->
 <table style="width: 100%; max-width: 900px; border-collapse: collapse; margin: 10px auto;">
   <tbody>
     <tr>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_1.jpeg" target="_blank">
-          <img src="capturas/imagen_1.jpeg" alt="MDV Chess - Home" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-        </a>
-        <br><sub>Home</sub>
+        <a href="capturas/imagen_1.jpeg" target="_blank"><img src="capturas/imagen_1.jpeg" alt="Inicio" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Inicio</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_2.jpeg" target="_blank">
-          <img src="capturas/imagen_2.jpeg" alt="MDV Chess - Play" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-        </a>
-        <br><sub>Play</sub>
+        <a href="capturas/imagen_2.jpeg" target="_blank"><img src="capturas/imagen_2.jpeg" alt="Jugar" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Jugar</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_3.jpeg" target="_blank">
-          <img src="capturas/imagen_3.jpeg" alt="MDV Chess - Analyze" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-        </a>
-        <br><sub>Analyze</sub>
+        <a href="capturas/imagen_3.jpeg" target="_blank"><img src="capturas/imagen_3.jpeg" alt="Analizar" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Analizar</sub>
       </td>
     </tr>
     <tr>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_4.jpeg" target="_blank">
-          <img src="capturas/imagen_4.jpeg" alt="MDV Chess - Train" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-        </a>
-        <br><sub>Train</sub>
+        <a href="capturas/imagen_4.jpeg" target="_blank"><img src="capturas/imagen_4.jpeg" alt="Entrenar" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Entrenar</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_5.jpeg" target="_blank">
-          <img src="capturas/imagen_5.jpeg" alt="MDV Chess - Library" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-        </a>
-        <br><sub>Library</sub>
+        <a href="capturas/imagen_5.jpeg" target="_blank"><img src="capturas/imagen_5.jpeg" alt="Biblioteca" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Biblioteca</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_6.jpeg" target="_blank">
-          <img src="capturas/imagen_6.jpeg" alt="MDV Chess - Settings" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-        </a>
-        <br><sub>Settings</sub>
+        <a href="capturas/imagen_6.jpeg" target="_blank"><img src="capturas/imagen_6.jpeg" alt="Ajustes" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Ajustes</sub>
       </td>
     </tr>
     <tr>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_7.jpeg" target="_blank">
-          <img src="capturas/imagen_7.jpeg" alt="MDV Chess - Puzzle" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-        </a>
-        <br><sub>Puzzle</sub>
+        <a href="capturas/imagen_7.jpeg" target="_blank"><img src="capturas/imagen_7.jpeg" alt="Puzzle" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Puzzle</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_8.jpeg" target="_blank">
-          <img src="capturas/imagen_8.jpeg" alt="MDV Chess - Library list" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-        </a>
-        <br><sub>Library list</sub>
+        <a href="capturas/imagen_8.jpeg" target="_blank"><img src="capturas/imagen_8.jpeg" alt="Biblioteca" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Biblioteca</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_9.jpeg" target="_blank">
-          <img src="capturas/imagen_9.jpeg" alt="MDV Chess - Menu" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-        </a>
-        <br><sub>Menu</sub>
+        <a href="capturas/imagen_9.jpeg" target="_blank"><img src="capturas/imagen_9.jpeg" alt="Menú" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Menú</sub>
       </td>
     </tr>
     <tr>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_10.jpeg" target="_blank">
-          <img src="capturas/imagen_10.jpeg" alt="MDV Chess - Menu" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-        </a>
-        <br><sub>Menu</sub>
+        <a href="capturas/imagen_10.jpeg" target="_blank"><img src="capturas/imagen_10.jpeg" alt="Menú" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Menú</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_11.jpeg" target="_blank">
-          <img src="capturas/imagen_11.jpeg" alt="MDV Chess - End" style="width: 100%; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;" />
-        </a>
-        <br><sub>End</sub>
+        <a href="capturas/imagen_11.jpeg" target="_blank"><img src="capturas/imagen_11.jpeg" alt="Final" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Final</sub>
       </td>
-      <td style="width: 33%; padding: 4px; text-align: center;">&nbsp;</td>
+      <td style="width: 33%;"></td>
     </tr>
   </tbody>
 </table>
 
 </div>
 
-<p align="center">
-</p>
+## Funciones
 
----
-
-## Descripción
-
-MDV Chess es una aplicación de ajedrez para Android diseñada para funcionar de forma completamente local. Permite jugar partidas, analizar posiciones, resolver ejercicios y gestionar una biblioteca personal, con una experiencia simple y cuidada.
-
-## Características
-
-- **Juego local** — partida contra el motor o entre dos jugadores, con reloj opcional.
-- **Análisis** — importación de PGN/FEN, navegación de jugadas y evaluación con motor.
-- **Entrenamiento** — ejercicios offline con validación de solución.
-- **Biblioteca** — guardado y apertura de partidas (PGN) y posiciones (FEN).
-- **Personalización** — temas, piezas, tablero y preferencias.
-- **Privacidad** — sin cuentas, sin conexión a internet y sin telemetría.
+- **Jugar** — contra el motor o dos jugadores, color, 13 niveles de dificultad, reloj personalizable (minutos + incremento), deshacer, tablas y promoción.
+- **Analizar** — importar PGN/FEN, navegar jugadas, evaluar con el motor, gráfico de evaluación y clasificación de jugadas.
+- **Entrenar** — puzzles offline recomendados según tus partidas y tu precisión; validación de mate forzado, pista y racha.
+- **Biblioteca** — partidas PGN y posiciones FEN persistentes, favoritos, importar/exportar/compartir y laboratorio de posiciones.
+- **Ajustes** — temas, conjuntos de piezas, 14 tableros, coordenadas, flecha, vibración, motor y datos.
+- **Motores** — MDV Engine (propio) y Rusha (ligero).
+- **Privacidad** — sin cuentas, sin red y sin telemetría.
 
 ## Requisitos
 
@@ -131,28 +110,19 @@ MDV Chess es una aplicación de ajedrez para Android diseñada para funcionar de
 
 ## Descarga
 
-<p>
-  <a href="https://github.com/Mishifurottem/mdv-chess/releases/tag/v0.3.0-alpha">
-    <img src="https://img.shields.io/badge/Descargar-APK-2ea44f?style=for-the-badge&logo=android&logoColor=white" alt="Descargar APK" />
-  </a>
-</p>
-
-Descarga el APK desde la página de [Releases](https://github.com/Mishifurottem/mdv-chess/releases/tag/v0.3.0-alpha) e instálalo en tu dispositivo.
-
-## Canales de descarga
-
 | Versión | APK | Descripción |
 |---|---|---|
 | **v9** (más nueva) | `MDV-Chess-v9.apk` | Últimos cambios en prueba. |
 | **v8** | `MDV-Chess-v8.apk` | Versión estable aprobada. No recibe parches. |
 | **v7** | `MDV-Chess-v7.apk` | Versión anterior. |
 
-Los números vN son el `versionCode` del APK. Los arreglos se acumulan solo en la
-versión más nueva (en prueba). Cuando una build nueva queda verificada, se aprueba
-como estable y la estable anterior deja de actualizarse; nunca se parchea la estable
-directamente.
+Los números `vN` son el `versionCode` del APK. Los arreglos se acumulan solo en la
+versión más nueva (en prueba); cuando una build queda verificada se aprueba como
+estable y la anterior deja de actualizarse.
 
-## Verificar descarga
+Descarga desde la página de [Releases](https://github.com/Mishifurottem/mdv-chess/releases/tag/v0.3.0-alpha) e instálalo en tu dispositivo.
+
+### Verificar descarga
 
 ```sh
 # Integridad (elige el .sha256 del APK descargado)
@@ -164,51 +134,32 @@ apksigner verify --print-certs MDV-Chess-v8.apk
 
 Si la verificación falla, no instales el archivo.
 
+## Limitaciones
+
+- Versión **alpha**: puede haber errores y cambios incompatibles.
+- Proyecto de **una sola persona**, mantenido en tiempo libre.
+- La fuerza del bot por nivel **no está calibrada** en Elo.
+- El detalle de lo verificado y lo pendiente está en [docs/STATUS.md](docs/STATUS.md).
+
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [docs/ABOUT.md](docs/ABOUT.md) | Identidad del desarrollador y filosofía |
+| [docs/PRIVACY.md](docs/PRIVACY.md) | Política técnica de privacidad |
+| [docs/STATUS.md](docs/STATUS.md) | Estado técnico verificado del proyecto |
+| [ROADMAP.md](ROADMAP.md) | Hoja de ruta |
+| [CHANGELOG.md](CHANGELOG.md) | Historial de cambios |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Cómo reportar, proponer o colaborar |
+| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Licencias y atribuciones de terceros |
+
 ## Licencia
 
-Distribuido bajo la licencia [Apache-2.0](LICENSE).  
-Los avisos de terceros se encuentran en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) y dentro del APK en `assets/legal/`.
+Distribuido bajo la licencia [Apache-2.0](LICENSE). Los avisos de terceros están en
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) y dentro del APK en `assets/legal/`.
 
 ---
 
 <div align="center">
-
-## Identidad del desarrollador y filosofía de MDV
-
-### Yo
-Soy **Mishifu**, un **desarrollador independiente** que crea software libre. No soy una empresa, no tengo empleados ni recibo financiamiento corporativo.
-
-### Marca
-**MDV Software** es el seudónimo bajo el que publico mis proyectos. Es un nombre de marca personal, no una compañía registrada.
-
-### Lema
-**Privacy First. Independently Developed.**
-
-### Filosofía
-MDV es una iniciativa personal enfocada en:
-- Privacidad y autonomía digital.
-- Funcionamiento local y reducción de dependencias externas.
-- Transparencia técnica y respeto por los datos del usuario.
-- Software libre y documentación clara de licencias.
-
-### Presentación
-Soy un desarrollador **principiante**, en proceso de aprendizaje. Acepto críticas constructivas, sugerencias, reportes de errores y colaboraciones de manera respetuosa y trataré cada una a la brevedad posible. Puedes contactarme a través de GitHub issues para cualquier consulta.
-
-</div>
-
----
-
-<p align="center">
-</p>
-
----
-
-
-Distribuido bajo la licencia [Apache-2.0](LICENSE).  
-Los avisos de terceros se encuentran en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) y dentro del APK en `assets/legal/`.
-
----
-
-<div align="center">
-  <sub>Desarrollado por <strong>Mishifu</strong> para <strong>MDV Software</strong></sub>
+  <sub>Desarrollado por <strong>Mishifu</strong> · <strong>MDV Software</strong></sub>
 </div>
