@@ -161,24 +161,80 @@ Los avisos de terceros se encuentran en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOT
 
 <div align="center">
 
-## TAREA: Identidad del desarrollador y filosofía de MDV
+## Identidad del desarrollador y filosofía de MDV
 
-### Identidad
-- **Nombre:** MDV Software
-- **Rol:** Independent Software Developer
-- **Lema:** Privacy First. Independently Developed.
+### Yo
+Soy **Mishifu**, un **desarrollador independiente** que crea software de código abierto para Android. No soy una empresa, no tengo empleados ni recibo financiamiento corporativo.
 
-MDV Chess fue desarrollado por una sola persona: el creador del proyecto. No es una empresa ni un equipo.
+### Marca
+**MDV Software** es el seudónimo bajo el que publico mis proyectos. Es un nombre de marca personal, no una compañía registrada.
+
+### Lema
+**Privacy First. Independently Developed.**
 
 ### Filosofía
-MDV es una iniciativa independiente enfocada en:
+MDV es una iniciativa personal enfocada en:
 - Privacidad y autonomía digital.
 - Funcionamiento local y reducción de dependencias externas.
 - Transparencia técnica y respeto por los datos del usuario.
 - Software libre y documentación clara de licencias.
 
-### Presentación personal
-Soy un desarrollador principiante, en proceso de aprendizaje. Acepto críticas constructivas, sugerencias, reportes de errores y colaboraciones de manera respetuosa y trataré cada una a la brevedad posible.
+### Presentación
+Soy un desarrollador **principiante**, en proceso de aprendizaje. Acepto críticas constructivas, sugerencias, reportes de errores y colaboraciones de manera respetuosa y trataré cada una a la brevedad posible. Puedes contactarme a través de GitHub issues o email para cualquier consulta.
+
+</div>
+
+---
+
+<p align="center">
+  <sub>11 capturas en filas de 3 cajones cada una (3+3+3+2)</sub>
+</p>
+
+---
+
+## Descripción
+
+MDV Chess es una aplicación de ajedrez para Android diseñada para funcionar de forma completamente local. Permite jugar partidas, analizar posiciones, resolver ejercicios y gestionar una biblioteca personal, con una experiencia simple y cuidada.
+
+## Características
+
+- **Juego local** — partida contra el motor o entre dos jugadores, con reloj opcional.
+- **Análisis** — importación de PGN/FEN, navegación de jugadas y evaluación con motor.
+- **Entrenamiento** — ejercicios offline con validación de solución.
+- **Biblioteca** — guardado y apertura de partidas (PGN) y posiciones (FEN).
+- **Personalización** — temas, piezas, tablero y preferencias.
+- **Privacidad** — sin cuentas, sin conexión a internet y sin telemetría.
+
+## Requisitos
+
+- Android **8.0 (Oreo)** o superior (API 26+).
+
+## Descarga
+
+<p>
+  <a href="https://github.com/Mishifurottem/mdv-chess/releases/tag/v0.3.0-alpha">
+    <img src="https://img.shields.io/badge/Descargar-APK-2ea44f?style=for-the-badge&logo=android&logoColor=white" alt="Descargar APK" />
+  </a>
+</p>
+
+Descarga el APK desde la página de [Releases](https://github.com/Mishifurottem/mdv-chess/releases/tag/v0.3.0-alpha) e instálalo en tu dispositivo.
+
+## Verificar descarga
+
+```sh
+# Integridad (el archivo debe coincidir con el publicado)
+sha256sum -c MDV-Chess-0.3.0-alpha-release.apk.sha256
+
+# Autenticidad (firma del APK)
+apksigner verify --print-certs MDV-Chess-0.3.0-alpha-release.apk
+```
+
+Si la verificación falla, no instales el archivo.
+
+## Licencia
+
+Distribuido bajo la licencia [Apache-2.0](LICENSE).  
+Los avisos de terceros se encuentran en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) y dentro del APK en `assets/legal/`.
 
 ---
 
