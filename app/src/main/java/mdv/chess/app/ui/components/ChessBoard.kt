@@ -13,7 +13,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -22,14 +24,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.res.ResourcesCompat
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import android.graphics.BitmapFactory
 import mdv.chess.app.ui.chess.BoardPalette
 import mdv.chess.app.ui.chess.PieceSet
 import mdv.chess.app.ui.chess.PieceSets
 import mdv.chess.app.ui.chess.isWhitePiece
 import mdv.chess.app.ui.chess.pieceGlyph
+import mdv.chess.app.R
 import mdv.chess.core.MoveGeneratorKt
 import mdv.chess.core.Position
 import kotlin.math.atan2
@@ -55,10 +65,23 @@ fun ChessBoard(
     showCoordinates: Boolean = true,
     pieceSet: PieceSet = PieceSets[0],
     showArrow: Boolean = false,
+    rotatePieces: Boolean = false,
     onSquare: (Int) -> Unit = {},
 ) {
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(10.dp)
+    val context = LocalContext.current
+    val pieceTypeface = remember(pieceSet.fontKey) {
+        when (pieceSet.fontKey) {
+            "cinzel" -> ResourcesCompat.getFont(context, R.font.cinzel_semibold) ?: Typeface.SERIF
+            "vt323" -> ResourcesCompat.getFont(context, R.font.vt323_regular) ?: Typeface.MONOSPACE
+            "fredoka" -> ResourcesCompat.getFont(context, R.font.fredoka_medium) ?: Typeface.DEFAULT
+            "orbitron" -> ResourcesCompat.getFont(context, R.font.orbitron_medium) ?: Typeface.SANS_SERIF
+            "serif" -> Typeface.SERIF
+            "mono" -> Typeface.MONOSPACE
+            else -> Typeface.DEFAULT
+        }
+    }
 
     // El jaque exige generación de movimientos: se calcula una sola vez por posición.
     val checkedKing = remember(position) {
@@ -69,6 +92,21 @@ fun ChessBoard(
             val piece = position.pieceAt(sq)
             if (piece == '.') "" else pieceGlyph(piece, pieceSet)
         }
+    }
+
+    // Bitmaps para sets basados en imágenes (assets/pieces/<folder>/wk.png etc).
+    val pieceBitmaps: Map<Char, ImageBitmap>? = remember(pieceSet.assetFolder) {
+        val folder = pieceSet.assetFolder ?: return@remember null
+        val codes = listOf('K','Q','R','B','N','P','k','q','r','b','n','p')
+        val map = codes.mapNotNull { code ->
+            val name = (if (code.isUpperCase()) "w" else "b") + code.lowercaseChar() + ".png"
+            val bmp = runCatching {
+                val bytes = context.assets.open("pieces/$folder/$name").use { it.readBytes() }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            }.getOrNull() ?: return@mapNotNull null
+            code to bmp.asImageBitmap()
+        }.toMap()
+        map.ifEmpty { null }
     }
 
     val piecePaint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER } }
@@ -82,7 +120,7 @@ fun ChessBoard(
     LaunchedEffect(lastMove) {
         if (lastMove != null) {
             progress.snapTo(0f)
-            progress.animateTo(1f, animationSpec = tween(320, easing = FastOutSlowInEasing))
+            progress.animateTo(1f, animationSpec = tween(1000, easing = FastOutSlowInEasing))
         }
     }
 
@@ -114,6 +152,8 @@ fun ChessBoard(
         }
     }
 
+    val currentOnSquare by rememberUpdatedState(onSquare)
+
     Canvas(
         modifier
             .aspectRatio(1f)
@@ -122,6 +162,7 @@ fun ChessBoard(
             .pointerInput(flipped) {
                 detectTapGestures { offset ->
                     val side = size.width / 8f
+                    if (side <= 0f) return@detectTapGestures
                     val col = (offset.x / side).toInt().coerceIn(0, 7)
                     val row = (offset.y / side).toInt().coerceIn(0, 7)
                     val square = if (flipped) {
@@ -129,7 +170,7 @@ fun ChessBoard(
                     } else {
                         (7 - row) * 8 + col
                     }
-                    onSquare(square)
+                    currentOnSquare(square)
                 }
             },
     ) {
@@ -205,7 +246,7 @@ fun ChessBoard(
         if (checkedKing >= 0) {
             highlight(checkedKing, cs.error.copy(alpha = 0.25f + 0.30f * checkProgress.value))
         }
-        val targetAlpha = targetsProgress.value
+        val targetAlpha = if (targets.isNotEmpty()) maxOf(targetsProgress.value, 1f) else 0f
         targets.forEach { target ->
             val occupied = position.pieceAt(target) != '.'
             if (occupied) {
@@ -214,7 +255,7 @@ fun ChessBoard(
                 val row = if (flipped) rank else 7 - rank
                 val col = if (flipped) 7 - file else file
                 drawCircle(
-                    color = Color(0xFF04120B).copy(alpha = 0.35f * targetAlpha),
+                    color = Color(0xFF04120B).copy(alpha = 0.55f * targetAlpha),
                     radius = side * 0.46f,
                     center = Offset((col + 0.5f) * side, (row + 0.5f) * side),
                     style = Stroke(width = side * 0.08f),
@@ -222,53 +263,141 @@ fun ChessBoard(
             } else {
                 highlight(
                     target,
-                    Color(0xFF04120B).copy(alpha = 0.30f * targetAlpha),
-                    radiusFraction = 0.14f * targetAlpha,
+                    Color(0xFF04120B).copy(alpha = 0.45f * targetAlpha),
+                    radiusFraction = 0.16f * targetAlpha,
                 )
             }
         }
 
-        // 3) Piezas (texto nativo, sin nodos de texto por casilla)
-        piecePaint.typeface = Typeface.DEFAULT
+        // 3) Piezas (texto nativo o bitmaps SVG/PNG locales)
+        piecePaint.typeface = pieceTypeface
+        // Casillas a ocultar mientras anima (destino de pieza movida + torre de enroque).
+        val hiddenDuringMove = mutableSetOf<Int>()
+        if (moving != null) {
+            hiddenDuringMove += moving.second
+            val movedPiece = position.pieceAt(moving.second)
+            val isKing = movedPiece == 'K' || movedPiece == 'k'
+            if (isKing && kotlin.math.abs(moving.first % 8 - moving.second % 8) == 2) {
+                val rookTo = if (moving.second % 8 == 6) moving.second - 1 else moving.second + 1
+                hiddenDuringMove += rookTo
+            }
+        }
         for (sq in 0..63) {
-            val glyph = glyphs[sq]
-            if (glyph.isEmpty()) continue
-            if (moving != null && sq == moving.second) continue
-            piecePaint.textSize = side * 0.72f * if (sq == selected) (1f + 0.08f * selectProgress.value) else 1f
+            val pieceChar = position.pieceAt(sq)
+            if (pieceChar == '.') continue
+            if (sq in hiddenDuringMove) continue
             val rank = sq / 8
             val file = sq % 8
             val row = if (flipped) rank else 7 - rank
             val col = if (flipped) 7 - file else file
-            val white = position.pieceAt(sq).isUpperCase()
-            piecePaint.color = if (white) android.graphics.Color.rgb(248, 251, 249) else android.graphics.Color.rgb(14, 19, 22)
-            piecePaint.setShadowLayer(
-                side * 0.03f,
-                0f,
-                side * 0.02f,
-                if (white) android.graphics.Color.argb(140, 0, 0, 0) else android.graphics.Color.argb(70, 255, 255, 255),
-            )
+            val white = pieceChar.isUpperCase()
             val cx = (col + 0.5f) * side
-            val cy = (row + 0.5f) * side - (piecePaint.ascent() + piecePaint.descent()) / 2f
-            drawContext.canvas.nativeCanvas.drawText(glyph, cx, cy, piecePaint)
+            val centerY = (row + 0.5f) * side
+            val bmp = pieceBitmaps?.get(pieceChar)
+            if (bmp != null) {
+                val scale = (side * 0.86f * if (sq == selected) (1f + 0.08f * selectProgress.value) else 1f) / bmp.width.toFloat()
+                val dw = (bmp.width * scale).toInt()
+                val dh = (bmp.height * scale).toInt()
+                val left = (cx - dw / 2f).toInt()
+                val top = (centerY - dh / 2f).toInt()
+                if (rotatePieces && white == flipped) {
+                    val canvas = drawContext.canvas.nativeCanvas
+                    canvas.save()
+                    canvas.rotate(180f, cx, centerY)
+                    drawImage(bmp, dstOffset = IntOffset(left, top), dstSize = IntSize(dw, dh))
+                    canvas.restore()
+                } else {
+                    drawImage(bmp, dstOffset = IntOffset(left, top), dstSize = IntSize(dw, dh))
+                }
+            } else {
+                val glyph = glyphs[sq]
+                if (glyph.isEmpty()) continue
+                piecePaint.textSize = side * 0.72f * if (sq == selected) (1f + 0.08f * selectProgress.value) else 1f
+                piecePaint.color = if (white) android.graphics.Color.rgb(248, 251, 249) else android.graphics.Color.rgb(14, 19, 22)
+                if (pieceSet.glow) {
+                    piecePaint.setShadowLayer(
+                        side * 0.08f,
+                        0f,
+                        0f,
+                        if (white) android.graphics.Color.argb(220, 120, 255, 240) else android.graphics.Color.argb(220, 255, 120, 220),
+                    )
+                } else {
+                    piecePaint.setShadowLayer(
+                        side * 0.03f,
+                        0f,
+                        side * 0.02f,
+                        if (white) android.graphics.Color.argb(140, 0, 0, 0) else android.graphics.Color.argb(70, 255, 255, 255),
+                    )
+                }
+                val cy = centerY - (piecePaint.ascent() + piecePaint.descent()) / 2f
+                val canvas = drawContext.canvas.nativeCanvas
+                if (rotatePieces && white == flipped) {
+                    canvas.save()
+                    canvas.rotate(180f, cx, centerY)
+                    canvas.drawText(glyph, cx, cy, piecePaint)
+                    canvas.restore()
+                } else {
+                    canvas.drawText(glyph, cx, cy, piecePaint)
+                }
+            }
         }
 
-        // 4) Pieza en movimiento
+        // 4) Pieza(s) en movimiento (incluye torre del enroque)
         if (moving != null) {
-            piecePaint.textSize = side * 0.72f
-            val from = centerOf(moving.first)
-            val to = centerOf(moving.second)
-            val cx = from.x + (to.x - from.x) * animation
-            val cy = from.y + (to.y - from.y) * animation
-            val glyph = glyphs.getOrNull(moving.second).orEmpty()
-            val white = position.pieceAt(moving.second).isUpperCase()
-            piecePaint.color = if (white) android.graphics.Color.rgb(248, 251, 249) else android.graphics.Color.rgb(14, 19, 22)
-            piecePaint.setShadowLayer(side * 0.03f, 0f, side * 0.02f, android.graphics.Color.argb(140, 0, 0, 0))
-            drawContext.canvas.nativeCanvas.drawText(
-                glyph,
-                cx,
-                cy - (piecePaint.ascent() + piecePaint.descent()) / 2f,
-                piecePaint,
-            )
+            val movingSquares = mutableListOf(moving)
+            val movedPiece = position.pieceAt(moving.second)
+            val isKing = movedPiece == 'K' || movedPiece == 'k'
+            if (isKing && kotlin.math.abs(moving.first % 8 - moving.second % 8) == 2) {
+                // Enroque: animar también la torre.
+                val rookFrom = if (moving.second % 8 == 6) moving.second + 1 else moving.second - 2
+                val rookTo = if (moving.second % 8 == 6) moving.second - 1 else moving.second + 1
+                movingSquares += (rookFrom to rookTo)
+            }
+            movingSquares.forEach { mv ->
+                val from = centerOf(mv.first)
+                val to = centerOf(mv.second)
+                val cx = from.x + (to.x - from.x) * animation
+                val centerY = from.y + (to.y - from.y) * animation
+                val pieceChar = position.pieceAt(mv.second)
+                val white = pieceChar.isUpperCase()
+                val bmp = pieceBitmaps?.get(pieceChar)
+                if (bmp != null) {
+                    val scale = (side * 0.86f) / bmp.width.toFloat()
+                    val dw = (bmp.width * scale).toInt()
+                    val dh = (bmp.height * scale).toInt()
+                    val left = (cx - dw / 2f).toInt()
+                    val top = (centerY - dh / 2f).toInt()
+                    if (rotatePieces && white == flipped) {
+                        val canvas = drawContext.canvas.nativeCanvas
+                        canvas.save()
+                        canvas.rotate(180f, cx, centerY)
+                        drawImage(bmp, dstOffset = IntOffset(left, top), dstSize = IntSize(dw, dh))
+                        canvas.restore()
+                    } else {
+                        drawImage(bmp, dstOffset = IntOffset(left, top), dstSize = IntSize(dw, dh))
+                    }
+                } else {
+                    piecePaint.textSize = side * 0.72f
+                    val cy = centerY - (piecePaint.ascent() + piecePaint.descent()) / 2f
+                    val glyph = glyphs.getOrNull(mv.second).orEmpty()
+                    piecePaint.color = if (white) android.graphics.Color.rgb(248, 251, 249) else android.graphics.Color.rgb(14, 19, 22)
+                    piecePaint.setShadowLayer(
+                        side * 0.03f,
+                        0f,
+                        side * 0.02f,
+                        if (white) android.graphics.Color.argb(140, 0, 0, 0) else android.graphics.Color.argb(70, 255, 255, 255),
+                    )
+                    val canvas = drawContext.canvas.nativeCanvas
+                    if (rotatePieces && white == flipped) {
+                        canvas.save()
+                        canvas.rotate(180f, cx, centerY)
+                        canvas.drawText(glyph, cx, cy, piecePaint)
+                        canvas.restore()
+                    } else {
+                        canvas.drawText(glyph, cx, cy, piecePaint)
+                    }
+                }
+            }
         }
 
         // 5) Coordenadas

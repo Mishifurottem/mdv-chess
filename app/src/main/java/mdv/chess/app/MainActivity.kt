@@ -4,6 +4,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -26,8 +34,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -36,16 +46,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import mdv.chess.app.data.AppPrefs
 import mdv.chess.app.data.GameLibrary
-import mdv.chess.app.data.LibraryType
 import mdv.chess.app.data.StatsStore
 import mdv.chess.app.engine.EngineManager
 import mdv.chess.app.ui.components.PillSelector
@@ -54,45 +66,178 @@ import mdv.chess.app.ui.screens.AnalysisSeed
 import mdv.chess.app.ui.screens.AnalyzeSection
 import mdv.chess.app.ui.screens.HomeSection
 import mdv.chess.app.ui.screens.LibrarySection
+import mdv.chess.app.ui.screens.BootScreen
+import mdv.chess.app.ui.screens.OnboardingFlow
 import mdv.chess.app.ui.screens.PlaySection
 import mdv.chess.app.ui.screens.SettingsDialog
 import mdv.chess.app.ui.screens.TrainSection
+import mdv.chess.app.ui.rememberMdvSounds
+import mdv.chess.app.ui.theme.GlobalThemeId
 import mdv.chess.app.ui.theme.MdvTheme
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val prefs = remember { AppPrefs.of(this) }
-            val dark = when (prefs.themeMode) {
-                1 -> false
-                2, 3 -> true
-                else -> isSystemInDarkTheme()
+            val appContext = applicationContext
+            var bootDone by remember { mutableStateOf(false) }
+            var bootProgress by remember { mutableStateOf(0f) }
+            var bootLabel by remember { mutableStateOf("Inicializando") }
+            var bootStatus by remember { mutableStateOf("BOOTING") }
+            var bootError by remember { mutableStateOf<String?>(null) }
+            var bootKey by remember { mutableIntStateOf(0) }
+            var prefsState by remember { mutableStateOf<AppPrefs?>(null) }
+            var statsState by remember { mutableStateOf<StatsStore?>(null) }
+            var libraryState by remember { mutableStateOf<GameLibrary?>(null) }
+            var engineState by remember { mutableStateOf<EngineManager?>(null) }
+
+            LaunchedEffect(bootKey) {
+                val bootPool = android.media.SoundPool.Builder().setMaxStreams(2).build()
+                var doneId = 0
+                val loopPlayer = android.media.MediaPlayer()
+                try {
+                    runCatching {
+                        appContext.assets.openFd("sfx/boot_done.wav").use { doneId = bootPool.load(it, 1) }
+                    }
+                    runCatching {
+                        val afd = appContext.assets.openFd("sfx/boot_tick.wav")
+                        loopPlayer.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                        afd.close()
+                        loopPlayer.isLooping = true
+                        loopPlayer.setVolume(0.55f, 0.55f)
+                        withContext(Dispatchers.IO) { loopPlayer.prepare() }
+                    }
+                    bootStatus = "BOOTING"
+                    bootLabel = "Inicializando sistema..."
+                    // Carga real
+                    val loaded = withContext(Dispatchers.IO) {
+                        val p = AppPrefs.of(appContext)
+                        val s = StatsStore.of(appContext)
+                        val l = GameLibrary(appContext)
+                        val e = EngineManager.of(appContext)
+                        object { val prefs=p; val stats=s; val library=l; val engine=e }
+                    }
+
+                    runCatching { loopPlayer.start() }
+
+                    val steps = listOf(
+                        1200L to "Inicializando sistema...",
+                        1800L to "Cargando preferencias locales",
+                        2200L to "Preparando tablero y piezas",
+                        2200L to "Cargando estadísticas y partidas",
+                        2200L to "Preparando biblioteca local",
+                        2200L to "Preparando motor (on demand)",
+                        2200L to "Afinando interfaz...",
+                        2000L to "Todo listo",
+                        1000L to "Abriendo MDV Chess"
+                    )
+                    var elapsed = 0L
+                    val total = 17000L
+                    for ((ms, label) in steps) {
+                        bootLabel = label
+                        val stepStart = elapsed
+                        val stepEnd = (elapsed + ms).coerceAtMost(total)
+                        val frames = ((stepEnd - stepStart) / 80L).toInt().coerceAtLeast(1)
+                        for (i in 1..frames) {
+                            val tnow = stepStart + (stepEnd - stepStart) * i / frames
+                            bootProgress = (tnow.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+                            kotlinx.coroutines.delay(80L)
+                        }
+                        elapsed = stepEnd
+                    }
+                    val p = loaded.prefs; val s = loaded.stats; val l = loaded.library; val e = loaded.engine
+                    prefsState = p; statsState = s; libraryState = l; engineState = e
+                    bootProgress = 1f
+                    bootStatus = "READY"
+                    runCatching { if (loopPlayer.isPlaying) loopPlayer.stop() }
+                    if (doneId != 0) runCatching { bootPool.play(doneId, 0.60f, 0.60f, 1, 0, 1f) }
+                    kotlinx.coroutines.delay(350)
+                    bootDone = true
+                } catch (t: Throwable) {
+                    bootError = t.message ?: "Error de inicialización"
+                    bootStatus = "ERROR"
+                } finally {
+                    runCatching { if (loopPlayer.isPlaying) loopPlayer.stop() }
+                    runCatching { loopPlayer.release() }
+                    runCatching { bootPool.release() }
+                }
             }
-            MdvTheme(darkTheme = dark, gothic = prefs.themeMode == 3) {
-                AppRoot(prefs)
+
+            val prefs = prefsState
+            val stats = statsState
+            val library = libraryState
+            val engine = engineState
+            AnimatedContent(
+                targetState = (!bootDone || prefs == null || stats == null || library == null || engine == null),
+                transitionSpec = {
+                    (fadeIn(tween(450)) + slideInVertically(tween(450)) { it / 8 }) togetherWith
+                        (fadeOut(tween(350)) + slideOutVertically(tween(350)) { -it / 10 })
+                },
+                label = "boot"
+            ) { loading ->
+                if (loading) {
+                    BootScreen(
+                        progress = bootProgress,
+                        currentLabel = bootLabel,
+                        status = bootStatus,
+                        error = bootError,
+                        animate = prefs?.bootAnimations ?: true,
+                        onRetry = {
+                            bootError = null
+                            bootProgress = 0f
+                            bootLabel = "Inicializando"
+                            bootStatus = "BOOTING"
+                            bootDone = false
+                            prefsState = null; statsState = null; libraryState = null; engineState = null
+                            bootKey++
+                        },
+                    )
+                } else {
+                    val p = prefs ?: return@AnimatedContent
+                    val s = stats ?: return@AnimatedContent
+                    val l = library ?: return@AnimatedContent
+                    val e = engine ?: return@AnimatedContent
+                    val globalTheme = GlobalThemeId.fromKey(p.globalThemeKey)
+                    val customDark = when (p.themeMode) {
+                        1 -> false
+                        2, 3 -> true
+                        else -> isSystemInDarkTheme()
+                    }
+                    MdvTheme(
+                        globalThemeId = globalTheme,
+                        customDark = customDark,
+                        customGothic = p.themeMode == 3,
+                    ) {
+                        AppRoot(p, s, l, e)
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun AppRoot(prefs: AppPrefs) {
+private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, engineManager: EngineManager) {
     val sections = listOf("Inicio", "Jugar", "Analizar", "Entrenar", "Biblioteca")
     val pagerState = rememberPagerState { sections.size }
     val scope = rememberCoroutineScope()
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val stats = remember { StatsStore.of(context.applicationContext) }
-    val library = remember { GameLibrary(context) }
-    val engineManager = remember { EngineManager.of(context) }
 
     var showSettings by remember { mutableStateOf(false) }
     var continueRequest by remember { mutableIntStateOf(0) }
     var analysisSeed by remember { mutableStateOf<AnalysisSeed?>(null) }
     var playSeed by remember { mutableStateOf<String?>(null) }
+    val showOnboarding by remember { derivedStateOf { prefs.welcomeEnabled && !prefs.onboardingCompleted } }
+    val tabBounds = remember { mutableStateMapOf<Int, Rect>() }
+    var settingsBounds by remember { mutableStateOf<Rect?>(null) }
+
+    val sounds = rememberMdvSounds(prefs.sounds)
 
     fun navigate(index: Int) {
+        sounds.uiTap()
         scope.launch { pagerState.animateScrollToPage(index) }
     }
 
@@ -103,11 +248,15 @@ private fun AppRoot(prefs: AppPrefs) {
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.systemBars),
         ) {
-            AppHeader(onSettings = { showSettings = true })
+            AppHeader(
+                onSettings = { sounds.uiTap(); showSettings = true },
+                onSettingsBounds = { settingsBounds = it },
+            )
             PillSelector(
                 options = sections,
                 selectedIndex = pagerState.currentPage,
                 onSelect = { navigate(it) },
+                onItemBounds = { index, rect -> tabBounds[index] = rect },
             )
             Spacer(Modifier.height(8.dp))
             HorizontalPager(
@@ -180,13 +329,27 @@ private fun AppRoot(prefs: AppPrefs) {
                 stats = stats,
                 engineManager = engineManager,
                 onDismiss = { showSettings = false },
+                onRepeatTour = {
+                    showSettings = false
+                    prefs.updateOnboardingCompleted(false)
+                },
+            )
+        }
+        if (showOnboarding) {
+            OnboardingFlow(
+                prefs = prefs,
+                onNavigateTo = { index -> scope.launch { pagerState.scrollToPage(index) } },
+                onOpenSettings = { showSettings = true },
+                onFinished = { },
+                tabBounds = tabBounds,
+                settingsBounds = settingsBounds,
             )
         }
     }
 }
 
 @Composable
-private fun AppHeader(onSettings: () -> Unit) {
+private fun AppHeader(onSettings: () -> Unit, onSettingsBounds: ((Rect) -> Unit)? = null) {
     val cs = MaterialTheme.colorScheme
     Row(
         Modifier
@@ -223,7 +386,11 @@ private fun AppHeader(onSettings: () -> Unit) {
                 .clip(CircleShape)
                 .border(1.dp, cs.outline.copy(alpha = 0.7f), CircleShape),
         )
-        TextButton(onClick = onSettings, contentPadding = androidx.compose.foundation.layout.PaddingValues(6.dp)) {
+        TextButton(
+            onClick = onSettings,
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(6.dp),
+            modifier = Modifier.onGloballyPositioned { onSettingsBounds?.invoke(it.boundsInRoot()) },
+        ) {
             Box(
                 Modifier
                     .size(38.dp)

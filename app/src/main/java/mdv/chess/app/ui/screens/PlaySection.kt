@@ -3,6 +3,7 @@ package mdv.chess.app.ui.screens
 import android.widget.Toast
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -55,6 +57,7 @@ import mdv.chess.app.ui.chess.isWhitePiece
 import mdv.chess.app.ui.chess.positionsAfter
 import mdv.chess.app.ui.chess.sansForMoves
 import mdv.chess.app.ui.rememberHaptics
+import mdv.chess.app.ui.rememberMdvSounds
 import mdv.chess.app.ui.components.ChessBoard
 import mdv.chess.app.ui.components.Mono
 import mdv.chess.app.ui.components.Panel
@@ -87,6 +90,7 @@ fun PlaySection(
 ) {
     val cs = MaterialTheme.colorScheme
     val haptics = rememberHaptics(prefs.haptics)
+    val sounds = rememberMdvSounds(prefs.sounds)
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
 
@@ -114,12 +118,17 @@ fun PlaySection(
     var resultMessage by remember { mutableStateOf<String?>(null) }
     var thinking by remember { mutableStateOf(false) }
     var pendingPromotion by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var toolsOpen by remember { mutableStateOf(false) }
+    var immersive by remember { mutableStateOf(false) }
+    var resignOpen by remember { mutableStateOf(false) }
+    var drawOpen by remember { mutableStateOf(false) }
 
     // Relojes
     var whiteMs by remember { mutableLongStateOf(0L) }
     var blackMs by remember { mutableLongStateOf(0L) }
     var incrementMs by remember { mutableLongStateOf(0L) }
     var clockRunning by remember { mutableStateOf(false) }
+    var clockHistory by remember { mutableStateOf(listOf<Pair<Long, Long>>()) }
 
     fun modeTag(): String = when {
         twoPlayers -> "2p"
@@ -127,10 +136,11 @@ fun PlaySection(
         else -> "bot|b"
     }
 
-    fun finish(reason: String, token: String) {
+    fun finish(reason: String, token: String, isMate: Boolean = false, isTimeOut: Boolean = false) {
         if (resultMessage != null) return
         resultMessage = reason
         clockRunning = false
+        if (isTimeOut) sounds.flagFall()
         if (!twoPlayers) {
             val outcome = when {
                 token == "1/2-1/2" -> GameOutcome.DRAW
@@ -139,6 +149,13 @@ fun PlaySection(
                 else -> GameOutcome.LOSS
             }
             stats.recordGame(outcome)
+            when (outcome) {
+                GameOutcome.WIN -> sounds.win()
+                GameOutcome.DRAW, GameOutcome.LOSS -> if (!isTimeOut) sounds.drawLoss()
+            }
+        } else {
+            // Dos jugadores: sonido neutro de fin (mate/derrota o tablas).
+            if (!isTimeOut) sounds.drawLoss()
         }
         runCatching {
             library.save(
@@ -154,6 +171,7 @@ fun PlaySection(
 
     fun applyMove(move: Move) {
         if (resultMessage != null) return
+        val before = position
         val san = runCatching { PgnKt.san(position, move) }.getOrDefault(move.uci)
         val next = MoveGeneratorKt.makeMove(position, move)
         val moverWasWhite = position.isWhiteTurn()
@@ -167,19 +185,49 @@ fun PlaySection(
         if (clockEnabled) {
             if (moverWasWhite) whiteMs += incrementMs else blackMs += incrementMs
         }
+        clockHistory = clockHistory + (whiteMs to blackMs)
+        // Dos jugadores: el tablero se orienta hacia quien mueve.
+        if (twoPlayers && prefs.autoFlip) flipped = !next.isWhiteTurn()
+        // Sonido según tipo de jugada.
+        val isCapture = before.pieceAt(move.to) != '.' || (before.pieceAt(move.from).lowercaseChar() == 'p' && move.from % 8 != move.to % 8 && before.pieceAt(move.to) == '.')
+        val isCastle = before.pieceAt(move.from).lowercaseChar() == 'k' && kotlin.math.abs(move.from % 8 - move.to % 8) == 2
+        when {
+            isCastle -> sounds.castle()
+            isCapture -> sounds.capture()
+            else -> sounds.move()
+        }
+        if (move.promotion != null) sounds.promote()
+        if (MoveGeneratorKt.isInCheck(next) && !MoveGeneratorKt.isCheckmate(next)) sounds.check()
+        // Háptica inmersiva experimental.
+        if (prefs.immersiveHaptics) {
+            if (move.promotion != null && prefs.hapticPromotion) {
+                haptics.celebratePromotion()
+            } else if (prefs.hapticBrilliant && isBrilliantMove(before, move, next)) {
+                haptics.celebrateBrilliant()
+            }
+        }
         val status = ChessGameStatus.statusOf(next, positions)
         if (status != null) {
+            if (MoveGeneratorKt.isCheckmate(next) && prefs.hapticMate) haptics.celebrateMate()
             val token = when {
                 MoveGeneratorKt.isCheckmate(next) -> if (next.isWhiteTurn()) "0-1" else "1-0"
                 else -> "1/2-1/2"
             }
-            finish(status, token)
+            finish(status, token, isMate = MoveGeneratorKt.isCheckmate(next))
         } else {
-            prefs.saveLastGame(startFen, ucis, modeTag(), null)
+            prefs.saveLastGame(startFen, ucis, modeTag(), null, whiteMs, blackMs, incrementMs)
         }
     }
 
-    fun begin(fromFen: String? = null, fromUcis: List<String> = emptyList(), twoPlayerOverride: Boolean? = null, playerWhiteOverride: Boolean? = null) {
+    fun begin(
+        fromFen: String? = null,
+        fromUcis: List<String> = emptyList(),
+        twoPlayerOverride: Boolean? = null,
+        playerWhiteOverride: Boolean? = null,
+        restoreWhiteMs: Long? = null,
+        restoreBlackMs: Long? = null,
+        restoreIncrementMs: Long? = null,
+    ) {
         val twoP = twoPlayerOverride ?: (mode == 1)
         val pw = playerWhiteOverride ?: when (colorChoice) {
             0 -> true
@@ -187,26 +235,33 @@ fun PlaySection(
             else -> Random.nextBoolean()
         }
         val baseFen = fromFen ?: Position.START_FEN
-        val loaded = positionsAfter(baseFen, fromUcis) ?: listOf(Position.INSTANCE.parse(baseFen))
+        val loaded = runCatching {
+            positionsAfter(baseFen, fromUcis) ?: listOf(Position.INSTANCE.parse(baseFen))
+        }.getOrElse {
+            listOf(runCatching { Position.INSTANCE.parse(Position.START_FEN) }.getOrElse { Position.INSTANCE.start() })
+        }
         twoPlayers = twoP
         playerWhite = pw
-        startFen = baseFen
+        startFen = if (runCatching { Position.INSTANCE.parse(baseFen) }.isSuccess) baseFen else Position.START_FEN
         positions = loaded
         position = loaded.last()
         ucis = fromUcis
-        sans = sansForMoves(baseFen, fromUcis)
+        sans = sansForMoves(startFen, fromUcis)
         lastMove = null
         selected = null
         targets = emptySet()
         resultMessage = null
         pendingPromotion = null
         thinking = false
-        flipped = !pw
+        flipped = if (twoP && prefs.autoFlip) !position.isWhiteTurn() else !pw
         val base = if (clockEnabled) clockMinutes * 60_000L else 0L
-        incrementMs = if (clockEnabled) clockIncrementSeconds * 1_000L else 0L
-        whiteMs = base
-        blackMs = base
-        clockRunning = base > 0
+        incrementMs = restoreIncrementMs ?: if (clockEnabled) clockIncrementSeconds * 1_000L else 0L
+        whiteMs = restoreWhiteMs ?: base
+        blackMs = restoreBlackMs ?: base
+        clockHistory = listOf(whiteMs to blackMs)
+        val restoredClock = restoreWhiteMs != null && restoreBlackMs != null
+        clockEnabled = if (restoredClock) (whiteMs > 0L || blackMs > 0L || (restoreIncrementMs ?: 0L) > 0L) else clockEnabled
+        clockRunning = if (restoredClock) (whiteMs > 0L && blackMs > 0L) && resultMessage == null else base > 0
         started = true
     }
 
@@ -216,7 +271,16 @@ fun PlaySection(
             if (recent != null) {
                 val twoP = recent.mode == "2p"
                 val pw = if (recent.mode == "bot|b") false else true
-                begin(recent.fen, recent.moves, twoP, pw)
+                val hasClock = recent.whiteMs > 0L || recent.blackMs > 0L
+                begin(
+                    fromFen = recent.fen,
+                    fromUcis = recent.moves,
+                    twoPlayerOverride = twoP,
+                    playerWhiteOverride = pw,
+                    restoreWhiteMs = if (hasClock) recent.whiteMs else null,
+                    restoreBlackMs = if (hasClock) recent.blackMs else null,
+                    restoreIncrementMs = if (hasClock) recent.incrementMs else null,
+                )
             }
             onContinueConsumed()
         }
@@ -238,13 +302,13 @@ fun PlaySection(
                 whiteMs -= 200
                 if (whiteMs <= 0) {
                     whiteMs = 0
-                    finish("Tiempo agotado · ganan negras", "0-1")
+                    finish("Tiempo agotado · ganan negras", "0-1", isTimeOut = true)
                 }
             } else {
                 blackMs -= 200
                 if (blackMs <= 0) {
                     blackMs = 0
-                    finish("Tiempo agotado · ganan blancas", "1-0")
+                    finish("Tiempo agotado · ganan blancas", "1-0", isTimeOut = true)
                 }
             }
         }
@@ -277,21 +341,27 @@ fun PlaySection(
     }
 
     fun undo() {
-        if (resultMessage != null) {
-            resultMessage = null
-            clockRunning = clockEnabled
-            return
-        }
+        // No revivir una partida terminada: el resultado ya fue registrado/guardado.
+        if (resultMessage != null) return
         val drop = if (!twoPlayers) 2 else 1
-        if (positions.size <= 1 + drop - 1) return
+        if (positions.size <= drop) return
         val newSize = (positions.size - drop).coerceAtLeast(1)
         positions = positions.take(newSize)
         ucis = ucis.take(newSize - 1)
         sans = sans.take(newSize - 1)
+        clockHistory = clockHistory.take(newSize)
+        val restoredClock = clockHistory.lastOrNull()
+        if (restoredClock != null) {
+            whiteMs = restoredClock.first
+            blackMs = restoredClock.second
+        }
         position = positions.last()
         lastMove = null
         selected = null
         targets = emptySet()
+        pendingPromotion = null
+        if (twoPlayers && prefs.autoFlip) flipped = !position.isWhiteTurn()
+        prefs.saveLastGame(startFen, ucis, modeTag(), null, whiteMs, blackMs, incrementMs)
     }
 
     fun onSquare(square: Int) {
@@ -385,7 +455,7 @@ fun PlaySection(
                 PillSelector(
                     options = listOf("Contra bot", "Dos jugadores"),
                     selectedIndex = mode,
-                    onSelect = { mode = it },
+                    onSelect = { sounds.uiTap(); mode = it },
                     compact = true,
                     contentPadding = PaddingValues(0.dp),
                 )
@@ -396,7 +466,7 @@ fun PlaySection(
                     PillSelector(
                         options = listOf("Blancas", "Negras", "Aleatorio"),
                         selectedIndex = colorChoice,
-                        onSelect = { colorChoice = it },
+                        onSelect = { sounds.uiTap(); colorChoice = it },
                         compact = true,
                         contentPadding = PaddingValues(0.dp),
                     )
@@ -408,7 +478,9 @@ fun PlaySection(
                     Slider(
                         value = difficulty.toFloat(),
                         onValueChange = {
-                            difficulty = it.roundToInt().coerceIn(BotLevels.MIN, BotLevels.MAX)
+                            val v = it.roundToInt().coerceIn(BotLevels.MIN, BotLevels.MAX)
+                            if (v != difficulty) sounds.uiTick()
+                            difficulty = v
                         },
                         onValueChangeFinished = { prefs.updateBotLevel(difficulty) },
                         valueRange = BotLevels.MIN.toFloat()..BotLevels.MAX.toFloat(),
@@ -426,7 +498,7 @@ fun PlaySection(
                 PillSelector(
                     options = listOf("Sin reloj", "Personalizado"),
                     selectedIndex = if (clockEnabled) 1 else 0,
-                    onSelect = { clockEnabled = it == 1 },
+                    onSelect = { sounds.uiTap(); clockEnabled = it == 1 },
                     compact = true,
                     contentPadding = PaddingValues(0.dp),
                 )
@@ -439,7 +511,11 @@ fun PlaySection(
                     )
                     Slider(
                         value = clockMinutes.toFloat(),
-                        onValueChange = { clockMinutes = it.roundToInt().coerceIn(1, 60) },
+                        onValueChange = {
+                            val v = it.roundToInt().coerceIn(1, 60)
+                            if (v != clockMinutes) sounds.uiTick()
+                            clockMinutes = v
+                        },
                         valueRange = 1f..60f,
                         steps = 58,
                     )
@@ -450,13 +526,17 @@ fun PlaySection(
                     )
                     Slider(
                         value = clockIncrementSeconds.toFloat(),
-                        onValueChange = { clockIncrementSeconds = it.roundToInt().coerceIn(0, 30) },
+                        onValueChange = {
+                            val v = it.roundToInt().coerceIn(0, 30)
+                            if (v != clockIncrementSeconds) sounds.uiTick()
+                            clockIncrementSeconds = v
+                        },
                         valueRange = 0f..30f,
                         steps = 29,
                     )
                 }
                 Spacer(Modifier.height(16.dp))
-                Button(onClick = { begin() }, modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = { sounds.uiTap(); begin() }, modifier = Modifier.fillMaxWidth()) {
                     Text("Empezar partida")
                 }
             }
@@ -473,6 +553,55 @@ fun PlaySection(
                     color = cs.onSurfaceVariant,
                 )
             }
+        }
+        return
+    }
+
+    if (immersive) {
+        Box(modifier.fillMaxSize()) {
+            ChessBoard(
+                position = position,
+                palette = BoardPalettes[prefs.boardPalette.coerceIn(BoardPalettes.indices)],
+                selected = selected,
+                targets = targets,
+                lastMove = lastMove,
+                flipped = flipped,
+                showCoordinates = prefs.showCoordinates,
+                pieceSet = PieceSets[prefs.pieceSet.coerceIn(PieceSets.indices)],
+                showArrow = prefs.showArrow,
+                rotatePieces = prefs.rotatePieces && !(twoPlayers && prefs.autoFlip),
+                onSquare = ::onSquare,
+                modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(8.dp),
+            )
+            Row(
+                Modifier.align(Alignment.TopEnd).padding(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    if (position.isWhiteTurn()) "Turno: blancas" else "Turno: negras",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = cs.onSurfaceVariant,
+                )
+                OutlinedButton(
+                    onClick = { toolsOpen = true },
+                    contentPadding = PaddingValues(horizontal = 10.dp),
+                ) { Text("🔧") }
+                OutlinedButton(
+                    onClick = { immersive = false },
+                    contentPadding = PaddingValues(horizontal = 10.dp),
+                ) { Text("✕") }
+            }
+        }
+        if (toolsOpen) {
+            MatchToolsDialog(
+                prefs = prefs,
+                flipped = flipped,
+                onFlip = { flipped = !flipped },
+                pgn = { buildPgn(startFen, sans, "*") },
+                fen = { position.fen() },
+                onClose = { toolsOpen = false },
+            )
         }
         return
     }
@@ -504,7 +633,16 @@ fun PlaySection(
             if (thinking) {
                 CircularProgressIndicator(Modifier.height(18.dp), strokeWidth = 2.dp, color = cs.primary)
             }
-            OutlinedButton(onClick = {
+            OutlinedButton(
+                onClick = { toolsOpen = true },
+                contentPadding = PaddingValues(horizontal = 10.dp),
+            ) { Text("🔧") }
+            Spacer(Modifier.height(4.dp))
+            OutlinedButton(
+                onClick = { immersive = true },
+                contentPadding = PaddingValues(horizontal = 10.dp),
+            ) { Text("⛶") }
+            TextButton(onClick = {
                 started = false
                 clockRunning = false
                 resultMessage = null
@@ -531,6 +669,7 @@ fun PlaySection(
             showCoordinates = prefs.showCoordinates,
             pieceSet = PieceSets[prefs.pieceSet.coerceIn(PieceSets.indices)],
             showArrow = prefs.showArrow,
+            rotatePieces = prefs.rotatePieces && !(twoPlayers && prefs.autoFlip),
             onSquare = ::onSquare,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
         )
@@ -539,20 +678,20 @@ fun PlaySection(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OutlinedButton(onClick = ::undo, modifier = Modifier.weight(1f)) { Text("Deshacer") }
+            OutlinedButton(
+                onClick = ::undo,
+                enabled = resultMessage == null && positions.size > if (!twoPlayers) 2 else 1,
+                modifier = Modifier.weight(1f),
+            ) { Text("Deshacer") }
             OutlinedButton(onClick = { flipped = (flipped == false) }) { Text("⇅") }
             OutlinedButton(
-                onClick = {
-                    val token = if (position.isWhiteTurn()) "0-1" else "1-0"
-                    finish("Te rendiste", token)
-                },
+                onClick = { resignOpen = true },
+                enabled = resultMessage == null,
                 modifier = Modifier.weight(1f),
-            ) { Text("Rendirse") }
+            ) { Text("🏳 Rendirse") }
             OutlinedButton(
-                onClick = {
-                    if (twoPlayers) finish("Tablas acordadas", "1/2-1/2")
-                    else finish("Tablas acordadas", "1/2-1/2")
-                },
+                onClick = { drawOpen = true },
+                enabled = resultMessage == null,
             ) { Text("½") }
         }
 
@@ -561,23 +700,6 @@ fun PlaySection(
             contentPadding = PaddingValues(12.dp),
         ) {
             Text("Jugadas", style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(
-                    onClick = {
-                        clipboard.setText(AnnotatedString(buildPgn(startFen, sans, "*")))
-                        Toast.makeText(context, "PGN copiado", Toast.LENGTH_SHORT).show()
-                    },
-                    enabled = sans.isNotEmpty(),
-                    contentPadding = PaddingValues(horizontal = 6.dp),
-                ) { Text("Copiar PGN") }
-                TextButton(
-                    onClick = {
-                        clipboard.setText(AnnotatedString(position.fen()))
-                        Toast.makeText(context, "FEN copiado", Toast.LENGTH_SHORT).show()
-                    },
-                    contentPadding = PaddingValues(horizontal = 6.dp),
-                ) { Text("Copiar FEN") }
-            }
             if (sans.isNotEmpty()) {
                 Spacer(Modifier.height(4.dp))
                 val pairs = sans.chunked(2)
@@ -594,6 +716,72 @@ fun PlaySection(
                 }
             }
         }
+    }
+
+    if (toolsOpen) {
+        MatchToolsDialog(
+            prefs = prefs,
+            flipped = flipped,
+            onFlip = { flipped = !flipped },
+            pgn = { buildPgn(startFen, sans, "*") },
+            fen = { position.fen() },
+            onClose = { toolsOpen = false },
+        )
+    }
+
+    if (resignOpen) {
+        AlertDialog(
+            onDismissRequest = { resignOpen = false },
+            title = { Text("Rendirse") },
+            text = {
+                if (twoPlayers) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("¿Quién se rinde?", style = MaterialTheme.typography.bodyMedium)
+                        Button(
+                            onClick = {
+                                resignOpen = false
+                                finish("Se rindieron las blancas", "0-1")
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("Blancas") }
+                        Button(
+                            onClick = {
+                                resignOpen = false
+                                finish("Se rindieron las negras", "1-0")
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("Negras") }
+                    }
+                } else {
+                    Text("¿Seguro que quieres rendirte?")
+                }
+            },
+            confirmButton = {
+                if (!twoPlayers) {
+                    TextButton(onClick = {
+                        resignOpen = false
+                        val token = if (position.isWhiteTurn()) "0-1" else "1-0"
+                        finish("Te rendiste", token)
+                    }) { Text("Rendirme") }
+                }
+            },
+            dismissButton = { TextButton(onClick = { resignOpen = false }) { Text("Cancelar") } },
+        )
+    }
+
+    if (drawOpen) {
+        AlertDialog(
+            onDismissRequest = { drawOpen = false },
+            title = { Text("Tablas") },
+            text = { Text("¿Acordar tablas y terminar la partida?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    drawOpen = false
+                    finish("Tablas acordadas", "1/2-1/2")
+                }) { Text("Aceptar tablas") }
+            },
+            dismissButton = { TextButton(onClick = { drawOpen = false }) { Text("Cancelar") } },
+        )
     }
 }
 
@@ -614,5 +802,111 @@ private fun ClockTile(label: String, ms: () -> Long, active: Boolean, modifier: 
             fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
             color = if (active) cs.primary else cs.onSurface,
         )
+    }
+}
+
+private fun pieceValue(piece: Char): Int = when (piece.uppercaseChar()) {
+    'P' -> 100; 'N' -> 320; 'B' -> 330; 'R' -> 500; 'Q' -> 900; 'K' -> 20_000
+    else -> 0
+}
+
+/**
+ * Heurística experimental de "jugada brillante": la pieza movida queda capturable
+ * y aun así la jugada gana material o da jaque (sacrificio con intención).
+ */
+private fun isBrilliantMove(before: Position, move: Move, after: Position): Boolean {
+    val moved = pieceValue(before.pieceAt(move.from))
+    val captured = pieceValue(before.pieceAt(move.to))
+    val attacked = MoveGeneratorKt.legalMoves(after).any { it.to == move.to }
+    val givesCheck = MoveGeneratorKt.isInCheck(after)
+    return attacked && (captured > moved || (givesCheck && moved >= 300))
+}
+
+/** Ventana flotante de ajustes de la partida en curso (llave inglesa). */
+@Composable
+private fun MatchToolsDialog(
+    prefs: AppPrefs,
+    flipped: Boolean,
+    onFlip: () -> Unit,
+    pgn: () -> String,
+    fen: () -> String,
+    onClose: () -> Unit,
+) {
+    val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Ajustes", modifier = Modifier.weight(1f))
+                TextButton(onClick = onClose) { Text("✕") }
+            }
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                SwitchRow("Tablero invertido", flipped, { onFlip() })
+                SwitchRow("Orientar por turno (2 jugadores)", prefs.autoFlip, prefs::updateAutoFlip)
+                SwitchRow(
+                    "Girar piezas del rival",
+                    prefs.rotatePieces,
+                    prefs::updateRotatePieces,
+                    enabled = !prefs.autoFlip,
+                )
+                if (prefs.autoFlip) {
+                    Text(
+                        "Desactiva \"Orientar por turno\" para usar piezas giradas fijas.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "VIBRACIÓN INMERSIVA (EXPERIMENTAL)",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                SwitchRow("Activar", prefs.immersiveHaptics, prefs::updateImmersiveHaptics)
+                SwitchRow("Al dar mate", prefs.hapticMate, prefs::updateHapticMate, prefs.immersiveHaptics)
+                SwitchRow("Al promover", prefs.hapticPromotion, prefs::updateHapticPromotion, prefs.immersiveHaptics)
+                SwitchRow("Jugada brillante", prefs.hapticBrilliant, prefs::updateHapticBrilliant, prefs.immersiveHaptics)
+
+                Spacer(Modifier.height(4.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
+                        onClick = {
+                            clipboard.setText(AnnotatedString(pgn()))
+                            Toast.makeText(context, "PGN copiado", Toast.LENGTH_SHORT).show()
+                        },
+                        contentPadding = PaddingValues(horizontal = 6.dp),
+                    ) { Text("Copiar PGN") }
+                    TextButton(
+                        onClick = {
+                            clipboard.setText(AnnotatedString(fen()))
+                            Toast.makeText(context, "FEN copiado", Toast.LENGTH_SHORT).show()
+                        },
+                        contentPadding = PaddingValues(horizontal = 6.dp),
+                    ) { Text("Copiar FEN") }
+                }
+            }
+        },
+        confirmButton = {},
+    )
+}
+
+@Composable
+private fun SwitchRow(
+    title: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            title,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }

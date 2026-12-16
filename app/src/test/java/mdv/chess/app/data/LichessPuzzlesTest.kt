@@ -1,8 +1,9 @@
 package mdv.chess.app.data
 
-import mdv.chess.app.ui.chess.MateSolver
+import mdv.chess.core.Move
 import mdv.chess.core.MoveGeneratorKt
 import mdv.chess.core.Position
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -11,8 +12,8 @@ import java.io.File
 
 /**
  * Valida los puzzles importados de Lichess (CC0) desde
- * `src/main/assets/puzzles/lichess_puzzles.csv`: setup y solución legales,
- * mate forzado real y sin FEN duplicados.
+ * `src/main/assets/puzzles/lichess_puzzles.csv`: setup y línea completa
+ * legales, mate final en los puzzles de mate y sin FEN duplicados.
  */
 class LichessPuzzlesTest {
 
@@ -25,12 +26,25 @@ class LichessPuzzlesTest {
             .onEach { assertTrue("Línea inválida: $it", it.size >= 7) }
     }
 
-    /** Posición del puzzle (tras el setup) o null si algo es ilegal. */
-    private fun puzzlePosition(parts: List<String>): Pair<Position, String>? {
+    /** Posición inicial del puzzle (tras el setup) o null si el setup es ilegal. */
+    private fun startPosition(parts: List<String>): Position? {
         val start = runCatching { Position.INSTANCE.parse(parts[1]) }.getOrNull() ?: return null
         val setup = MoveGeneratorKt.legalMoves(start).firstOrNull { it.uci.substring(0, 4) == parts[3] }
             ?: return null
-        return MoveGeneratorKt.makeMove(start, setup) to parts[4]
+        return MoveGeneratorKt.makeMove(start, setup)
+    }
+
+    /** Juega la línea completa; lanza AssertionError detallado si algo no casa. */
+    private fun playLine(id: String, position: Position, line: List<String>): Position {
+        var pos = position
+        line.forEachIndexed { i, uci ->
+            val moves: List<Move> = MoveGeneratorKt.legalMoves(pos)
+            val move = moves.firstOrNull { it.uci == uci }
+                ?: moves.firstOrNull { it.uci.substring(0, 4) == uci.substring(0, 4) }
+            assertNotNull("Jugada $i '$uci' ilegal en $id (${pos.fen()})", move)
+            pos = MoveGeneratorKt.makeMove(pos, move!!)
+        }
+        return pos
     }
 
     @Test
@@ -42,28 +56,22 @@ class LichessPuzzlesTest {
     fun fensAreValidAndUnique() {
         val seen = mutableSetOf<String>()
         entries.forEach { parts ->
-            val (position, _) = puzzlePosition(parts) ?: throw AssertionError("Entrada inválida: ${parts[0]}")
-            val fen = position.fen()
-            assertTrue("FEN duplicado tras setup: $fen", seen.add(fen))
+            val position = startPosition(parts) ?: throw AssertionError("Setup ilegal en ${parts[0]}")
+            assertTrue("FEN duplicado tras setup: ${position.fen()}", seen.add(position.fen()))
         }
     }
 
     @Test
-    fun solutionsAreLegalAndMatesAreForced() {
+    fun linesAreLegalAndEndInMate() {
         entries.forEach { parts ->
             val id = parts[0]
             val mateIn = parts[5].toIntOrNull() ?: 0
-            val (start, solution) = puzzlePosition(parts)
-                ?: throw AssertionError("Setup ilegal en $id")
-            val attackerWhite = start.isWhiteTurn()
-            val move = MoveGeneratorKt.legalMoves(start).firstOrNull { it.uci.substring(0, 4) == solution }
-            assertNotNull("Solución ilegal '$solution' en $id", move)
+            val line = parts[4].split(' ').filter { it.isNotBlank() }
+            assertTrue("Línea vacía en $id", line.isNotEmpty())
+            val start = startPosition(parts) ?: throw AssertionError("Setup ilegal en $id")
+            val end = playLine(id, start, line)
             if (mateIn > 0) {
-                val next = MoveGeneratorKt.makeMove(start, move!!)
-                assertTrue(
-                    "Mate no forzado en $id con $solution",
-                    MateSolver.hasForcedMate(next, attackerWhite, 2 * mateIn - 2),
-                )
+                assertEquals("La línea de $id no termina en mate", true, MoveGeneratorKt.isCheckmate(end))
             }
         }
     }

@@ -1,0 +1,4 @@
+Sashité Chess assets
+Source: https://sashite.dev/assets/chess/
+License: CC0 1.0 Universal (Public Domain)
+"All assets are released into the public domain under CC0 1.0 Universal. You may use them for any purpose without attribution, though attribution is appreciated."

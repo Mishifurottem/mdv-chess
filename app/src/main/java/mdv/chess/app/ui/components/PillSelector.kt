@@ -22,8 +22,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,6 +43,7 @@ fun PillSelector(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 2.dp),
+    onItemBounds: ((Int, Rect) -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     val listState = rememberLazyListState()
@@ -75,6 +79,9 @@ fun PillSelector(
             )
             Box(
                 Modifier
+                    .onGloballyPositioned { coords ->
+                        onItemBounds?.invoke(index, coords.boundsInRoot())
+                    }
                     .graphicsLayer {
                         scaleX = scale
                         scaleY = scale

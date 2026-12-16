@@ -23,8 +23,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -36,7 +38,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import mdv.chess.app.data.AppPrefs
 import mdv.chess.app.data.PuzzleLibrary
@@ -49,6 +53,7 @@ import mdv.chess.app.ui.chess.PieceSets
 import mdv.chess.app.ui.chess.isWhitePiece
 import mdv.chess.app.ui.chess.squareName
 import mdv.chess.app.ui.rememberHaptics
+import mdv.chess.app.ui.rememberMdvSounds
 import mdv.chess.app.ui.components.ChessBoard
 import mdv.chess.app.ui.components.EmptyState
 import mdv.chess.app.ui.components.MetricTile
@@ -74,10 +79,15 @@ private fun pieceName(piece: Char): String = when (piece.uppercaseChar()) {
 fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
     val haptics = rememberHaptics(prefs.haptics)
+    val sounds = rememberMdvSounds(prefs.sounds)
     val scope = rememberCoroutineScope()
 
     val context = LocalContext.current
-    val allPuzzles = remember { PuzzleLibrary + loadLichessPuzzles(context) }
+    var lichessPuzzles by remember { mutableStateOf<List<mdv.chess.app.data.ChessPuzzle>>(emptyList()) }
+    LaunchedEffect(Unit) {
+        lichessPuzzles = withContext(kotlinx.coroutines.Dispatchers.IO) { loadLichessPuzzles(context) }
+    }
+    val allPuzzles = remember(lichessPuzzles) { PuzzleLibrary + lichessPuzzles }
     // Recomendación local: partidas contra el bot + precisión por categoría.
     val recommended = remember(stats.gamesPlayed) { recommendCategory(stats.trainingProfile()) }
     val pool = remember(recommended, allPuzzles) {
@@ -104,8 +114,11 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
     var messageIsError by remember(puzzle) { mutableStateOf(false) }
     var validating by remember(puzzle) { mutableStateOf(false) }
     var pendingPromotion by remember(puzzle) { mutableStateOf<Pair<Int, Int>?>(null) }
+    var lineIndex by remember(puzzle) { mutableIntStateOf(0) }
+    var attackerMovesMade by remember(puzzle) { mutableIntStateOf(0) }
     var streak by remember { mutableIntStateOf(0) }
     val solvedTitles = remember { listOf<String>().toMutableStateList() }
+    val seenTitles = remember { mutableStateListOf<String>() }
 
     val legalMoves = remember(position) { MoveGeneratorKt.legalMoves(position) }
     // Piezas del bando que resuelve: punto indicador para saber qué se puede mover.
@@ -127,6 +140,8 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
         message = null
         messageIsError = false
         pendingPromotion = null
+        lineIndex = 0
+        attackerMovesMade = 0
     }
 
     fun register(success: Boolean) {
@@ -135,21 +150,90 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
             streak++
             stats.recordPuzzle(puzzle.category, true, streak)
             haptics.success()
+            sounds.puzzleSolved()
             message = if (puzzle.mateIn > 0) "¡Resuelto! Mate en ${puzzle.mateIn}" else "¡Jugada correcta!"
             messageIsError = false
             if (puzzle.title !in solvedTitles) solvedTitles.add(puzzle.title)
+            if (puzzle.title !in seenTitles) seenTitles.add(puzzle.title)
         } else {
             streak = 0
             stats.recordPuzzle(puzzle.category, false, 0)
             haptics.error()
-            message = "Esa no es la jugada… inténtalo de nuevo"
+            sounds.illegal()
+            message = "No es la mejor jugada · intenta otra"
             messageIsError = true
         }
     }
 
+
+    /** Juega la respuesta automática del rival tras una jugada correcta. */
+    fun playBotReply(preferredReply: String?) {
+        validating = true
+        message = "Bien · responde el rival…"
+        messageIsError = false
+        val replySnapshot = preferredReply
+        val posSnapshot = position
+        scope.launch {
+            try {
+                delay(450)
+                val replyMove = withContext(Dispatchers.Default) {
+                    val remaining = puzzle.mateIn - attackerMovesMade
+                    val legal = MoveGeneratorKt.legalMoves(posSnapshot)
+                    // Si hay línea preferida y es legal, usarla.
+                    val lineMove = replySnapshot?.let { uci ->
+                        legal.firstOrNull { it.uci == uci || it.uci.substring(0, 4) == uci.substring(0, 4) }
+                    }
+                    if (lineMove != null) return@withContext lineMove
+                    // Si es puzzle de mate, elegir defensa que aún permita mate forzado (cualquier defensa válida).
+                    if (puzzle.mateIn > 0 && remaining > 0) {
+                        legal.firstOrNull { dm ->
+                            val afterDef = MoveGeneratorKt.makeMove(posSnapshot, dm)
+                            MoveGeneratorKt.isCheckmate(afterDef) ||
+                                MateSolver.hasForcedMate(afterDef, attackerWhite, 2 * remaining - 1)
+                        } ?: legal.firstOrNull()
+                    } else {
+                        legal.firstOrNull()
+                    }
+                }
+                if (replyMove != null) {
+                    position = MoveGeneratorKt.makeMove(posSnapshot, replyMove)
+                    lastMove = Pair(replyMove.from, replyMove.to)
+                    sounds.move()
+                    // Si el bot da jaque mate al usuario, el puzzle se pierde.
+                    if (MoveGeneratorKt.isCheckmate(position)) {
+                        solved = false
+                        validating = false
+                        message = "El rival da mate · reinicia el puzzle"
+                        messageIsError = true
+                        haptics.error()
+                        sounds.illegal()
+                        return@launch
+                    }
+                    // Avanzar índice de línea si coincidió con la línea.
+                    val expectedLine = puzzle.line.getOrNull(lineIndex)
+                    if (expectedLine != null && (replyMove.uci == expectedLine || replyMove.uci.substring(0, 4) == expectedLine.substring(0, 4))) {
+                        lineIndex++
+                    } else {
+                        // Fuera de línea: invalidar seguimiento de línea.
+                        lineIndex = puzzle.line.size
+                    }
+                }
+                // No se registra como resuelto solo por conteo de jugadas del atacante;
+                // el puzzle de mate se resuelve cuando el usuario da jaque mate (ver applyMove).
+                val remaining = puzzle.mateIn - attackerMovesMade
+                message = if (puzzle.mateIn > 0) "Tu turno · mate en $remaining" else "Tu turno"
+                messageIsError = false
+            } finally {
+                validating = false
+            }
+        }
+    }
+
+    fun currentLegalMoves(): List<Move> = MoveGeneratorKt.legalMoves(position)
+
     fun selectSquare(square: Int) {
         selected = square
-        targets = legalMoves.filter { it.from == square }.map { it.to }.toSet()
+        targets = currentLegalMoves().filter { it.from == square }.map { it.to }.toSet()
     }
 
     fun applyMove(move: Move) {
@@ -160,35 +244,80 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
         selected = null
         targets = emptySet()
 
+        val expectedLine = puzzle.line.getOrNull(lineIndex)
+        val followsLine = expectedLine != null && (move.uci.substring(0, 4) == expectedLine.substring(0, 4))
+
         if (puzzle.mateIn > 0) {
-            // El solver puede tardar: fuera del hilo principal y con la UI bloqueada.
+            // Validación por objetivo: acepta cualquier jugada que mantenga mate forzado.
+            val remainingMates = puzzle.mateIn - attackerMovesMade
             validating = true
-            message = "Verificando mate forzado…"
+            val moveWasOnLine = followsLine
+            val lineReply = if (moveWasOnLine) puzzle.line.getOrNull(lineIndex + 1) else null
+            if (moveWasOnLine) lineIndex++ // consumir jugada del atacante en la línea
+            message = "Verificando jugada…"
             messageIsError = false
             scope.launch {
+                var handedOff = false
                 try {
-                    val success = withContext(Dispatchers.Default) {
-                        MateSolver.hasForcedMate(next, attackerWhite, 2 * puzzle.mateIn - 2)
-                    }
-                    if (success) {
-                        register(true)
+                    val isMateNow = MoveGeneratorKt.isCheckmate(next)
+                    val keepsMate = isMateNow || withTimeoutOrNull(15_000L) {
+                        withContext(Dispatchers.Default) {
+                            if (remainingMates <= 1) {
+                                MoveGeneratorKt.isCheckmate(next)
+                            } else {
+                                MateSolver.hasForcedMate(next, attackerWhite, 2 * remainingMates - 2)
+                            }
+                        }
+                    } ?: false
+                    if (keepsMate) {
+                        attackerMovesMade++
+                        // Un puzzle de mate se resuelve solo por objetivo: mate forzado alcanzado.
+                        // No basta con haber hecho N jugadas; hay que dar jaque mate.
+                        if (MoveGeneratorKt.isCheckmate(next)) {
+                            register(true)
+                        } else {
+                            sounds.puzzleStep()
+                            handedOff = true
+                            playBotReply(lineReply)
+                        }
                     } else {
+                        // revertir
+                        if (moveWasOnLine) lineIndex-- // deshacer consumo de línea
                         position = previous
                         lastMove = null
-                        register(false)
+                        haptics.error()
+                        sounds.illegal()
+                        message = "No mantiene el mate en ${puzzle.mateIn} · intenta otra"
+                        messageIsError = true
                     }
                 } finally {
-                    validating = false
+                    if (!handedOff) validating = false
                 }
             }
         } else {
-            val success = move.uci.substring(0, 4) == puzzle.solution.substring(0, 4)
+            // Táctica/final: seguir la línea si existe; si no, comparar solución.
+            val success = if (expectedLine != null) {
+                followsLine || MoveGeneratorKt.isCheckmate(next)
+            } else {
+                move.uci.substring(0, 4) == puzzle.solution.substring(0, 4) || MoveGeneratorKt.isCheckmate(next)
+            }
             if (success) {
-                register(true)
+                lineIndex++
+                if (puzzle.line.isNotEmpty() && lineIndex >= puzzle.line.size) {
+                    register(true)
+                } else if (puzzle.line.isNotEmpty()) {
+                    sounds.puzzleStep()
+                    playBotReply(puzzle.line.getOrNull(lineIndex))
+                } else {
+                    register(true)
+                }
             } else {
                 position = previous
                 lastMove = null
-                register(false)
+                haptics.error()
+                sounds.illegal()
+                message = "No es la mejor jugada · intenta otra"
+                messageIsError = true
             }
         }
     }
@@ -209,7 +338,7 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
             targets = emptySet()
             return
         }
-        val candidates = legalMoves.filter { it.from == sel && it.to == square }
+        val candidates = currentLegalMoves().filter { it.from == sel && it.to == square }
         if (candidates.isEmpty()) {
             if (piece != '.' && isWhitePiece(piece) == side) selectSquare(square)
             else {
@@ -229,7 +358,8 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
 
     fun hint() {
         if (solved || validating) return
-        val from = mdv.chess.core.MoveKt.squareIndex(puzzle.solution.substring(0, 2))
+        val expected = puzzle.line.getOrNull(lineIndex) ?: puzzle.solution
+        val from = mdv.chess.core.MoveKt.squareIndex(expected.substring(0, 2))
         val piece = position.pieceAt(from)
         if (piece == '.') return
         selected = from
@@ -271,7 +401,6 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
     Column(
         modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
             .padding(bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -306,11 +435,12 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(puzzle.title, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "${puzzle.category.label} · ${if (position.isWhiteTurn()) "juegan blancas" else "juegan negras"}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = cs.onSurfaceVariant,
-                    )
+                    val progress = if (puzzle.mateIn > 0 && !solved) " · jugada ${attackerMovesMade + 1}/${puzzle.mateIn}" else ""
+                Text(
+                    "${puzzle.category.label} · ${if (position.isWhiteTurn()) "juegan blancas" else "juegan negras"}$progress",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                )
                 }
                 Text(
                     "${index + 1}/${pool.size}",
@@ -361,7 +491,22 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
                 OutlinedButton(onClick = { flipped = (flipped == false) }) { Text("⇅") }
                 Button(
                     onClick = {
-                        index = (index + 1) % pool.size
+                        if (!solved && puzzle.title !in seenTitles) seenTitles.add(puzzle.title)
+                        // Buscar siguiente no visto.
+                        val start = index
+                        var next = -1
+                        for (i in 1..pool.size) {
+                            val cand = (start + i) % pool.size
+                            if (pool[cand].title !in seenTitles) { next = cand; break }
+                        }
+                        if (next == -1) {
+                            // Todos vistos: reiniciar ronda.
+                            seenTitles.clear()
+                            next = (start + 1) % pool.size
+                            message = "Ronda completa · reiniciando lista"
+                            messageIsError = false
+                        }
+                        index = next
                     },
                     modifier = Modifier.weight(1f),
                 ) {

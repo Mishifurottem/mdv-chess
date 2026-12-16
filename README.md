@@ -7,8 +7,8 @@
 <i>Independently Developed. Privacy First.</i>
 
 <p>
-  <a href="https://github.com/Mishifurottem/mdv-chess/releases/tag/v0.3.0-alpha">
-    <img src="https://img.shields.io/badge/Release-v0.3.0--alpha-2ea44f?style=for-the-badge" alt="Release" />
+  <a href="https://github.com/Mishifurottem/mdv-chess/releases/tag/v12-beta">
+    <img src="https://img.shields.io/badge/Release-v12--beta-2ea44f?style=for-the-badge" alt="Release" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <a href="LICENSE">
@@ -40,6 +40,16 @@ conexión.
 Está desarrollada por **Mishifu**, un desarrollador independiente que publica como
 **MDV Software**. No es una empresa ni un equipo: es un proyecto individual.
 Más en [docs/ABOUT.md](docs/ABOUT.md).
+
+## Cambios v12 (beta)
+
+- **Onboarding de primera ejecución**: asistente solo en la primera apertura (persistente), repetible desde Ajustes; navegación atrás/continuar/omitir/finalizar corregida; identidad visual monocroma.
+- **Boot de arranque en frío**: pantalla de carga real (sin bloqueos artificiales), progreso suave (~17s), 2 mensajes según hora del sistema, animación de 3 cajones y transición al inicio; manejo de error con reintento.
+- **Temas globales**: ampliación de presets (Negro/Blanco/Gris/Alto contraste, Claro/Oscuro/Gótico clásico) + modo Personalizado (base visual/piezas/tablero). Secciones colapsables en Ajustes.
+- **Piezas**: nuevos sets locales (Sashité, Livius, Meridian, Meridian sombreado; CC0/dominio público) seleccionables en guía y Ajustes; movimiento de piezas ajustado a 1s.
+- **Entrenar**: corregido el toque que seleccionaba pero no movía (callback/legales al tocar).
+- **Sonidos**: recursos WAV locales para UI/boot; carga de boot en IO para no bloquear UI.
+- **Estabilidad/seguridad**: `allowBackup=false`; endurecido arranque de motor UCI ante fallo de handshake; carga de puzzles en segundo plano; guardado de biblioteca más seguro (escritura temporal).
 
 ## Capturas
 
@@ -120,7 +130,7 @@ Los números `vN` son el `versionCode` del APK. Los arreglos se acumulan solo en
 versión más nueva (en prueba); cuando una build queda verificada se aprueba como
 estable y la anterior deja de actualizarse.
 
-Descarga desde la página de [Releases](https://github.com/Mishifurottem/mdv-chess/releases/tag/v0.3.0-alpha) e instálalo en tu dispositivo.
+Descarga desde la página de [Releases](https://github.com/Mishifurottem/mdv-chess/releases/tag/v12-beta) e instálalo en tu dispositivo.
 
 ### Verificar descarga
 

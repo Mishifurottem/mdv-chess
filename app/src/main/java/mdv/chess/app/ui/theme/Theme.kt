@@ -31,6 +31,30 @@ val MonoFamily = FontFamily(
     Font(R.font.jetbrains_mono, FontWeight.Bold),
 )
 
+val OrbitronFamily = FontFamily(
+    Font(R.font.orbitron_medium, FontWeight.Medium),
+    Font(R.font.orbitron_medium, FontWeight.SemiBold),
+    Font(R.font.orbitron_bold, FontWeight.Bold),
+)
+
+val Vt323Family = FontFamily(
+    Font(R.font.vt323_regular, FontWeight.Normal),
+    Font(R.font.vt323_regular, FontWeight.Medium),
+)
+
+val CinzelFamily = FontFamily(
+    Font(R.font.cinzel_semibold, FontWeight.SemiBold),
+    Font(R.font.cinzel_bold, FontWeight.Bold),
+    Font(R.font.cinzel_semibold, FontWeight.Medium),
+)
+
+val FredokaFamily = FontFamily(
+    Font(R.font.fredoka_medium, FontWeight.Medium),
+    Font(R.font.fredoka_medium, FontWeight.Normal),
+    Font(R.font.fredoka_bold, FontWeight.Bold),
+    Font(R.font.fredoka_bold, FontWeight.SemiBold),
+)
+
 /** Estilo monoespaciado de datos (evaluación, reloj, profundidad, nodos). */
 val MonoTextStyle = TextStyle(
     fontFamily = MonoFamily,
@@ -130,6 +154,61 @@ val GothicTypography = MdvTypography.copy(
     labelSmall = MdvTypography.labelSmall.copy(letterSpacing = 1.sp),
 )
 
+val TerminalTypography = MdvTypography.copy(
+    displayLarge = MdvTypography.displayLarge.copy(fontFamily = OrbitronFamily, letterSpacing = 0.sp),
+    displayMedium = MdvTypography.displayMedium.copy(fontFamily = OrbitronFamily, letterSpacing = 0.sp),
+    headlineLarge = MdvTypography.headlineLarge.copy(fontFamily = OrbitronFamily, letterSpacing = 0.2.sp),
+    headlineMedium = MdvTypography.headlineMedium.copy(fontFamily = OrbitronFamily, letterSpacing = 0.2.sp),
+    headlineSmall = MdvTypography.headlineSmall.copy(fontFamily = OrbitronFamily),
+    titleLarge = MdvTypography.titleLarge.copy(fontFamily = OrbitronFamily),
+    titleMedium = MdvTypography.titleMedium.copy(fontFamily = MonoFamily),
+    bodyLarge = MdvTypography.bodyLarge.copy(fontFamily = InterFamily),
+    bodyMedium = MdvTypography.bodyMedium.copy(fontFamily = InterFamily),
+    labelMedium = MdvTypography.labelMedium.copy(fontFamily = MonoFamily, letterSpacing = 0.8.sp),
+    labelSmall = MdvTypography.labelSmall.copy(fontFamily = MonoFamily, letterSpacing = 1.sp),
+)
+
+val CleanTypography = MdvTypography
+
+val PlayfulTypography = MdvTypography.copy(
+    displayLarge = MdvTypography.displayLarge.copy(fontFamily = FredokaFamily, letterSpacing = 0.sp),
+    displayMedium = MdvTypography.displayMedium.copy(fontFamily = FredokaFamily, letterSpacing = 0.sp),
+    headlineLarge = MdvTypography.headlineLarge.copy(fontFamily = FredokaFamily, fontWeight = FontWeight.Bold),
+    headlineMedium = MdvTypography.headlineMedium.copy(fontFamily = FredokaFamily, fontWeight = FontWeight.Bold),
+    headlineSmall = MdvTypography.headlineSmall.copy(fontFamily = FredokaFamily),
+    titleLarge = MdvTypography.titleLarge.copy(fontFamily = FredokaFamily, fontWeight = FontWeight.SemiBold),
+    titleMedium = MdvTypography.titleMedium.copy(fontFamily = FredokaFamily),
+    bodyLarge = MdvTypography.bodyLarge.copy(fontFamily = FredokaFamily),
+    bodyMedium = MdvTypography.bodyMedium.copy(fontFamily = FredokaFamily),
+    labelLarge = MdvTypography.labelLarge.copy(fontFamily = FredokaFamily),
+)
+
+val RetroTypography = MdvTypography.copy(
+    displayLarge = MdvTypography.displayLarge.copy(fontFamily = Vt323Family, fontSize = 52.sp, letterSpacing = 0.sp),
+    displayMedium = MdvTypography.displayMedium.copy(fontFamily = Vt323Family, fontSize = 42.sp),
+    headlineLarge = MdvTypography.headlineLarge.copy(fontFamily = Vt323Family, fontSize = 36.sp),
+    headlineMedium = MdvTypography.headlineMedium.copy(fontFamily = Vt323Family, fontSize = 30.sp),
+    headlineSmall = MdvTypography.headlineSmall.copy(fontFamily = Vt323Family, fontSize = 26.sp),
+    titleLarge = MdvTypography.titleLarge.copy(fontFamily = Vt323Family, fontSize = 24.sp),
+    titleMedium = MdvTypography.titleMedium.copy(fontFamily = Vt323Family, fontSize = 20.sp),
+    bodyLarge = MdvTypography.bodyLarge.copy(fontFamily = Vt323Family, fontSize = 20.sp),
+    bodyMedium = MdvTypography.bodyMedium.copy(fontFamily = Vt323Family, fontSize = 18.sp),
+    bodySmall = MdvTypography.bodySmall.copy(fontFamily = Vt323Family, fontSize = 16.sp),
+    labelLarge = MdvTypography.labelLarge.copy(fontFamily = Vt323Family, fontSize = 18.sp),
+    labelMedium = MdvTypography.labelMedium.copy(fontFamily = Vt323Family, fontSize = 16.sp),
+    labelSmall = MdvTypography.labelSmall.copy(fontFamily = Vt323Family, fontSize = 14.sp),
+)
+
+val ClassicSerifTypography = MdvTypography.copy(
+    displayLarge = MdvTypography.displayLarge.copy(fontFamily = CinzelFamily, letterSpacing = 0.sp),
+    displayMedium = MdvTypography.displayMedium.copy(fontFamily = CinzelFamily, letterSpacing = 0.sp),
+    headlineLarge = MdvTypography.headlineLarge.copy(fontFamily = CinzelFamily),
+    headlineMedium = MdvTypography.headlineMedium.copy(fontFamily = CinzelFamily),
+    headlineSmall = MdvTypography.headlineSmall.copy(fontFamily = CinzelFamily),
+    titleLarge = MdvTypography.titleLarge.copy(fontFamily = CinzelFamily),
+    titleMedium = MdvTypography.titleMedium.copy(fontFamily = CinzelFamily),
+)
+
 private val GothicShapes = Shapes(
     extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(3.dp),
     small = androidx.compose.foundation.shape.RoundedCornerShape(5.dp),
@@ -152,14 +231,55 @@ fun MdvTheme(
     gothic: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = when {
-            gothic -> GothicColors
-            darkTheme -> DarkColors
-            else -> LightColors
+    MdvTheme(
+        globalThemeId = when {
+            gothic -> GlobalThemeId.CUSTOM_HUD
+            else -> GlobalThemeId.CUSTOM_HUD
         },
-        typography = if (gothic) GothicTypography else MdvTypography,
-        shapes = if (gothic) GothicShapes else AppShapes,
+        customDark = darkTheme,
+        customGothic = gothic,
+        content = content,
+    )
+}
+
+@Composable
+fun MdvTheme(
+    globalThemeId: GlobalThemeId,
+    customDark: Boolean = isSystemInDarkTheme(),
+    customGothic: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    val spec = globalThemeSpec(globalThemeId)
+    val scheme = if (globalThemeId == GlobalThemeId.CUSTOM_HUD) {
+        when {
+            customGothic -> GothicColors
+            customDark -> DarkColors
+            else -> LightColors
+        }
+    } else {
+        spec.scheme
+    }
+    val shapes = when {
+        globalThemeId == GlobalThemeId.CUSTOM_HUD && customGothic -> GothicShapes
+        globalThemeId == GlobalThemeId.CUSTOM_HUD -> AppShapes
+        else -> spec.shapes
+    }
+    val typo = when {
+        globalThemeId == GlobalThemeId.CUSTOM_HUD && customGothic -> GothicTypography
+        globalThemeId == GlobalThemeId.CUSTOM_HUD -> MdvTypography
+        else -> when (spec.font) {
+            ThemeFont.TERMINAL -> TerminalTypography
+            ThemeFont.SERIF_CLASSIC -> GothicTypography
+            ThemeFont.CLEAN -> CleanTypography
+            ThemeFont.RETRO -> RetroTypography
+            ThemeFont.PLAYFUL -> PlayfulTypography
+            ThemeFont.TACTICAL -> MdvTypography
+        }
+    }
+    MaterialTheme(
+        colorScheme = scheme,
+        typography = typo,
+        shapes = shapes,
         content = content,
     )
 }

@@ -14,6 +14,9 @@ data class RecentGame(
     val mode: String,
     val result: String?,
     val savedAt: Long,
+    val whiteMs: Long = 0L,
+    val blackMs: Long = 0L,
+    val incrementMs: Long = 0L,
 )
 
 /** Preferencias locales de la app (sin red, sin cuentas). */
@@ -43,6 +46,44 @@ class AppPrefs private constructor(context: Context) {
     var sounds by mutableStateOf(prefs.getBoolean("sounds", true))
         private set
 
+    /** Tema global unificado. */
+    var globalThemeKey by mutableStateOf(
+        prefs.getString("global_theme", "mdv_terminal") ?: "mdv_terminal"
+    )
+        private set
+
+    /** Onboarding completado (no volver a mostrar). Default false: siempre se muestra al menos una vez. */
+    var onboardingCompleted by mutableStateOf(prefs.getBoolean("onboarding_done", false))
+        private set
+
+    // Sistema de bienvenida (independiente del tema principal)
+    var welcomeEnabled by mutableStateOf(prefs.getBoolean("welcome_enabled", true))
+        private set
+    var welcomeAnimations by mutableStateOf(prefs.getBoolean("welcome_animations", true))
+        private set
+    var welcomeVariant by mutableStateOf(prefs.getInt("welcome_variant", 0).coerceIn(0, 2))
+        private set
+    var bootAnimations by mutableStateOf(prefs.getBoolean("boot_animations", true))
+        private set
+
+    /** Dos jugadores: el tablero se orienta hacia el jugador que mueve. */
+    var autoFlip by mutableStateOf(prefs.getBoolean("auto_flip", false))
+        private set
+
+    /** Dibuja las piezas del bando superior giradas 180 (como un tablero físico). */
+    var rotatePieces by mutableStateOf(prefs.getBoolean("rotate_pieces", false))
+        private set
+
+    /** Háptica inmersiva experimental (celebraciones). */
+    var immersiveHaptics by mutableStateOf(prefs.getBoolean("haptics_immersive", false))
+        private set
+    var hapticMate by mutableStateOf(prefs.getBoolean("haptic_mate", true))
+        private set
+    var hapticPromotion by mutableStateOf(prefs.getBoolean("haptic_promotion", true))
+        private set
+    var hapticBrilliant by mutableStateOf(prefs.getBoolean("haptic_brilliant", true))
+        private set
+
     /** Nivel del bot: 1 (más fácil) a 13 (más difícil). */
     var botLevel by mutableIntStateOf(
         prefs.getInt("bot_level", 6).let { stored ->
@@ -65,6 +106,12 @@ class AppPrefs private constructor(context: Context) {
     var lastGameResult by mutableStateOf(prefs.getString("last_result", "") ?: "")
         private set
     var lastGameAt by mutableLongStateOf(prefs.getLong("last_at", 0L))
+        private set
+    var lastGameWhiteMs by mutableLongStateOf(prefs.getLong("last_wms", 0L))
+        private set
+    var lastGameBlackMs by mutableLongStateOf(prefs.getLong("last_bms", 0L))
+        private set
+    var lastGameIncrementMs by mutableLongStateOf(prefs.getLong("last_inc", 0L))
         private set
 
     fun updateThemeMode(value: Int) {
@@ -102,6 +149,67 @@ class AppPrefs private constructor(context: Context) {
         prefs.edit().putBoolean("sounds", value).apply()
     }
 
+    fun updateGlobalThemeKey(value: String) {
+        globalThemeKey = value
+        prefs.edit().putString("global_theme", value).apply()
+    }
+
+    fun updateOnboardingCompleted(value: Boolean) {
+        onboardingCompleted = value
+        prefs.edit().putBoolean("onboarding_done", value).apply()
+    }
+
+    fun updateWelcomeEnabled(value: Boolean) {
+        prefs.edit().putBoolean("welcome_enabled", value).apply()
+        welcomeEnabled = value
+    }
+
+    fun updateWelcomeAnimations(value: Boolean) {
+        prefs.edit().putBoolean("welcome_animations", value).apply()
+        welcomeAnimations = value
+    }
+
+    fun updateWelcomeVariant(value: Int) {
+        val v = value.coerceIn(0, 2)
+        prefs.edit().putInt("welcome_variant", v).apply()
+        welcomeVariant = v
+    }
+
+    fun updateBootAnimations(value: Boolean) {
+        prefs.edit().putBoolean("boot_animations", value).apply()
+        bootAnimations = value
+    }
+
+    fun updateAutoFlip(value: Boolean) {
+        autoFlip = value
+        prefs.edit().putBoolean("auto_flip", value).apply()
+    }
+
+    fun updateRotatePieces(value: Boolean) {
+        rotatePieces = value
+        prefs.edit().putBoolean("rotate_pieces", value).apply()
+    }
+
+    fun updateImmersiveHaptics(value: Boolean) {
+        immersiveHaptics = value
+        prefs.edit().putBoolean("haptics_immersive", value).apply()
+    }
+
+    fun updateHapticMate(value: Boolean) {
+        hapticMate = value
+        prefs.edit().putBoolean("haptic_mate", value).apply()
+    }
+
+    fun updateHapticPromotion(value: Boolean) {
+        hapticPromotion = value
+        prefs.edit().putBoolean("haptic_promotion", value).apply()
+    }
+
+    fun updateHapticBrilliant(value: Boolean) {
+        hapticBrilliant = value
+        prefs.edit().putBoolean("haptic_brilliant", value).apply()
+    }
+
     fun updateBotLevel(value: Int) {
         botLevel = value
         prefs.edit().putInt("bot_level", value).apply()
@@ -112,18 +220,32 @@ class AppPrefs private constructor(context: Context) {
         prefs.edit().putString("engine_key", value).apply()
     }
 
-    fun saveLastGame(fen: String, moves: List<String>, mode: String, result: String?) {
+    fun saveLastGame(
+        fen: String,
+        moves: List<String>,
+        mode: String,
+        result: String?,
+        whiteMs: Long = 0L,
+        blackMs: Long = 0L,
+        incrementMs: Long = 0L,
+    ) {
         lastGameFen = fen
         lastGameMoves = moves.joinToString(" ")
         lastGameMode = mode
         lastGameResult = result ?: ""
         lastGameAt = System.currentTimeMillis()
+        lastGameWhiteMs = whiteMs
+        lastGameBlackMs = blackMs
+        lastGameIncrementMs = incrementMs
         prefs.edit()
             .putString("last_fen", fen)
             .putString("last_moves", lastGameMoves)
             .putString("last_mode", mode)
             .putString("last_result", result ?: "")
             .putLong("last_at", lastGameAt)
+            .putLong("last_wms", whiteMs)
+            .putLong("last_bms", blackMs)
+            .putLong("last_inc", incrementMs)
             .apply()
     }
 
@@ -133,12 +255,18 @@ class AppPrefs private constructor(context: Context) {
         lastGameMode = ""
         lastGameResult = ""
         lastGameAt = 0L
+        lastGameWhiteMs = 0L
+        lastGameBlackMs = 0L
+        lastGameIncrementMs = 0L
         prefs.edit()
             .remove("last_fen")
             .remove("last_moves")
             .remove("last_mode")
             .remove("last_result")
             .remove("last_at")
+            .remove("last_wms")
+            .remove("last_bms")
+            .remove("last_inc")
             .apply()
     }
 
@@ -150,6 +278,9 @@ class AppPrefs private constructor(context: Context) {
             mode = lastGameMode,
             result = lastGameResult.ifBlank { null },
             savedAt = lastGameAt,
+            whiteMs = lastGameWhiteMs,
+            blackMs = lastGameBlackMs,
+            incrementMs = lastGameIncrementMs,
         )
     }
 

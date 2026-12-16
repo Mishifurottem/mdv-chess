@@ -3,7 +3,7 @@
 
 Fuente: lichess_db_puzzle.csv.zst (Lichess Open Database, CC0 1.0).
 Salida: app/src/main/assets/puzzles/lichess_puzzles.csv
-Formato: id|fen|themes|setup|solution|mateIn|rating
+Formato: id|fen|themes|setup|line|mateIn|rating
 
 Semántica del CSV de Lichess: la FEN es la posición ANTES de Moves[0]; Moves[0]
 es la jugada de la partida original (setup) y la solución empieza en Moves[1],
@@ -74,17 +74,17 @@ def main() -> None:
             moves = row["Moves"].split()
             if len(moves) < 2:
                 continue
-            setup, solution = moves[0], moves[1]
+            setup, line = moves[0], " ".join(moves[1:])
             seen_fens.add(fen)
             counts[kind] += 1
             keep = " ".join(sorted(themes & (TACTIC_THEMES | {"mateIn1", "mateIn2", "endgame"})))
-            rows.append(f'{row["PuzzleId"]}|{fen}|{keep}|{setup}|{solution}|{mate_in}|{rating}')
+            rows.append(f'{row["PuzzleId"]}|{fen}|{keep}|{setup}|{line}|{mate_in}|{rating}')
             if all(counts[k] >= QUOTA[k] for k in QUOTA):
                 break
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(
-        "# Puzzles de Lichess Open Database (CC0 1.0): id|fen|themes|setup|solution|mateIn|rating\n"
+        "# Puzzles de Lichess Open Database (CC0 1.0): id|fen|themes|setup|line|mateIn|rating\n"
         + "\n".join(rows) + "\n",
         encoding="utf-8",
     )

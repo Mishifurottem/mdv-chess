@@ -19,7 +19,8 @@ open class UciChessEngine(
     private var initialized = false
 
     override suspend fun initialize() = lock.withLock {
-        if (!initialized) {
+        if (initialized) return@withLock
+        try {
             client.start()
             if (!client.handshake()) {
                 val state = if (client.isRunning) "el proceso sigue vivo pero no responde" else "el proceso terminó"
@@ -29,6 +30,10 @@ open class UciChessEngine(
             client.newGame()
             client.isReady()
             initialized = true
+        } catch (t: Throwable) {
+            runCatching { client.quit() }
+            initialized = false
+            throw t
         }
     }
 

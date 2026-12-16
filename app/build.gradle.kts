@@ -12,8 +12,8 @@ android {
         applicationId = "mdv.chess.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.3.0-alpha"
+        versionCode = 12
+        versionName = "v12-beta"
     }
 
     buildTypes {

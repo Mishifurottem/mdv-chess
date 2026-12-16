@@ -1,0 +1,13 @@
+Fuentes incluidas en MDV Chess (SIL Open Font License 1.1)
+
+- Inter (SIL OFL 1.1) - Rasmus Andersson / proyecto Inter
+- JetBrains Mono (SIL OFL 1.1) - JetBrains
+- Orbitron (SIL OFL 1.1) - Matt McInerney (Google Fonts)
+- VT323 (SIL OFL 1.1) - Peter Hull (Google Fonts)
+- Cinzel (SIL OFL 1.1) - Natanael Gama (Google Fonts)
+- Fredoka (SIL OFL 1.1) - Milena Brandao / Hafontia (Google Fonts)
+
+Las fuentes se redistribuyen bajo SIL OFL 1.1.
+Texto completo de la licencia: assets/licenses/OFL-1.1.txt
+Sitio oficial: https://openfontlicense.org/
+Descarga de referencia (desarrollo): https://fonts.google.com/

@@ -9,8 +9,9 @@ import mdv.chess.core.Position
  * empaquetados en `assets/puzzles/lichess_puzzles.csv` por
  * `tools/import-lichess-puzzles.py` y validados en `LichessPuzzlesTest`.
  *
- * Formato: id|fen|themes|setup|solution|mateIn|rating
- * La FEN es la posición antes de `setup`; el puzzle real empieza tras esa jugada.
+ * Formato: id|fen|themes|setup|line|mateIn|rating
+ * La FEN es la posición antes de `setup`; `line` es la solución completa desde
+ * la posición del puzzle (jugada del usuario, respuesta del rival, ...).
  */
 fun loadLichessPuzzles(context: Context): List<ChessPuzzle> = runCatching {
     context.assets.open("puzzles/lichess_puzzles.csv").bufferedReader().useLines { lines ->
@@ -18,11 +19,14 @@ fun loadLichessPuzzles(context: Context): List<ChessPuzzle> = runCatching {
             if (line.isBlank() || line.startsWith("#")) return@mapNotNull null
             val parts = line.split('|')
             if (parts.size < 7) return@mapNotNull null
-            val (id, fen, themes) = parts
+            val id = parts[0]
+            val fen = parts[1]
+            val themes = parts[2]
             val setup = parts[3]
-            val solution = parts[4]
+            val solutionLine = parts[4].split(' ').filter { it.isNotBlank() }
             val mateIn = parts[5].toIntOrNull() ?: 0
             val rating = parts[6]
+            if (solutionLine.isEmpty()) return@mapNotNull null
             val start = runCatching { Position.INSTANCE.parse(fen) }.getOrNull() ?: return@mapNotNull null
             val setupMove = MoveGeneratorKt.legalMoves(start)
                 .firstOrNull { it.uci.substring(0, 4) == setup } ?: return@mapNotNull null
@@ -38,8 +42,9 @@ fun loadLichessPuzzles(context: Context): List<ChessPuzzle> = runCatching {
                 category = category,
                 title = "Lichess #${id.take(6)} · $rating",
                 fen = position.fen(),
-                solution = solution,
+                solution = solutionLine.first(),
                 mateIn = mateIn,
+                line = solutionLine,
             )
         }.toList()
     }

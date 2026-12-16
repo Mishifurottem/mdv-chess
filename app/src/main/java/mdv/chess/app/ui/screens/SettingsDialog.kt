@@ -1,7 +1,12 @@
 package mdv.chess.app.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -28,6 +33,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -39,8 +46,11 @@ import mdv.chess.app.data.StatsStore
 import mdv.chess.app.engine.EngineManager
 import mdv.chess.app.ui.chess.BoardPalettes
 import mdv.chess.app.ui.chess.PieceSets
+import mdv.chess.app.ui.chess.pieceGlyph
 import mdv.chess.app.ui.components.Mono
 import mdv.chess.app.ui.components.PillSelector
+import mdv.chess.app.ui.theme.GlobalThemeId
+import mdv.chess.app.ui.theme.globalThemeSpec
 
 @Composable
 fun SettingsDialog(
@@ -48,11 +58,22 @@ fun SettingsDialog(
     stats: StatsStore,
     engineManager: EngineManager,
     onDismiss: () -> Unit,
+    onRepeatTour: () -> Unit = {},
 ) {
     val cs = MaterialTheme.colorScheme
     var confirmReset by remember { mutableStateOf(false) }
     val engineIds = remember { engineManager.engineIds() }
     val selectedEngineIndex = engineIds.indexOfFirst { it.key == engineManager.selectedEngineId().key }.coerceAtLeast(0)
+    val selectedGlobal = GlobalThemeId.fromKey(prefs.globalThemeKey)
+
+    fun applyGlobalTheme(id: GlobalThemeId) {
+        prefs.updateGlobalThemeKey(id.key)
+        val spec = globalThemeSpec(id)
+        if (id != GlobalThemeId.CUSTOM_HUD) {
+            prefs.updateBoardPalette(spec.boardPaletteIndex)
+            prefs.updatePieceSet(spec.pieceSetIndex)
+        }
+    }
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -71,37 +92,121 @@ fun SettingsDialog(
                     TextButton(onClick = onDismiss) { Text("Cerrar") }
                 }
 
-                SettingGroup("Apariencia") {
-                    Text("Tema", style = MaterialTheme.typography.titleSmall)
-                    PillSelector(
-                        options = listOf("Sistema", "Claro", "Oscuro", "Gótico"),
-                        selectedIndex = prefs.themeMode,
-                        onSelect = prefs::updateThemeMode,
-                        compact = true,
-                        contentPadding = PaddingValues(0.dp),
+                SettingGroup("Identidad visual") {
+                    Text(
+                        "Elige un tema global para toda la app, o personaliza piezas/tablero/base visual.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant,
                     )
-                    Text("Conjunto de piezas", style = MaterialTheme.typography.titleSmall)
-                    PillSelector(
-                        options = PieceSets.map { it.name },
-                        selectedIndex = prefs.pieceSet.coerceIn(PieceSets.indices),
-                        onSelect = prefs::updatePieceSet,
-                        compact = true,
-                        contentPadding = PaddingValues(0.dp),
-                    )
-                    Text("Tablero", style = MaterialTheme.typography.titleSmall)
-                    PillSelector(
-                        options = BoardPalettes.map { it.name },
-                        selectedIndex = prefs.boardPalette.coerceIn(BoardPalettes.indices),
-                        onSelect = prefs::updateBoardPalette,
-                        compact = true,
-                        contentPadding = PaddingValues(0.dp),
-                    )
+                    Collapsible("Temas globales", initiallyOpen = false) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            (GlobalThemeId.entries.toList()).forEach { id ->
+                                val selected = selectedGlobal == id
+                                Row(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .border(1.dp, if (selected) cs.primary else cs.outline.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
+                                        .background(if (selected) cs.primary.copy(alpha = 0.08f) else Color.Transparent)
+                                        .clickable { applyGlobalTheme(id) }
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(id.title, style = MaterialTheme.typography.bodyMedium, color = if (selected) cs.primary else cs.onSurface)
+                                        Text(id.subtitle, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+                                    }
+                                    if (selected) Text("●", color = cs.primary)
+                                }
+                            }
+                        }
+                    }
+
+                    if (selectedGlobal == GlobalThemeId.CUSTOM_HUD) {
+                        Spacer(Modifier.height(4.dp))
+                        Collapsible("Base visual (Sistema / Claro / Oscuro / Gótico)", initiallyOpen = true) {
+                            PillSelector(
+                                options = listOf("Sistema", "Claro", "Oscuro", "Gótico"),
+                                selectedIndex = prefs.themeMode.coerceIn(0, 3),
+                                onSelect = { prefs.updateThemeMode(it) },
+                                compact = true,
+                                contentPadding = PaddingValues(0.dp),
+                            )
+                        }
+
+                        Collapsible("Piezas", initiallyOpen = false) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            PieceSets.forEachIndexed { i, ps ->
+                                val selected = prefs.pieceSet == i
+                                Row(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .border(1.dp, if (selected) cs.primary else cs.outline.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
+                                        .background(if (selected) cs.primary.copy(alpha = 0.08f) else Color.Transparent)
+                                        .clickable { prefs.updatePieceSet(i) }
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(ps.name, style = MaterialTheme.typography.bodySmall, color = if (selected) cs.primary else cs.onSurface, modifier = Modifier.weight(1f))
+                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        if (ps.assetFolder != null) {
+                                            val ctx = androidx.compose.ui.platform.LocalContext.current
+                                            val preview = remember(ps.assetFolder) {
+                                                listOf("wk","wq","bk","bq").mapNotNull { name ->
+                                                    runCatching {
+                                                        ctx.assets.open("pieces/${ps.assetFolder}/$name.png").use {
+                                                            android.graphics.BitmapFactory.decodeStream(it)?.asImageBitmap()
+                                                        }
+                                                    }.getOrNull()
+                                                }
+                                            }
+                                            preview.forEach { bmp ->
+                                                Image(bitmap = bmp, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            }
+                                        } else {
+                                            listOf('K','Q','R','N').forEach { pch ->
+                                                Text(pieceGlyph(pch, ps), color = cs.onSurface, fontSize = 16.sp)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        }
+
+                        Collapsible("Tablero", initiallyOpen = false) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            BoardPalettes.forEachIndexed { i, pal ->
+                                val selected = prefs.boardPalette == i
+                                Row(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .border(1.dp, if (selected) cs.primary else cs.outline.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
+                                        .background(if (selected) cs.primary.copy(alpha = 0.08f) else Color.Transparent)
+                                        .clickable { prefs.updateBoardPalette(i) }
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(pal.name, style = MaterialTheme.typography.bodySmall, color = if (selected) cs.primary else cs.onSurface, modifier = Modifier.weight(1f))
+                                    Row {
+                                        listOf(pal.light, pal.dark, pal.light, pal.dark).forEach { c ->
+                                            Box(Modifier.size(16.dp).background(c))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        }
+                    }
                 }
 
                 SettingGroup("Interfaz") {
                     ToggleRow("Coordenadas", "Letras y números en el tablero", prefs.showCoordinates, prefs::updateShowCoordinates)
                     ToggleRow("Flecha del último movimiento", "Se dibuja sobre el tablero", prefs.showArrow, prefs::updateShowArrow)
                     ToggleRow("Vibración", "Respuesta táctil al mover", prefs.haptics, prefs::updateHaptics)
+                    ToggleRow("Sonidos", "Audio al mover y navegar", prefs.sounds, prefs::updateSounds)
                 }
 
                 SettingGroup("Motor") {
@@ -117,6 +222,26 @@ fun SettingsDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )
+                }
+
+                SettingGroup("Sistema de bienvenida") {
+                    Text(
+                        "La bienvenida se muestra solo en la primera ejecución. La pantalla de arranque aparece en cada inicio en frío.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant,
+                    )
+                    ToggleRow("Bienvenida activada", "Mostrar asistente en la primera ejecución", prefs.welcomeEnabled) { prefs.updateWelcomeEnabled(it) }
+                    ToggleRow("Animaciones de bienvenida", "Transiciones dentro del asistente", prefs.welcomeAnimations) { prefs.updateWelcomeAnimations(it) }
+                    ToggleRow("Animaciones de arranque", "Animación de progreso en el inicio", prefs.bootAnimations) { prefs.updateBootAnimations(it) }
+                    Text("Variante visual (monocroma)", style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
+                    PillSelector(
+                        options = listOf("Negro", "Gris", "Contraste"),
+                        selectedIndex = prefs.welcomeVariant.coerceIn(0, 2),
+                        onSelect = { prefs.updateWelcomeVariant(it) },
+                        compact = true,
+                        contentPadding = PaddingValues(0.dp),
+                    )
+                    TextButton(onClick = onRepeatTour) { Text("Repetir asistente de bienvenida") }
                 }
 
                 SettingGroup("Datos") {
@@ -141,15 +266,11 @@ fun SettingsDialog(
                         )
                         Column(Modifier.padding(start = 10.dp)) {
                             Text("MDV Chess 0.3.0-alpha", style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                "Mishifu",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = cs.onSurfaceVariant,
-                            )
+                            Text("Mishifu", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                         }
                     }
                     Text(
-                        "MDV Chess: Apache-2.0 · Inter y JetBrains Mono: SIL OFL.",
+                        "MDV Chess: Apache-2.0 · Fuentes (SIL OFL): Inter, JetBrains Mono, Orbitron, VT323, Cinzel, Fredoka.",
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )
@@ -161,13 +282,11 @@ fun SettingsDialog(
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            title = { Text("¿Reiniciar estadísticas?") },
-            text = { Text("Se borran partidas, victorias y progreso de puzzles. La biblioteca no se toca.") },
+            containerColor = cs.surface,
+            title = { Text("Reiniciar estadísticas") },
+            text = { Text("Se borran partidas, victorias y puzzles. La biblioteca no se toca.") },
             confirmButton = {
-                TextButton(onClick = {
-                    stats.reset()
-                    confirmReset = false
-                }) { Text("Reiniciar", color = cs.error) }
+                TextButton(onClick = { stats.reset(); confirmReset = false }) { Text("Reiniciar", color = cs.error) }
             },
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancelar") } },
         )
@@ -175,28 +294,44 @@ fun SettingsDialog(
 }
 
 @Composable
+private fun Collapsible(title: String, initiallyOpen: Boolean = false, content: @Composable () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    var open by remember { mutableStateOf(initiallyOpen) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .clickable { open = !open }
+                .padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Text(if (open) "▾" else "▸", color = cs.onSurfaceVariant)
+        }
+        AnimatedVisibility(visible = open) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+        }
+    }
+}
+
+@Composable
 private fun SettingGroup(title: String, content: @Composable () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    Column(
-        Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Mono(title.uppercase(), size = 10.sp, color = cs.primary)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, style = MaterialTheme.typography.labelMedium, color = cs.primary)
         content()
     }
 }
 
 @Composable
-private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun ToggleRow(title: String, subtitle: String, value: Boolean, onChange: (Boolean) -> Unit) {
+    val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyMedium)
-            Text(
-                subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = value, onCheckedChange = onChange)
     }
 }
