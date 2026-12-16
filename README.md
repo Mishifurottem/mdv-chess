@@ -139,14 +139,21 @@ MDV Chess es una aplicación de ajedrez para Android diseñada para funcionar de
 
 Descarga el APK desde la página de [Releases](https://github.com/Mishifurottem/mdv-chess/releases/tag/v0.3.0-alpha) e instálalo en tu dispositivo.
 
+## Canales de descarga
+
+| Canal | APK | Descripción |
+|---|---|---|
+| **Estable** | `MDV-Chess-0.3.0-alpha-stable.apk` | Versión publicada verificada. |
+| **Experimental** | `MDV-Chess-0.3.0-alpha-experimental.apk` | Últimos cambios en prueba (puzzles y motor Calvin). |
+
 ## Verificar descarga
 
 ```sh
-# Integridad (el archivo debe coincidir con el publicado)
-sha256sum -c MDV-Chess-0.3.0-alpha-release.apk.sha256
+# Integridad (elige el .sha256 del APK descargado)
+sha256sum -c MDV-Chess-0.3.0-alpha-stable.apk.sha256
 
 # Autenticidad (firma del APK)
-apksigner verify --print-certs MDV-Chess-0.3.0-alpha-release.apk
+apksigner verify --print-certs MDV-Chess-0.3.0-alpha-stable.apk
 ```
 
 Si la verificación falla, no instales el archivo.
