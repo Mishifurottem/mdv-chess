@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -27,12 +29,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mdv.chess.app.data.AppPrefs
@@ -51,9 +53,20 @@ import mdv.chess.app.ui.components.MetricTile
 import mdv.chess.app.ui.components.Panel
 import mdv.chess.app.ui.components.PillSelector
 import mdv.chess.app.ui.components.SectionHeader
-import mdv.chess.core.MoveKt
+import mdv.chess.core.Move
 import mdv.chess.core.MoveGeneratorKt
 import mdv.chess.core.Position
+
+/** Nombre en español de una pieza FEN, con artículo (para mensajes de pista). */
+private fun pieceName(piece: Char): String = when (piece.uppercaseChar()) {
+    'K' -> "el rey"
+    'Q' -> "la dama"
+    'R' -> "la torre"
+    'B' -> "el alfil"
+    'N' -> "el caballo"
+    'P' -> "el peón"
+    else -> "la pieza"
+}
 
 @Composable
 fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifier) {
@@ -73,18 +86,33 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
         return
     }
     val puzzle = filtered[index.coerceIn(filtered.indices)]
-    val startPosition = remember(puzzle.fen) { Position.INSTANCE.parse(puzzle.fen) }
-    var flipped by remember(puzzle.fen) { mutableStateOf(!startPosition.isWhiteTurn()) }
+    // Clave por puzzle completo: hay FEN repetidos entre categorías y con solo el FEN
+    // el estado (resuelto, tablero…) no se reiniciaba al cambiar de puzzle.
+    val startPosition = remember(puzzle) { Position.INSTANCE.parse(puzzle.fen) }
+    val attackerWhite = startPosition.isWhiteTurn()
+    var flipped by remember(puzzle) { mutableStateOf(!attackerWhite) }
 
-    var position by remember(puzzle.fen) { mutableStateOf(startPosition) }
-    var selected by remember(puzzle.fen) { mutableStateOf<Int?>(null) }
-    var targets by remember(puzzle.fen) { mutableStateOf(emptySet<Int>()) }
-    var lastMove by remember(puzzle.fen) { mutableStateOf<Pair<Int, Int>?>(null) }
-    var solved by remember(puzzle.fen) { mutableStateOf(false) }
-    var message by remember(puzzle.fen) { mutableStateOf<String?>(null) }
-    var messageIsError by remember(puzzle.fen) { mutableStateOf(false) }
-    var validating by remember(puzzle.fen) { mutableStateOf(false) }
+    var position by remember(puzzle) { mutableStateOf(startPosition) }
+    var selected by remember(puzzle) { mutableStateOf<Int?>(null) }
+    var targets by remember(puzzle) { mutableStateOf(emptySet<Int>()) }
+    var lastMove by remember(puzzle) { mutableStateOf<Pair<Int, Int>?>(null) }
+    var solved by remember(puzzle) { mutableStateOf(false) }
+    var message by remember(puzzle) { mutableStateOf<String?>(null) }
+    var messageIsError by remember(puzzle) { mutableStateOf(false) }
+    var validating by remember(puzzle) { mutableStateOf(false) }
+    var pendingPromotion by remember(puzzle) { mutableStateOf<Pair<Int, Int>?>(null) }
     var streak by remember { mutableIntStateOf(0) }
+    val solvedTitles = remember { listOf<String>().toMutableStateList() }
+
+    val legalMoves = remember(position) { MoveGeneratorKt.legalMoves(position) }
+    // Piezas del bando que resuelve: punto indicador para saber qué se puede mover.
+    val movable = remember(position, solved, validating) {
+        if (solved || validating) emptySet()
+        else legalMoves
+            .filter { isWhitePiece(position.pieceAt(it.from)) == attackerWhite }
+            .map { it.from }
+            .toSet()
+    }
 
     fun reset() {
         position = startPosition
@@ -92,75 +120,42 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
         targets = emptySet()
         lastMove = null
         solved = false
+        validating = false
         message = null
         messageIsError = false
+        pendingPromotion = null
     }
 
-    fun hint() {
-        if (solved) return
-        val from = MoveKt.squareIndex(puzzle.solution.substring(0, 2))
-        selected = from
-        targets = MoveGeneratorKt.legalMoves(position).filter { it.from == from }.map { it.to }.toSet()
-        message = "Pista: mueve la pieza de ${squareName(from)}"
-        messageIsError = false
+    fun register(success: Boolean) {
+        if (success) {
+            solved = true
+            streak++
+            stats.recordPuzzle(true, streak)
+            haptics.success()
+            message = if (puzzle.mateIn > 0) "¡Resuelto! Mate en ${puzzle.mateIn}" else "¡Jugada correcta!"
+            messageIsError = false
+            if (puzzle.title !in solvedTitles) solvedTitles.add(puzzle.title)
+        } else {
+            streak = 0
+            stats.recordPuzzle(false, 0)
+            haptics.error()
+            message = "Esa no es la jugada… inténtalo de nuevo"
+            messageIsError = true
+        }
     }
 
-    fun onSquare(square: Int) {
-        if (solved || validating) return
-        val piece = position.pieceAt(square)
-        val side = position.isWhiteTurn()
-        val sel = selected
-        if (sel == null) {
-            if (piece != '.' && isWhitePiece(piece) == side) {
-                selected = square
-                targets = MoveGeneratorKt.legalMoves(position).filter { it.from == square }.map { it.to }.toSet()
-            }
-            return
-        }
-        if (square == sel) {
-            selected = null
-            targets = emptySet()
-            return
-        }
-        val legal = MoveGeneratorKt.legalMoves(position)
-        val move = legal.firstOrNull { it.from == sel && it.to == square && it.promotion == null }
-        if (move == null) {
-            if (piece != '.' && isWhitePiece(piece) == side) {
-                selected = square
-                targets = legal.filter { it.from == square }.map { it.to }.toSet()
-            } else {
-                selected = null
-                targets = emptySet()
-            }
-            return
-        }
+    fun selectSquare(square: Int) {
+        selected = square
+        targets = legalMoves.filter { it.from == square }.map { it.to }.toSet()
+    }
+
+    fun applyMove(move: Move) {
+        val previous = position
         val next = MoveGeneratorKt.makeMove(position, move)
-        val attackerWhite = startPosition.isWhiteTurn()
         position = next
         lastMove = Pair(move.from, move.to)
         selected = null
         targets = emptySet()
-
-        fun register(success: Boolean) {
-            if (success) {
-                solved = true
-                streak++
-                stats.recordPuzzle(true, streak)
-                message = if (puzzle.mateIn > 0) "¡Resuelto! Mate en ${puzzle.mateIn}" else "¡Jugada correcta!"
-                messageIsError = false
-                haptics.success()
-            } else {
-                streak = 0
-                stats.recordPuzzle(false, 0)
-                message = "Esa no es la jugada…"
-                messageIsError = true
-                haptics.error()
-                scope.launch {
-                    delay(1200)
-                    if (!solved) reset()
-                }
-            }
-        }
 
         if (puzzle.mateIn > 0) {
             // El solver puede tardar: fuera del hilo principal y con la UI bloqueada.
@@ -168,15 +163,106 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
             message = "Verificando mate forzado…"
             messageIsError = false
             scope.launch {
-                val success = withContext(Dispatchers.Default) {
-                    MateSolver.hasForcedMate(next, attackerWhite, 2 * puzzle.mateIn - 2)
+                try {
+                    val success = withContext(Dispatchers.Default) {
+                        MateSolver.hasForcedMate(next, attackerWhite, 2 * puzzle.mateIn - 2)
+                    }
+                    if (success) {
+                        register(true)
+                    } else {
+                        position = previous
+                        lastMove = null
+                        register(false)
+                    }
+                } finally {
+                    validating = false
                 }
-                validating = false
-                register(success)
             }
         } else {
-            register(move.uci.substring(0, 4) == puzzle.solution.substring(0, 4))
+            val success = move.uci.substring(0, 4) == puzzle.solution.substring(0, 4)
+            if (success) {
+                register(true)
+            } else {
+                position = previous
+                lastMove = null
+                register(false)
+            }
         }
+    }
+
+    fun onSquare(square: Int) {
+        if (solved || validating) return
+        val piece = position.pieceAt(square)
+        val side = position.isWhiteTurn()
+        // En un puzzle solo juega el bando que resuelve; el resto de piezas no se toca.
+        if (side != attackerWhite) return
+        val sel = selected
+        if (sel == null) {
+            if (piece != '.' && isWhitePiece(piece) == side) selectSquare(square)
+            return
+        }
+        if (square == sel) {
+            selected = null
+            targets = emptySet()
+            return
+        }
+        val candidates = legalMoves.filter { it.from == sel && it.to == square }
+        if (candidates.isEmpty()) {
+            if (piece != '.' && isWhitePiece(piece) == side) selectSquare(square)
+            else {
+                selected = null
+                targets = emptySet()
+            }
+            return
+        }
+        if (candidates.any { it.promotion != null }) {
+            pendingPromotion = sel to square
+            selected = null
+            targets = emptySet()
+        } else {
+            applyMove(candidates.first())
+        }
+    }
+
+    fun hint() {
+        if (solved || validating) return
+        val from = mdv.chess.core.MoveKt.squareIndex(puzzle.solution.substring(0, 2))
+        val piece = position.pieceAt(from)
+        if (piece == '.') return
+        selected = from
+        targets = legalMoves.filter { it.from == from }.map { it.to }.toSet()
+        message = "Pista: mueve ${pieceName(piece)} de ${squareName(from)}"
+        messageIsError = false
+    }
+
+    pendingPromotion?.let { (from, to) ->
+        val options = listOf("Dama" to 'q', "Torre" to 'r', "Alfil" to 'b', "Caballo" to 'n')
+        AlertDialog(
+            onDismissRequest = { pendingPromotion = null },
+            title = { Text("Promoción") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Elige la pieza:", style = MaterialTheme.typography.bodyMedium)
+                    PillSelector(
+                        options = options.map { it.first },
+                        selectedIndex = -1,
+                        onSelect = { choice ->
+                            val code = options[choice].second
+                            val candidates = legalMoves
+                                .filter { it.from == from && it.to == to && it.promotion != null }
+                            // El núcleo guarda la promoción como 'Q/R/B/N' (mayúscula).
+                            val move = candidates.firstOrNull { it.promotion?.lowercaseChar() == code }
+                                ?: candidates.firstOrNull()
+                            pendingPromotion = null
+                            if (move != null) applyMove(move)
+                        },
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { pendingPromotion = null }) { Text("Cancelar") }
+            },
+        )
     }
 
     Column(
@@ -189,7 +275,7 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
         SectionHeader(
             kicker = "Entrenamiento",
             title = "Entrenar",
-            subtitle = "Puzzles offline · se valida el mate forzado, no solo la solución",
+            subtitle = "Puzzles offline · se valida mate forzado y jugadas legales",
             modifier = Modifier.padding(horizontal = 20.dp),
         )
 
@@ -218,7 +304,7 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
                 Column(Modifier.weight(1f)) {
                     Text(puzzle.title, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "${puzzle.category.label} · ${if (startPosition.isWhiteTurn()) "juegan blancas" else "juegan negras"}",
+                        "${puzzle.category.label} · ${if (position.isWhiteTurn()) "juegan blancas" else "juegan negras"}",
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )
@@ -235,6 +321,7 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
                 palette = BoardPalettes[prefs.boardPalette.coerceIn(BoardPalettes.indices)],
                 selected = selected,
                 targets = targets,
+                movablePieces = movable,
                 lastMove = lastMove,
                 flipped = flipped,
                 showCoordinates = prefs.showCoordinates,
@@ -247,7 +334,7 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
             AnimatedVisibility(message != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (validating) {
-                        androidx.compose.material3.CircularProgressIndicator(
+                        CircularProgressIndicator(
                             modifier = Modifier.padding(end = 8.dp).size(14.dp),
                             strokeWidth = 2.dp,
                             color = cs.primary,
@@ -301,6 +388,14 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
                         color = if (i == index) cs.primary else cs.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
+                    if (item.title in solvedTitles) {
+                        Text(
+                            "✓",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = cs.primary,
+                            modifier = Modifier.padding(end = 6.dp),
+                        )
+                    }
                     Text(
                         item.category.label,
                         style = MaterialTheme.typography.labelSmall,

@@ -21,6 +21,8 @@ data class ChessPuzzle(
 /**
  * Colección local verificada con python-chess durante el desarrollo:
  * todos los mate en N son mate forzado en N y las tácticas tienen la jugada legal.
+ * Orden fijo: categoría, número de jugadas de mate y título (regresión en
+ * `PuzzleLibraryTest`).
  */
 val PuzzleLibrary: List<ChessPuzzle> = listOf(
     // Mate en 1 (clásicos)
@@ -48,4 +50,4 @@ val PuzzleLibrary: List<ChessPuzzle> = listOf(
     // Finales
     ChessPuzzle(PuzzleCategory.ENDGAMES, "Dama y rey: borde", "8/8/8/8/k7/2K4Q/8/8 w - - 0 1", "h3h5", 2),
     ChessPuzzle(PuzzleCategory.ENDGAMES, "Dama y rey: centro", "8/8/3K4/8/k7/8/1Q6/8 w - - 0 1", "d6c6", 2),
-)
+).sortedWith(compareBy({ it.category.ordinal }, { it.mateIn }, { it.title }))

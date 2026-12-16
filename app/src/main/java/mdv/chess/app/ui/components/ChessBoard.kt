@@ -49,6 +49,7 @@ fun ChessBoard(
     modifier: Modifier = Modifier,
     selected: Int? = null,
     targets: Set<Int> = emptySet(),
+    movablePieces: Set<Int> = emptySet(),
     lastMove: Pair<Int, Int>? = null,
     flipped: Boolean = false,
     showCoordinates: Boolean = true,
@@ -176,6 +177,21 @@ fun ChessBoard(
         lastMove?.let {
             highlight(it.first, cs.secondary.copy(alpha = 0.22f))
             highlight(it.second, cs.secondary.copy(alpha = 0.22f))
+        }
+        // Punto bajo las piezas que pueden moverse (ayuda a saber qué mover).
+        if (movablePieces.isNotEmpty()) {
+            movablePieces.forEach { sq ->
+                if (sq == selected) return@forEach
+                val rank = sq / 8
+                val file = sq % 8
+                val row = if (flipped) rank else 7 - rank
+                val col = if (flipped) 7 - file else file
+                drawCircle(
+                    color = cs.primary.copy(alpha = 0.55f),
+                    radius = side * 0.055f,
+                    center = Offset((col + 0.5f) * side, (row + 0.92f) * side),
+                )
+            }
         }
         selected?.let {
             highlight(it, cs.primary.copy(alpha = 0.40f))

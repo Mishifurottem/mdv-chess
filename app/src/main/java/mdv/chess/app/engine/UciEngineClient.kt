@@ -36,6 +36,10 @@ class UciEngineClient(
     private var readerJob: Job? = null
     private var lines = Channel<String>(Channel.UNLIMITED)
     private val writeLock = Mutex()
+    private val recentLines = ArrayDeque<String>()
+
+    /** Últimas líneas del proceso (para diagnosticar por qué no respondió). */
+    fun recentOutput(limit: Int = 5): List<String> = synchronized(recentLines) { recentLines.toList() }.takeLast(limit)
 
     val isRunning: Boolean get() = process?.isAlive == true
 
@@ -56,7 +60,13 @@ class UciEngineClient(
         readerJob = scope.launch {
             try {
                 p.inputStream.bufferedReader().useLines { sequence ->
-                    for (line in sequence) lines.send(line)
+                    for (line in sequence) {
+                        synchronized(recentLines) {
+                            recentLines.addLast(line)
+                            if (recentLines.size > 40) recentLines.removeFirst()
+                        }
+                        lines.send(line)
+                    }
                 }
             } catch (_: Throwable) {
                 // Proceso cerrado.
@@ -93,13 +103,13 @@ class UciEngineClient(
             ""
         }
 
-    suspend fun handshake(timeoutMs: Long = 8000): Boolean {
+    suspend fun handshake(timeoutMs: Long = 20_000): Boolean {
         drain()
         send("uci")
         return awaitLine(timeoutMs) { it == "uciok" } == "uciok"
     }
 
-    suspend fun isReady(timeoutMs: Long = 5000): Boolean {
+    suspend fun isReady(timeoutMs: Long = 10_000): Boolean {
         drain()
         send("isready")
         return awaitLine(timeoutMs) { it == "readyok" } == "readyok"

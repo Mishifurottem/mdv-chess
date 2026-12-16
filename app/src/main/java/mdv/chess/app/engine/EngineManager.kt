@@ -77,10 +77,13 @@ class EngineManager private constructor(private val context: Context) {
     }
 
     private fun copyAsset(name: String, target: File) {
-        if (target.isFile && target.length() > 0) return
-        context.assets.open(name).use { input ->
-            target.outputStream().use { output -> input.copyTo(output) }
+        if (!target.isFile || target.length() == 0L) {
+            context.assets.open(name).use { input ->
+                target.outputStream().use { output -> input.copyTo(output) }
+            }
         }
+        // ART rechaza dex escribibles: el dex y la red se dejan de solo lectura.
+        target.setReadOnly()
     }
 
     suspend fun shutdown() {

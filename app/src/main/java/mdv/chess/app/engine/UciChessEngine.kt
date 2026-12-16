@@ -21,7 +21,11 @@ open class UciChessEngine(
     override suspend fun initialize() = lock.withLock {
         if (!initialized) {
             client.start()
-            if (!client.handshake()) error("${id.name} no respondió al handshake UCI")
+            if (!client.handshake()) {
+                val state = if (client.isRunning) "el proceso sigue vivo pero no responde" else "el proceso terminó"
+                val output = client.recentOutput().joinToString(" | ")
+                error("${id.name} no respondió al handshake UCI ($state${if (output.isBlank()) "" else ": $output"})")
+            }
             client.newGame()
             client.isReady()
             initialized = true
