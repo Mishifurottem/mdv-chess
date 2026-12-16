@@ -23,7 +23,6 @@
 ## Tabla de contenido
 
 - [Qué es](#qué-es)
-- [Cambios v12 (beta)](#cambios-v12-beta)
 - [Capturas](#capturas)
 - [Lo que ofrezco](#lo-que-ofrezco)
 - [Requisitos](#requisitos)
@@ -44,19 +43,13 @@ Más en [docs/ABOUT.md](docs/ABOUT.md).
 
 ## Cambios v12 (beta)
 
-### Cambios visibles (UX/UI)
 - **Onboarding de primera ejecución**: asistente solo en la primera apertura (persistente), repetible desde Ajustes; navegación atrás/continuar/omitir/finalizar corregida; identidad visual monocroma.
-- **Boot de arranque en frío**: pantalla de carga real con progreso suave (~17s), 2 mensajes según hora del sistema, animación de 3 cajones y transición al inicio; manejo de error con reintento.
+- **Boot de arranque en frío**: pantalla de carga real (sin bloqueos artificiales), progreso suave (~17s), 2 mensajes según hora del sistema, animación de 3 cajones y transición al inicio; manejo de error con reintento.
 - **Temas globales**: ampliación de presets (Negro/Blanco/Gris/Alto contraste, Claro/Oscuro/Gótico clásico) + modo Personalizado (base visual/piezas/tablero). Secciones colapsables en Ajustes.
-- **Piezas**: nuevos sets locales (Sashité, Livius, Meridian, Meridian sombreado; CC0/dominio público) seleccionables en guía y Ajustes; animación de movimiento de piezas ajustada a 1s.
-- **Entrenar**: corregido el toque que seleccionaba pero no movía.
-
-### Cambios técnicos (estabilidad/seguridad)
-- **Seguridad**: `allowBackup=false` en manifest.
-- **Arranque/UI**: preparación de audio de boot en IO y liberación segura de recursos.
-- **Motor UCI**: limpieza segura ante fallo de handshake/inicialización.
-- **Datos**: guardado de biblioteca con escritura temporal + rename.
-- **Rendimiento**: carga de puzzles Lichess en segundo plano para evitar bloqueo de UI.
+- **Piezas**: nuevos sets locales (Sashité, Livius, Meridian, Meridian sombreado; CC0/dominio público) seleccionables en guía y Ajustes; movimiento de piezas ajustado a 1s.
+- **Entrenar**: corregido el toque que seleccionaba pero no movía (callback/legales al tocar).
+- **Sonidos**: recursos WAV locales para UI/boot; carga de boot en IO para no bloquear UI.
+- **Estabilidad/seguridad**: `allowBackup=false`; endurecido arranque de motor UCI ante fallo de handshake; carga de puzzles en segundo plano; guardado de biblioteca más seguro (escritura temporal).
 
 ## Capturas
 
@@ -120,9 +113,7 @@ Más en [docs/ABOUT.md](docs/ABOUT.md).
 - **Analizar** — importar PGN/FEN, navegar jugadas, evaluar con el motor, gráfico de evaluación y clasificación de jugadas.
 - **Entrenar** — puzzles offline recomendados según tus partidas y tu precisión; validación de mate forzado, pista y racha.
 - **Biblioteca** — partidas PGN y posiciones FEN persistentes, favoritos, importar/exportar/compartir y laboratorio de posiciones.
-- **Ajustes** — temas globales (Negro/Blanco/Gris/Alto contraste/Claro/Oscuro/Gótico/Personalizado), sets de piezas, paletas de tablero, coordenadas, flecha, vibración, motor y datos.
-- **Onboarding** — asistente de primera ejecución (persistente) con repetición manual desde Ajustes.
-- **Arranque** — pantalla de boot en inicio en frío con carga real y manejo de error.
+- **Ajustes** — temas, conjuntos de piezas, 14 tableros, coordenadas, flecha, vibración, motor y datos.
 - **Motores** — MDV Engine (propio) y Rusha (ligero).
 - **Privacidad** — sin cuentas, sin red y sin telemetría.
 
@@ -134,30 +125,33 @@ Más en [docs/ABOUT.md](docs/ABOUT.md).
 
 | Versión | APK | Descripción |
 |---|---|---|
-| **v12 (beta)** | `MDV-Chess-v12-beta.apk` | Versión beta actual (onboarding, boot, temas globales, nuevos sets de piezas, correcciones). |
-| **v9** | `MDV-Chess-v9.apk` | Versión anterior en pruebas. |
-| **v8** | `MDV-Chess-v8.apk` | Versión estable aprobada anterior. |
+| **v9** (más nueva) | `MDV-Chess-v9.apk` | Últimos cambios en prueba. |
+| **v8** | `MDV-Chess-v8.apk` | Versión estable aprobada. No recibe parches. |
+| **v7** | `MDV-Chess-v7.apk` | Versión anterior. |
 
-Descarga desde la página de [Releases](https://github.com/Mishifurottem/mdv-chess/releases) e instálalo en tu dispositivo.
+Los números `vN` son el `versionCode` del APK. Los arreglos se acumulan solo en la
+versión más nueva (en prueba); cuando una build queda verificada se aprueba como
+estable y la anterior deja de actualizarse.
+
+Descarga desde la página de [Releases](https://github.com/Mishifurottem/mdv-chess/releases/tag/v12-beta) e instálalo en tu dispositivo.
 
 ### Verificar descarga
 
 ```sh
 # Integridad (elige el .sha256 del APK descargado)
-sha256sum -c MDV-Chess-v12-beta.apk.sha256
+sha256sum -c MDV-Chess-v8.apk.sha256
 
 # Autenticidad (firma del APK)
-apksigner verify --print-certs MDV-Chess-v12-beta.apk
+apksigner verify --print-certs MDV-Chess-v8.apk
 ```
 
 Si la verificación falla, no instales el archivo.
 
 ## Limitaciones
 
-- Versión **beta**: puede haber errores y cambios incompatibles.
+- Versión **alpha**: puede haber errores y cambios incompatibles.
 - Proyecto de **una sola persona**, mantenido en tiempo libre.
 - La fuerza del bot por nivel **no está calibrada** en Elo.
-- Falta validación visual/manual completa en dispositivo para algunos flujos nuevos (boot/onboarding/temas/piezas).
 - El detalle de lo verificado y lo pendiente está en [docs/STATUS.md](docs/STATUS.md).
 
 ## Documentación
