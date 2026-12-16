@@ -24,10 +24,9 @@
 
 - [Qué es](#qué-es)
 - [Capturas](#capturas)
-- [Funciones](#funciones)
-- [Requisitos](#requisitos)
-- [Descarga](#descarga)
-- [Limitaciones](#limitaciones)
+- [Lo que trae](#lo-que-trae)
+- [Descarga segura](#descarga-segura)
+- [Privacidad y seguridad](#privacidad-y-seguridad)
 - [Documentación](#documentación)
 - [Licencia](#licencia)
 
@@ -37,19 +36,8 @@ MDV Chess es una aplicación de ajedrez para Android que funciona de forma
 completamente local: jugar, analizar, entrenar y guardar partidas sin cuentas ni
 conexión.
 
-Está desarrollada por **Mishifu**, un desarrollador independiente que publica como
-**MDV Software**. No es una empresa ni un equipo: es un proyecto individual.
-Más en [docs/ABOUT.md](docs/ABOUT.md).
+Proyecto independiente desarrollado por **Mishifu**.
 
-## Cambios v12 (beta)
-
-- **Onboarding de primera ejecución**: asistente solo en la primera apertura (persistente), repetible desde Ajustes; navegación atrás/continuar/omitir/finalizar corregida; identidad visual monocroma.
-- **Boot de arranque en frío**: pantalla de carga real (sin bloqueos artificiales), progreso suave (~17s), 2 mensajes según hora del sistema, animación de 3 cajones y transición al inicio; manejo de error con reintento.
-- **Temas globales**: ampliación de presets (Negro/Blanco/Gris/Alto contraste, Claro/Oscuro/Gótico clásico) + modo Personalizado (base visual/piezas/tablero). Secciones colapsables en Ajustes.
-- **Piezas**: nuevos sets locales (Sashité, Livius, Meridian, Meridian sombreado; CC0/dominio público) seleccionables en guía y Ajustes; movimiento de piezas ajustado a 1s.
-- **Entrenar**: corregido el toque que seleccionaba pero no movía (callback/legales al tocar).
-- **Sonidos**: recursos WAV locales para UI/boot; carga de boot en IO para no bloquear UI.
-- **Estabilidad/seguridad**: `allowBackup=false`; endurecido arranque de motor UCI ante fallo de handshake; carga de puzzles en segundo plano; guardado de biblioteca más seguro (escritura temporal).
 
 ## Capturas
 
@@ -104,51 +92,38 @@ Más en [docs/ABOUT.md](docs/ABOUT.md).
 
 </div>
 
-## Funciones
+<a id="lo-que-trae"></a>
+<a id="funciones"></a>
+## Lo que trae
 
-- **Jugar** — contra el motor o dos jugadores, color, 13 niveles de dificultad, reloj personalizable (minutos + incremento), deshacer, tablas y promoción.
-- **Analizar** — importar PGN/FEN, navegar jugadas, evaluar con el motor, gráfico de evaluación y clasificación de jugadas.
-- **Entrenar** — puzzles offline recomendados según tus partidas y tu precisión; validación de mate forzado, pista y racha.
-- **Biblioteca** — partidas PGN y posiciones FEN persistentes, favoritos, importar/exportar/compartir y laboratorio de posiciones.
-- **Ajustes** — temas globales (Negro/Blanco/Gris/Alto contraste/Claro/Oscuro/Gótico/Personalizado), sets de piezas, paletas de tablero, coordenadas, flecha, vibración, motor y datos.
-- **Onboarding** — asistente de primera ejecución (persistente) con repetición manual desde Ajustes.
-- **Arranque** — pantalla de boot en inicio en frío con carga real y manejo de error.
-- **Motores** — MDV Engine (propio) y Rusha (ligero).
-- **Privacidad** — sin cuentas, sin red y sin telemetría.
+- **Jugar**: contra el motor o 2 jugadores, reloj opcional, deshacer, tablas y promoción.
+- **Analizar**: importar PGN/FEN, navegar jugadas y evaluar con el motor.
+- **Entrenar**: puzzles offline con recomendación local por progreso.
+- **Biblioteca**: partidas/posiciones locales (PGN/FEN), importar/exportar y compartir.
+- **Personalización**: temas globales, sets de piezas, paletas de tablero y ajustes de interfaz.
+- **Motores locales**: MDV Engine y Rusha.
 
-## Requisitos
+## Descarga segura
 
-- Android **8.0 (Oreo)** o superior (API 26+).
+- Descarga oficial: [Releases de GitHub](https://github.com/Mishifurottem/mdv-chess/releases)
+- Última beta: [v12-beta](https://github.com/Mishifurottem/mdv-chess/releases/tag/v12-beta)
+- Requisito: Android 8.0+ (API 26+).
 
-## Descarga
-
-| Versión | APK | Descripción |
-|---|---|---|
-| **v12 (beta)** | `MDV-Chess-v12-beta.apk` | Versión beta actual (onboarding, boot, temas globales, nuevos sets de piezas, correcciones). |
-| **v9** | `MDV-Chess-v9.apk` | Versión anterior en pruebas. |
-| **v8** | `MDV-Chess-v8.apk` | Versión estable aprobada anterior. |
-
-Descarga desde la página de [Releases](https://github.com/Mishifurottem/mdv-chess/releases) e instálalo en tu dispositivo.
-
-### Verificar descarga
+Antes de instalar, verifica el archivo cuando haya checksum/firma disponible:
 
 ```sh
-# Integridad (elige el .sha256 del APK descargado)
-sha256sum -c MDV-Chess-v12-beta.apk.sha256
-
-# Autenticidad (firma del APK)
-apksigner verify --print-certs MDV-Chess-v12-beta.apk
+sha256sum -c <archivo>.apk.sha256
+apksigner verify --print-certs <archivo>.apk
 ```
 
-Si la verificación falla, no instales el archivo.
+Si la verificación falla, no instales el APK.
 
-## Limitaciones
+## Privacidad y seguridad
 
-- Versión **beta**: puede haber errores y cambios incompatibles.
-- Proyecto de **una sola persona**, mantenido en tiempo libre.
-- La fuerza del bot por nivel **no está calibrada** en Elo.
-- Falta validación visual/manual completa en dispositivo para algunos flujos nuevos (boot/onboarding/temas/piezas).
-- El detalle de lo verificado y lo pendiente está en [docs/STATUS.md](docs/STATUS.md).
+- Sin cuentas, sin conexión a internet y sin telemetría.
+- Permiso declarado: solo vibración (`VIBRATE`).
+- Backup de app deshabilitado (`allowBackup=false`).
+- Proyecto en beta: instala solo desde releases oficiales y revisa cambios en [docs/STATUS.md](docs/STATUS.md).
 
 ## Documentación
 
