@@ -179,7 +179,7 @@ MDV es una iniciativa personal enfocada en:
 - Software libre y documentación clara de licencias.
 
 ### Presentación
-Soy un desarrollador **principiante**, en proceso de aprendizaje. Acepto críticas constructivas, sugerencias, reportes de errores y colaboraciones de manera respetuosa y trataré cada una a la brevedad posible. Puedes contactarme a través de GitHub issues o email para cualquier consulta.
+Soy un desarrollador **principiante**, en proceso de aprendizaje. Acepto críticas constructivas, sugerencias, reportes de errores y colaboraciones de manera respetuosa y trataré cada una a la brevedad posible. Puedes contactarme a través de GitHub issues para cualquier consulta.
 
 </div>
 
