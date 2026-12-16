@@ -24,7 +24,7 @@
 
 - [Qué es](#qué-es)
 - [Capturas](#capturas)
-- [Lo que trae](#lo-que-trae)
+- [Lo que ofrezco](#lo-que-ofrezco)
 - [Descarga segura](#descarga-segura)
 - [Privacidad y seguridad](#privacidad-y-seguridad)
 - [Documentación](#documentación)
@@ -36,7 +36,9 @@ MDV Chess es una aplicación de ajedrez para Android que funciona de forma
 completamente local: jugar, analizar, entrenar y guardar partidas sin cuentas ni
 conexión.
 
-Proyecto independiente desarrollado por **Mishifu**.
+Está desarrollada por **Mishifu**, un desarrollador independiente que publica como
+**MDV Software**. No es una empresa ni un equipo: es un proyecto individual.
+Más en [docs/ABOUT.md](docs/ABOUT.md).
 
 
 ## Capturas
@@ -92,9 +94,10 @@ Proyecto independiente desarrollado por **Mishifu**.
 
 </div>
 
+<a id="lo-que-ofrezco"></a>
 <a id="lo-que-trae"></a>
 <a id="funciones"></a>
-## Lo que trae
+## Lo que ofrezco
 
 - **Jugar**: contra el motor o 2 jugadores, reloj opcional, deshacer, tablas y promoción.
 - **Analizar**: importar PGN/FEN, navegar jugadas y evaluar con el motor.
