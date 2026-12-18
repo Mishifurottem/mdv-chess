@@ -3,6 +3,63 @@
 Todos los cambios notables de MDV Chess. Formato basado en
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- CI de GitHub Actions (`.github/workflows/android-build.yml`): build debug, tests, cobertura y SBOM en cada push/PR.
+- Cobertura con Kover (umbral: 10 % de líneas en debug).
+- SBOM CycloneDX (`:app:cyclonedxDirectBom`, plugin 3.6.1).
+- `SECURITY.md` (divulgación responsable) y `docs/BUILD.md` (compilación fijada y verificación de APK).
+- Tests nuevos: perft de la suite estándar, casos borde de reglas (enroque, captura al paso, promoción, jaque descubierto, clavadas) y regresión PGN con partidas reales.
+- `tools/verify-apk.sh` (hash, permisos sin INTERNET y firma).
+
+### Changed
+
+- Red endurecida: `network_security_config.xml` con `cleartextTrafficPermitted="false"` aplicado en el manifest.
+- `docs/PRIVACY.md` actualizada: `allowBackup=false`, permisos reales, almacenamiento local y qué NO se recolecta.
+- `THIRD_PARTY_NOTICES.md`: auditoría del grafo de dependencias.
+- Gradle heap 4g → 2g para evitar caídas del daemon en máquinas de 8 GB.
+
+### Security
+
+- Sin permiso `INTERNET` (verificado en el APK); sin tráfico en claro.
+- Sin SDK de telemetría, analítica ni publicidad en el grafo resuelto.
+
+## [v12-beta] - 2026-12-16
+
+Pre-release beta (`versionCode 12`, `versionName "v12-beta"`).
+
+### Added
+
+- Onboarding de primera ejecución (persistente) con opción de repetir desde Ajustes.
+- Pantalla de arranque en frío con carga real en segundo plano, mensajes por hora y animación.
+- Temas globales adicionales (Negro/Blanco/Gris/Alto contraste, Claro/Oscuro/Gótico clásico) y modo Personalizado con secciones colapsables.
+- Nuevos sets de piezas locales por assets: Sashité, Livius, Meridian, Meridian sombreado (licencias en `app/src/main/assets/pieces/_licenses/`).
+- Recursos de audio/visual locales para boot/UI (WAV en `assets/sfx`, recursos de bienvenida).
+
+### Changed
+
+- Animación de movimiento de piezas ajustada a 1s.
+- README/estado de release actualizado para v12-beta.
+
+### Fixed
+
+- Entrenar: corrección del toque que seleccionaba pero no movía (callback/legales al tocar).
+- Carga de puzzles Lichess en segundo plano para evitar bloqueo de UI.
+- Endurecimiento de arranque: null-safety en estado de boot, preparación de audio en IO y liberación segura.
+- Motor UCI: limpieza segura ante fallo de handshake/inicialización.
+- Guardado de biblioteca: escritura temporal + rename.
+
+### Security
+
+- `android:allowBackup=false`.
+
+### Documentation
+
+- Auditoría documental: se alinean STATUS/ROADMAP/README/THIRD_PARTY_NOTICES con evidencia de código/configuración/APK.
+- Nota de discrepancia histórica: el conteo de paletas de tablero en código es 20 (`BoardPalettes`); entradas previas mencionaban 14/8.
+
 ## [0.3.0-alpha] - 2026-12-15
 
 Primera versión pública (pre-release).

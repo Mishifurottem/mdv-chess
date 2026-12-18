@@ -4,6 +4,8 @@ kotlin = "2.0.21"
 appcompat = "1.7.0"
 composeBom = "2024.12.01"
 activity = "1.9.3"
+cyclonedx = "3.6.1"
+kover = "0.9.11"
 
 [libraries]
 androidxAppcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
@@ -21,3 +23,5 @@ androidxComposeUiToolingPreview = { module = "androidx.compose.ui:ui-tooling-pre
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 kotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlinCompose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+cyclonedx = { id = "org.cyclonedx.bom", version.ref = "cyclonedx" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }

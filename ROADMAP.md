@@ -10,9 +10,11 @@ en dispositivo. El detalle técnico está en [docs/STATUS.md](docs/STATUS.md).
 
 | Objetivo | Estado |
 |---|---|
-| Verificar en dispositivo la build v9 (reloj personalizado, 13 niveles, puzzles recomendados) | IN PROGRESS |
+| Verificar en dispositivo la v12-beta (onboarding, boot, temas globales, sets de piezas, Entrenar) | IN PROGRESS (build/tests locales verificados; validación manual pendiente) |
+| Verificar en dispositivo reloj personalizado, 13 niveles y flujo de puzzles recomendados | IN PROGRESS (lógica/tests verificados; validación manual pendiente) |
 | Ejercitar la promoción en el dispositivo | PLANNED |
 | Revisión visual de la interfaz | PLANNED |
+| Sincronizar avisos de licencias/atribuciones para fuentes y sets de piezas nuevos | IN PROGRESS |
 
 ## Medio plazo
 

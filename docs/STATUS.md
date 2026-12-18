@@ -1,53 +1,74 @@
 # Estado del proyecto
 
-Estado técnico real de MDV Chess `0.3.0-alpha` (a fecha 2026-12-15).
+Estado técnico real de MDV Chess `v12-beta` (`versionCode 12`, `versionName "v12-beta"`) a fecha 2026-12-18.
+
+Notas de versionado:
+- `versionCode` Android: identificador entero de build (`12`).
+- Versión de proyecto/publicación: `v12-beta` (pre-release en GitHub).
 
 Estados: **VERIFIED** · **IMPLEMENTED** · **PARTIAL** · **KNOWN ISSUE** · **BLOCKED**.
 
-## Funcionalidades verificadas
+## Verificado en esta auditoría (código/configuración/ejecución local/APK/ADB metadatos)
 
 | Área | Estado | Evidencia |
 |---|---|---|
-| Compilación debug y release | VERIFIED | `./gradlew :app:assembleDebug assembleRelease` |
-| Reglas y núcleo (perft, FEN, PGN, mate) | VERIFIED | `tools/core-check.sh` + `app/libs/mdv-chess-core.jar` |
-| Motor MDV Engine | VERIFIED | `MdvSearchTest` (6 pruebas) |
-| Motor Rusha | VERIFIED | `RushaEngineTest` (4 pruebas) |
-| Protocolo y cliente UCI | VERIFIED | `UciProtocolTest`, `UciEngineClientTest` |
-| Biblioteca de puzzles curada | VERIFIED | `PuzzleLibraryTest` (FEN, solución y mate forzado) |
-| Puzzles CC0 de Lichess (140) | VERIFIED | `LichessPuzzlesTest` (setup, solución y mate forzado) |
-| Recomendación de puzzles | VERIFIED | `TrainingTest` (7 pruebas) |
-| Escala de 13 niveles | VERIFIED | `BotLevelsTest` (3 pruebas) |
-| Sin permiso de Internet | VERIFIED | `aapt2 dump permissions` del APK: solo VIBRATE |
-| Instalación en dispositivo | VERIFIED | Z2464N (Android 15) por ADB |
-| Puzzle resuelto por toques | VERIFIED | Mate en 1 resuelto y detectado en el dispositivo |
-| Jugada incorrecta | VERIFIED | Se revierte y muestra aviso en el dispositivo |
+| Compilación debug + tests unitarios | VERIFIED | Ejecución local 2026-12-18: `:app:assembleDebug :app:testDebugUnitTest` en verde (65 tests). |
+| Compilación release (APK) | VERIFIED | Ejecución local 2026-12-16: `:app:assembleRelease` en verde; APK firmado localmente para publicación. |
+| Pruebas unitarias (65) | VERIFIED | `app/src/test/java`: 65 métodos `@Test` = 41 previos (MdvSearch, Rusha, UCI, puzzles, training, PGN, mate, promoción) + 19 de reglas/perft (`ChessRulesTest`) + 5 de regresión PGN (`PgnRegressionTest`). |
+| Permiso de red ausente | VERIFIED | `app/src/main/AndroidManifest.xml` declara solo `android.permission.VIBRATE`; no permiso `INTERNET`. |
+| Backup deshabilitado | VERIFIED | `app/src/main/AndroidManifest.xml`: `android:allowBackup="false"`. |
+| Red endurecida (sin INTERNET + sin tráfico en claro) | VERIFIED | `res/xml/network_security_config.xml` con `cleartextTrafficPermitted="false"` aplicado vía `android:networkSecurityConfig`; APK debug inspeccionado con `aapt2 dump permissions` (2026-12-18): solo `VIBRATE` + permiso interno AndroidX, sin `INTERNET`. |
+| Auditoría de dependencias | VERIFIED | `:app:dependencies --configuration releaseRuntimeClasspath` (2026-12-18): solo AndroidX/Compose/Kotlin/coroutines; sin Firebase, Crashlytics, Analytics ni clientes HTTP. |
+| SBOM CycloneDX | VERIFIED | `:app:cyclonedxDirectBom` (plugin 3.6.1) genera `bom.json`/`bom.xml` con 95 componentes y sin SDK de red/telemetría. |
+| Build + tests tras endurecimiento | VERIFIED | 2026-12-18: `:app:assembleDebug :app:testDebugUnitTest :app:cyclonedxDirectBom` en verde. |
+| Inspección de paquete instalado (ADB, metadatos) | VERIFIED | Z2464N (`324651431196`): `dumpsys package mdv.chess.app` consultado (versionName/versionCode/flags/permisos solicitados); sin inspección de datos privados. |
+| Motores presentes en código | VERIFIED | `EngineManager` registra `MdvChessEngine` y `RushaChessEngine`; no hay assets de motor en `app/src/main/assets/engines/`. |
+| Calvin/Stockfish no empaquetados (APK v9 y v12-beta) | VERIFIED | Inspección de APKs (`dist/MDV-Chess-v9.apk`, APK v12-beta firmado): sin coincidencias `calvin`/`stockfish`; sin `assets/engines/`. |
+| Puzzles curados | VERIFIED | `app/src/main/java/mdv/chess/app/data/PuzzleLibrary.kt`: 17 entradas `ChessPuzzle`. |
+| Puzzles Lichess CC0 empaquetados | VERIFIED | `app/src/main/assets/puzzles/lichess_puzzles.csv`: 140 filas de datos (+ cabecera). |
+| Paletas de tablero en código | VERIFIED | `app/src/main/java/mdv/chess/app/ui/chess/ChessModels.kt`: 20 entradas en `BoardPalettes`. |
+| Sets de piezas en código | VERIFIED | `ChessModels.kt`: 12 entradas en `PieceSets` (8 glifos + 4 sets por assets: sashite, livius, meridian, meridian_shaded). |
+| Licencias de piezas en fuente | VERIFIED | `app/src/main/assets/pieces/_licenses/` contiene licencias para sashite (CC0 1.0), livius, meridian, meridian_shaded (dominio público/CC0 dedication). |
 
-Total de pruebas unitarias: **41** (todas en verde).
+## Verificado históricamente (0.3.0-alpha, evidencia previa)
 
-## Implementado sin verificación completa en dispositivo
+Estas comprobaciones provienen de la validación registrada para `0.3.0-alpha` (2026-12-15) y no se reejecutaron completas en dispositivo durante esta auditoría.
+
+| Área | Estado | Evidencia previa |
+|---|---|---|
+| Reglas y núcleo (perft, FEN, PGN, mate) | VERIFIED (histórico) | `tools/core-check.sh` + `app/libs/mdv-chess-core.jar` (registro 0.3.0-alpha). |
+| Instalación en dispositivo | VERIFIED (histórico) | Z2464N (Android 15) por ADB (registro 0.3.0-alpha). |
+| Puzzle resuelto por toques | VERIFIED (histórico) | Mate en 1 resuelto en dispositivo (registro 0.3.0-alpha). |
+| Jugada incorrecta en puzzle | VERIFIED (histórico) | Se revierte y muestra aviso (registro 0.3.0-alpha). |
+
+## Implementado (sin verificación manual completa en dispositivo en v12-beta)
 
 | Área | Estado | Nota |
 |---|---|---|
-| Reloj personalizado (minutos + incremento) | IMPLEMENTED | Compila; pendiente de probar en el teléfono |
-| Selector de dificultad 1–13 | IMPLEMENTED | Compila; pendiente de probar en el teléfono |
-| Flujo de puzzles recomendados | IMPLEMENTED | Lógica probada; pendiente de revisar en el teléfono |
-| 8 paletas de tablero CC0 | IMPLEMENTED | Valores HEX; pendiente de revisión visual |
-| Build v9 | IMPLEMENTED | Subida al release; no instalada en el dispositivo |
+| Onboarding de primera ejecución | IMPLEMENTED | Flujo en código (`OnboardingFlow.kt`, `AppPrefs`); falta validación visual/manual completa en dispositivo. |
+| Boot de arranque en frío | IMPLEMENTED | `BootScreen.kt`/`MainActivity.kt`; falta validación manual completa (sonido, timing, transición) en dispositivo. |
+| Temas globales/personalización | IMPLEMENTED | `GlobalTheme.kt`, `SettingsDialog.kt`; falta revisión visual completa. |
+| Nuevos sets de piezas por assets | IMPLEMENTED | Assets/licencias en fuente; falta confirmar render/selección completa en dispositivo y empaquetado de licencias `_licenses` en APK (no observadas en APK v12-beta). |
+| Reloj personalizado (minutos + incremento) | IMPLEMENTED | Compila/tests pasan; pendiente prueba manual en dispositivo. |
+| Selector de dificultad 1–13 | IMPLEMENTED | Compila/tests pasan; pendiente prueba manual en dispositivo. |
+| Flujo de puzzles recomendados | IMPLEMENTED | Lógica con tests; pendiente revisión manual en dispositivo. |
 
 ## Parcial
 
 | Área | Estado | Limitación |
 |---|---|---|
-| Promoción (UI) | PARTIAL | Probada en tests; falta ejercitarla en el dispositivo |
-| Revisión visual de la interfaz | PARTIAL | No se ha revisado píxel a píxel |
-| Fuerza del bot | PARTIAL | El Elo no está calibrado; los niveles solo limitan profundidad y tiempo |
-| Análisis MultiPV | PARTIAL | Funciona con el motor MDV; sin verificación exhaustiva |
+| Promoción (UI) | PARTIAL | Cobertura de tests limitada; falta ejercitarla en dispositivo. |
+| Revisión visual de la interfaz | PARTIAL | No revisada píxel a píxel. |
+| Fuerza del bot | PARTIAL | Elo no calibrado; niveles limitan profundidad/tiempo. |
+| Análisis MultiPV | PARTIAL | Implementado; sin verificación exhaustiva. |
+| Atribuciones/licencias en APK para nuevos assets | PARTIAL | `assets/licenses/` incluye OFL para fuentes nuevas; `assets/legal/THIRD_PARTY_NOTICES.md` y `third_party/` no cubren todas las fuentes/piezas nuevas; licencias `_licenses` de piezas no aparecen en APK v12-beta. |
 
 ## Problemas conocidos
 
-- El solver de mate en 3 puede tardar unos segundos en dispositivos lentos.
+- El solver de mate en 3 puede tardar en dispositivos lentos.
 - Hay FEN repetidos entre categorías curadas (p. ej. finales y mate en 2).
-- El texto del diálogo de créditos usa el idioma del sistema.
+- El texto de créditos usa el idioma del sistema.
+- Las capturas del README pueden no reflejar todos los cambios visuales de v12-beta.
 
 ## Bloqueos
 
@@ -55,6 +76,7 @@ Ninguno.
 
 ## Pendiente
 
-- Instalar y revisar la build v9 en dispositivo.
-- Calibrar la fuerza del bot por niveles.
-- Ampliar la colección de puzzles si se desea.
+- Validación manual en dispositivo Z2464N para v12-beta (onboarding, boot, temas, piezas, Entrenar, reloj/2J).
+- Sincronizar `THIRD_PARTY_NOTICES.md` (fuente + `assets/legal/`) con fuentes/piezas realmente distribuidas.
+- Confirmar empaquetado de licencias de piezas en APK.
+- Calibrar fuerza del bot por niveles.

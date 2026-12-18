@@ -14,6 +14,9 @@
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-Apache--2.0-blue?style=for-the-badge" alt="License Apache-2.0" />
   </a>
+  <a href="https://github.com/Mishifurottem/mdv-chess/actions/workflows/android-build.yml">
+    <img src="https://github.com/Mishifurottem/mdv-chess/actions/workflows/android-build.yml/badge.svg" alt="Android Build" />
+  </a>
 </p>
 
 <img src="app/src/main/res/drawable/ic_launcher_photo.jpg" alt="MDV Chess" width="120" style="border-radius: 24px; margin: 10px 0;" />
@@ -29,6 +32,7 @@
 - [Descarga](#descarga)
 - [Limitaciones](#limitaciones)
 - [Documentación](#documentación)
+- [English](#english)
 - [Licencia](#licencia)
 
 ## Qué es
@@ -94,43 +98,43 @@ La forma de contacto es a través de los
   <tbody>
     <tr>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_1.jpeg" target="_blank"><img src="capturas/imagen_1.jpeg" alt="Inicio" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Inicio</sub>
+        <a href="capturas/01-inicio.jpeg" target="_blank"><img src="capturas/01-inicio.jpeg" alt="MDV Chess: pantalla de inicio" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Inicio</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_2.jpeg" target="_blank"><img src="capturas/imagen_2.jpeg" alt="Jugar" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Jugar</sub>
+        <a href="capturas/02-jugar.jpeg" target="_blank"><img src="capturas/02-jugar.jpeg" alt="MDV Chess: pantalla de juego" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Jugar</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_3.jpeg" target="_blank"><img src="capturas/imagen_3.jpeg" alt="Analizar" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Analizar</sub>
-      </td>
-    </tr>
-    <tr>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_4.jpeg" target="_blank"><img src="capturas/imagen_4.jpeg" alt="Entrenar" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Entrenar</sub>
-      </td>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_5.jpeg" target="_blank"><img src="capturas/imagen_5.jpeg" alt="Biblioteca" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Biblioteca</sub>
-      </td>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_6.jpeg" target="_blank"><img src="capturas/imagen_6.jpeg" alt="Ajustes" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Ajustes</sub>
+        <a href="capturas/03-analizar.jpeg" target="_blank"><img src="capturas/03-analizar.jpeg" alt="MDV Chess: pantalla de análisis" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Analizar</sub>
       </td>
     </tr>
     <tr>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_7.jpeg" target="_blank"><img src="capturas/imagen_7.jpeg" alt="Puzzle" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Puzzle</sub>
+        <a href="capturas/04-entrenar.jpeg" target="_blank"><img src="capturas/04-entrenar.jpeg" alt="MDV Chess: pantalla de entrenamiento" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Entrenar</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_8.jpeg" target="_blank"><img src="capturas/imagen_8.jpeg" alt="Biblioteca" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Biblioteca</sub>
+        <a href="capturas/05-biblioteca-1.jpeg" target="_blank"><img src="capturas/05-biblioteca-1.jpeg" alt="MDV Chess: biblioteca" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Biblioteca</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_9.jpeg" target="_blank"><img src="capturas/imagen_9.jpeg" alt="Menú" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Menú</sub>
+        <a href="capturas/06-ajustes.jpeg" target="_blank"><img src="capturas/06-ajustes.jpeg" alt="MDV Chess: ajustes" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Ajustes</sub>
       </td>
     </tr>
     <tr>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_10.jpeg" target="_blank"><img src="capturas/imagen_10.jpeg" alt="Menú" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Menú</sub>
+        <a href="capturas/07-puzzle.jpeg" target="_blank"><img src="capturas/07-puzzle.jpeg" alt="MDV Chess: puzzle" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Puzzle</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/imagen_11.jpeg" target="_blank"><img src="capturas/imagen_11.jpeg" alt="Final" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Final</sub>
+        <a href="capturas/08-biblioteca-2.jpeg" target="_blank"><img src="capturas/08-biblioteca-2.jpeg" alt="MDV Chess: biblioteca" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Biblioteca</sub>
+      </td>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/09-menu-1.jpeg" target="_blank"><img src="capturas/09-menu-1.jpeg" alt="MDV Chess: menú" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Menú</sub>
+      </td>
+    </tr>
+    <tr>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/10-menu-2.jpeg" target="_blank"><img src="capturas/10-menu-2.jpeg" alt="MDV Chess: menú" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Menú</sub>
+      </td>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/11-final-partida.jpeg" target="_blank"><img src="capturas/11-final-partida.jpeg" alt="MDV Chess: final de partida" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Final</sub>
       </td>
       <td style="width: 33%;"></td>
     </tr>
@@ -160,13 +164,12 @@ La forma de contacto es a través de los
 
 | Versión | APK | Descripción |
 |---|---|---|
-| **v9** (más nueva) | `MDV-Chess-v9.apk` | Últimos cambios en prueba. |
-| **v8** | `MDV-Chess-v8.apk` | Versión estable aprobada. No recibe parches. |
-| **v7** | `MDV-Chess-v7.apk` | Versión anterior. |
+| **v12-beta** (más nueva) | `MDV-Chess-v12-beta.apk` | Pre-release en prueba. Últimos cambios. |
+| anteriores | ver [Releases](https://github.com/Mishifurottem/mdv-chess/releases) | Versiones previas; solo la última recibe parches. |
 
 Los números `vN` son el `versionCode` del APK. Los arreglos se acumulan solo en la
-versión más nueva (en prueba); cuando una build queda verificada se aprueba como
-estable y la anterior deja de actualizarse.
+versión más nueva (en prueba); cuando una build queda verificada se aprueba y la
+anterior deja de actualizarse.
 
 Descarga desde la página de [Releases](https://github.com/Mishifurottem/mdv-chess/releases/tag/v12-beta) e instálalo en tu dispositivo.
 
@@ -174,17 +177,17 @@ Descarga desde la página de [Releases](https://github.com/Mishifurottem/mdv-che
 
 ```sh
 # Integridad (elige el .sha256 del APK descargado)
-sha256sum -c MDV-Chess-v8.apk.sha256
+sha256sum -c MDV-Chess-v12-beta.apk.sha256
 
 # Autenticidad (firma del APK)
-apksigner verify --print-certs MDV-Chess-v8.apk
+apksigner verify --print-certs MDV-Chess-v12-beta.apk
 ```
 
 Si la verificación falla, no instales el archivo.
 
 ## Limitaciones
 
-- Versión **alpha**: puede haber errores y cambios incompatibles.
+- Versión **beta (pre-release)**: puede haber errores y cambios incompatibles.
 - Proyecto de **una sola persona**, mantenido en tiempo libre.
 - La fuerza del bot por nivel **no está calibrada** en Elo.
 - El detalle de lo verificado y lo pendiente está en [docs/STATUS.md](docs/STATUS.md).
@@ -195,11 +198,37 @@ Si la verificación falla, no instales el archivo.
 |---|---|
 | [docs/ABOUT.md](docs/ABOUT.md) | Identidad del desarrollador y filosofía |
 | [docs/PRIVACY.md](docs/PRIVACY.md) | Política técnica de privacidad |
+| [SECURITY.md](SECURITY.md) | Cómo reportar vulnerabilidades y versiones soportadas |
 | [docs/STATUS.md](docs/STATUS.md) | Estado técnico verificado del proyecto |
+| [docs/BUILD.md](docs/BUILD.md) | Compilación fijada, SBOM y verificación de APK |
 | [ROADMAP.md](ROADMAP.md) | Hoja de ruta |
 | [CHANGELOG.md](CHANGELOG.md) | Historial de cambios |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Cómo reportar, proponer o colaborar |
 | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Licencias y atribuciones de terceros |
+
+Las herramientas de `tools/` (verificación de APK, núcleo sin Gradle,
+importación de puzzles y despliegue por ADB) están documentadas en
+[docs/BUILD.md](docs/BUILD.md#herramientas-del-repo-tools).
+
+## English
+
+MDV Chess is a fully offline chess app for Android by Mishifu / MDV Software
+(independent developer), released under Apache-2.0. Privacy-first: no account,
+no `INTERNET` permission, no telemetry.
+
+- **Play** against the engine or two players, 13 difficulty levels, custom clock.
+- **Analyze** PGN/FEN positions with engine evaluation.
+- **Train** with offline puzzles; **Library** for games and positions stored locally.
+- Engines: MDV Engine (own) and Rusha (lightweight).
+- **Requirements:** Android 8.0+ (API 26+).
+- **Download:** [GitHub Releases](https://github.com/Mishifurottem/mdv-chess/releases/tag/v12-beta).
+  Verify with `sha256sum -c` and `apksigner verify` before installing.
+- **Build:** JDK 17+ and Android SDK 36; `./gradlew :app:assembleDebug`.
+  See [docs/BUILD.md](docs/BUILD.md).
+- **Privacy:** [docs/PRIVACY.md](docs/PRIVACY.md) · **Security:** [SECURITY.md](SECURITY.md).
+
+The documentation is written in Spanish; English issues and contributions are
+welcome.
 
 ## Licencia
 

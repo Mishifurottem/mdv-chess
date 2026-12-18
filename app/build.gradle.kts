@@ -1,8 +1,17 @@
+import org.cyclonedx.gradle.BaseCyclonedxTask
+import org.cyclonedx.gradle.CyclonedxDirectTask
+import org.cyclonedx.model.Component
+
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.kotlinAndroid)
     alias(libs.plugins.kotlinCompose)
+    alias(libs.plugins.cyclonedx)
+    alias(libs.plugins.kover)
 }
+
+val appVersionCode = 12
+val appVersionName = "v12-beta"
 
 android {
     namespace = "mdv.chess.app"
@@ -12,8 +21,13 @@ android {
         applicationId = "mdv.chess.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "v12-beta"
+        versionCode = appVersionCode
+        versionName = appVersionName
+    }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     buildTypes {
@@ -53,4 +67,37 @@ dependencies {
     implementation(libs.androidxComposeActivity)
     implementation(libs.androidxComposeUiToolingPreview)
     testImplementation("junit:junit:4.13.2")
+}
+
+// SBOM (CycloneDX): inventario de lo que realmente entra en el APK.
+// Generar con: ./gradlew :app:cyclonedxDirectBom
+// Salida: app/build/reports/cyclonedx-direct/bom.{json,xml}
+tasks.withType<BaseCyclonedxTask>().configureEach {
+    projectType = Component.Type.APPLICATION
+    includeBuildSystem = false
+    // Sin número de serie aleatorio: el contenido depende solo del grafo resuelto.
+    includeBomSerialNumber = false
+    componentGroup = "mdv.chess.app"
+    componentName = "mdv-chess"
+    componentVersion = appVersionName
+}
+
+tasks.named<CyclonedxDirectTask>("cyclonedxDirectBom") {
+    includeConfigs = listOf("releaseRuntimeClasspath")
+    failOnUnresolvedDependencies = true
+}
+
+// Cobertura (Kover): el CI falla si baja del umbral.
+// Cobertura medida 2026-12-18 (debug): 12.96 % de líneas -> umbral 10 %.
+// Informe HTML: ./gradlew :app:koverHtmlReportDebug
+kover {
+    reports {
+        variant("debug") {
+            verify {
+                rule {
+                    minBound(10)
+                }
+            }
+        }
+    }
 }
