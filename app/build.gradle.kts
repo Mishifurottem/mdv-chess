@@ -13,6 +13,10 @@ plugins {
 val appVersionCode = 12
 val appVersionName = "v12-beta"
 
+// Firma de release opcional por variables de entorno (el keystore nunca se commitea).
+// Ver docs/BUILD.md → "Firma de release".
+val releaseKeystorePath: String? = System.getenv("MDV_KEYSTORE_PATH")
+
 android {
     namespace = "mdv.chess.app"
     compileSdk = 36
@@ -30,9 +34,21 @@ android {
         includeInBundle = false
     }
 
+    signingConfigs {
+        if (releaseKeystorePath != null) {
+            create("release") {
+                storeFile = file(releaseKeystorePath)
+                storePassword = System.getenv("MDV_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("MDV_KEY_ALIAS")
+                keyPassword = System.getenv("MDV_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

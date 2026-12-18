@@ -53,6 +53,35 @@ Salidas:
 - `app/build/outputs/apk/debug/app-debug.apk`
 - `app/build/outputs/apk/release/app-release-unsigned.apk`
 
+## Firma de release
+
+El keystore **nunca** se commitea. La firma es opcional y se activa por variables
+de entorno:
+
+| Variable | Valor |
+|---|---|
+| `MDV_KEYSTORE_PATH` | Ruta al `.jks` |
+| `MDV_KEYSTORE_PASSWORD` | Contraseña del keystore |
+| `MDV_KEY_ALIAS` | Alias de la clave |
+| `MDV_KEY_PASSWORD` | Contraseña de la clave |
+
+Sin esas variables, `:app:assembleRelease` produce
+`app-release-unsigned.apk`; con ellas, `app-release.apk` firmado.
+
+En CI (`.github/workflows/android-release.yml`, al empujar un tag `v*`) se usan
+estos secretos del repositorio:
+
+| Secreto | Contenido |
+|---|---|
+| `MDV_KEYSTORE_BASE64` | `base64 -w0 mdv-chess-release.jks` |
+| `MDV_KEYSTORE_PASSWORD` | Contraseña del keystore |
+| `MDV_KEY_ALIAS` | Alias de la clave |
+| `MDV_KEY_PASSWORD` | Contraseña de la clave |
+
+El tag debe coincidir con `appVersionName` (`app/build.gradle.kts`). El workflow
+firma, verifica el APK, genera el `.sha256` y sube APK + checksum + SBOM a la
+release.
+
 ## Verificar un APK
 
 Script incluido: `tools/verify-apk.sh [ruta.apk]`.
