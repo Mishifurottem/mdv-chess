@@ -199,6 +199,7 @@ Si la verificación falla, no instales el archivo.
 | [docs/ABOUT.md](docs/ABOUT.md) | Identidad del desarrollador y filosofía |
 | [docs/PRIVACY.md](docs/PRIVACY.md) | Política técnica de privacidad |
 | [SECURITY.md](SECURITY.md) | Cómo reportar vulnerabilidades y versiones soportadas |
+| [docs/VISION.md](docs/VISION.md) | Principios, panorama de privacidad y camino estratégico |
 | [docs/STATUS.md](docs/STATUS.md) | Estado técnico verificado del proyecto |
 | [docs/BUILD.md](docs/BUILD.md) | Compilación fijada, SBOM y verificación de APK |
 | [ROADMAP.md](ROADMAP.md) | Hoja de ruta |

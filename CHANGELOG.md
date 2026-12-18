@@ -13,6 +13,7 @@ Todos los cambios notables de MDV Chess. Formato basado en
 - `SECURITY.md` (divulgación responsable) y `docs/BUILD.md` (compilación fijada y verificación de APK).
 - Tests nuevos: perft de la suite estándar, casos borde de reglas (enroque, captura al paso, promoción, jaque descubierto, clavadas) y regresión PGN con partidas reales.
 - `tools/verify-apk.sh` (hash, permisos sin INTERNET y firma).
+- `docs/VISION.md`: análisis de proyectos de privacidad, posicionamiento y camino estratégico; `ROADMAP.md` realineado.
 
 ### Changed
 
