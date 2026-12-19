@@ -62,6 +62,13 @@ Todo queda en el almacenamiento privado de la app
 - `android:allowBackup="false"`: la app no participa en copias de seguridad del
   sistema ni en transferencias entre dispositivos.
 
+## Respaldo, exportación y continuidad
+
+- `allowBackup=false`: Android no respalda ni transfiere los datos de la app.
+- Exportación actual: por elemento de biblioteca (texto PGN/FEN) e importación de PGN/FEN o texto pegado. Ajustes y estadísticas **no** se exportan.
+- Riesgo: desinstalar, cambiar de firma de APK o cambiar de dispositivo borra biblioteca, estadísticas y ajustes.
+- Diseño recomendado (no implementado): un único archivo de respaldo versionado (JSON/ZIP) con ajustes + estadísticas + biblioteca, exportación/importación por el selector del sistema y cifrado opcional con contraseña. Nunca subida automática.
+
 ## Qué NO se recolecta
 
 - Identidad, nombre, cuenta, correo o teléfono.

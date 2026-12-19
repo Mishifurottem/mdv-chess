@@ -14,6 +14,7 @@ Todos los cambios notables de MDV Chess. Formato basado en
 - `docs/VISION.md`: análisis de proyectos de privacidad, posicionamiento y camino estratégico; `ROADMAP.md` realineado.
 - Tests nuevos: perft de la suite estándar, casos borde de reglas (enroque, captura al paso, promoción, jaque descubierto, clavadas), regresión PGN con partidas reales, fuzz de PGN, Laboratorio y flujo de puzzles, y biblioteca (88 tests en total).
 - `tools/verify-apk.sh` (hash, permisos sin INTERNET y firma) y `tools/check-docs.py` (enlaces, anclas y paridad legal).
+- Tarea `:app:sha256Release` para generar el `.sha256` del APK release.
 - Textos OFL reales de Orbitron, VT323, Cinzel y Fredoka en `assets/licenses/`.
 
 ### Fixed
@@ -24,6 +25,7 @@ Todos los cambios notables de MDV Chess. Formato basado en
 - Arranque en frío: eliminada la espera artificial de ~17 s tras la carga real.
 - Animación de piezas: 1000 ms → 220 ms, respetando la escala de animación del sistema.
 - README: anclas, orden, tabla de contenido, etiquetas de capturas duplicadas y paridad ES/EN.
+- Icono adaptativo: bitmap movido a `drawable-nodpi` para evitar reescalado por densidad.
 
 ### Changed
 
@@ -31,7 +33,7 @@ Todos los cambios notables de MDV Chess. Formato basado en
 - `docs/PRIVACY.md` actualizada: `allowBackup=false`, permisos reales, almacenamiento local y qué NO se recolecta.
 - `THIRD_PARTY_NOTICES.md`: auditoría del grafo de dependencias y de las licencias empaquetadas.
 - Gradle heap 4g → 2g para evitar caídas del daemon en máquinas de 8 GB.
-- R8/ProGuard y reducción de recursos activos en release (APK 9,3 MB → 3,3 MB).
+- R8/ProGuard disponible como opt-in (`-Pmdv.enableR8=true`; APK 9,3 MB → 3,3 MB), desactivado por defecto hasta validarlo en dispositivo.
 
 ### Security
 

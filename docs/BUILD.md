@@ -46,6 +46,9 @@ export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-too
 
 # Release (APK sin firmar; se firma aparte)
 ./gradlew :app:assembleRelease
+
+# SHA-256 del APK release junto al APK
+./gradlew :app:sha256Release
 ```
 
 Salidas:
@@ -81,6 +84,36 @@ estos secretos del repositorio:
 El tag debe coincidir con `appVersionName` (`app/build.gradle.kts`). El workflow
 firma, verifica el APK, genera el `.sha256` y sube APK + checksum + SBOM a la
 release.
+
+## R8 / minificación
+
+**Desactivado por defecto.** R8 reduce el APK de ~9,3 MB a ~3,3 MB, pero no se
+activa hasta validarlo en un dispositivo real:
+
+```sh
+# Build minificado de prueba
+./gradlew :app:assembleRelease -Pmdv.enableR8=true
+
+# Evidencia estática ya recogida (2026-12-19):
+# - compila y genera APK con R8 + shrinkResources;
+# - MainActivity y clases mdv.chess.* sobreviven (apkanalyzer);
+# - no hay reflexión en app/src/main/java (Class.forName/getDeclaredMethod).
+```
+
+Riesgo restante: R8 puede romper algo solo visible en runtime; falta instalar y
+recorrer la app. Solo después de esa prueba se cambiará el valor por defecto.
+Reglas propias en `app/proguard-rules.pro`.
+
+## ABIs soportadas
+
+El APK empaqueta `libandroidx.graphics.path.so` para `arm64-v8a`,
+`armeabi-v7a`, `x86` y `x86_64` (motores propios son JVM, no nativos). Con
+`minSdk 26` todas están soportadas:
+
+```sh
+aapt2 dump badging app-debug.apk | grep native-code
+unzip -l app-debug.apk | grep '\.so$'
+```
 
 ## Verificar un APK
 

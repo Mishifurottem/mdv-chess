@@ -19,7 +19,7 @@
   </a>
 </p>
 
-<img src="app/src/main/res/drawable/ic_launcher_photo.jpg" alt="MDV Chess" width="120" style="border-radius: 24px; margin: 10px 0;" />
+<img src="app/src/main/res/drawable-nodpi/ic_launcher_photo.jpg" alt="MDV Chess" width="120" style="border-radius: 24px; margin: 10px 0;" />
 
 </div>
 

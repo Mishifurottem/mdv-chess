@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 import org.cyclonedx.gradle.BaseCyclonedxTask
 import org.cyclonedx.gradle.CyclonedxDirectTask
 import org.cyclonedx.model.Component
@@ -16,6 +17,10 @@ val appVersionName = "v12-beta"
 // Firma de release opcional por variables de entorno (el keystore nunca se commitea).
 // Ver docs/BUILD.md → "Firma de release".
 val releaseKeystorePath: String? = System.getenv("MDV_KEYSTORE_PATH")
+
+// R8: desactivado por defecto hasta validarlo en dispositivo (ver docs/BUILD.md).
+// Prueba explícita: ./gradlew :app:assembleRelease -Pmdv.enableR8=true
+val enableR8 = providers.gradleProperty("mdv.enableR8").orNull == "true"
 
 android {
     namespace = "mdv.chess.app"
@@ -47,8 +52,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            isMinifyEnabled = enableR8
+            isShrinkResources = enableR8
             signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -102,6 +107,26 @@ tasks.withType<BaseCyclonedxTask>().configureEach {
 tasks.named<CyclonedxDirectTask>("cyclonedxDirectBom") {
     includeConfigs = listOf("releaseRuntimeClasspath")
     failOnUnresolvedDependencies = true
+}
+
+// SHA-256 del APK release (firmado o no) junto al propio APK.
+// Uso: ./gradlew :app:sha256Release
+tasks.register("sha256Release") {
+    group = "verification"
+    description = "Genera <apk>.sha256 del APK release en app/build/outputs/apk/release/."
+    dependsOn("assembleRelease")
+    doLast {
+        val dir = layout.buildDirectory.dir("outputs/apk/release").get().asFile
+        val apk = dir.listFiles { f -> f.isFile && f.extension == "apk" }
+            ?.maxByOrNull { it.lastModified() }
+            ?: error("No hay APK release en $dir")
+        val hex = MessageDigest.getInstance("SHA-256")
+            .digest(apk.readBytes())
+            .joinToString("") { "%02x".format(it) }
+        val out = apk.parentFile.resolve("${apk.name}.sha256")
+        out.writeText("$hex  ${apk.name}\n")
+        logger.lifecycle("SHA-256: $hex")
+    }
 }
 
 // Cobertura (Kover): el CI falla si baja del umbral.
