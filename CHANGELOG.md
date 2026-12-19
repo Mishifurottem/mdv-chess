@@ -26,6 +26,8 @@ Todos los cambios notables de MDV Chess. Formato basado en
 - Animación de piezas: 1000 ms → 220 ms, respetando la escala de animación del sistema.
 - README: anclas, orden, tabla de contenido, etiquetas de capturas duplicadas y paridad ES/EN.
 - Icono adaptativo: bitmap movido a `drawable-nodpi` para evitar reescalado por densidad.
+- Laboratorio: crash real reproducido en dispositivo (`Position has no white king`) corregido en `ChessBoard`.
+- UI: la versión mostrada sale de `BuildConfig.VERSION_NAME` (antes `0.3.0-alpha` hardcodeado en tres sitios).
 
 ### Changed
 

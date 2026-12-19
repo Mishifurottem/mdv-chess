@@ -22,11 +22,11 @@ Estados: **VERIFIED** · **IMPLEMENTED** · **PARTIAL** · **KNOWN ISSUE** · **
 | SBOM CycloneDX | VERIFIED | `:app:cyclonedxDirectBom` (plugin 3.6.1) genera `bom.json`/`bom.xml` con 95 componentes y sin SDK de red/telemetría. |
 | Build + tests tras endurecimiento | VERIFIED | 2026-12-18: `:app:assembleDebug :app:testDebugUnitTest :app:cyclonedxDirectBom` en verde. |
 | Escritura atómica de biblioteca | VERIFIED | `GameLibraryTest`: temporal + `fsync` + rename, sin `.tmp`, archivo truncado no rompe el listado. |
-| Validación del Laboratorio | VERIFIED | `PositionEditorTest`: tablero vacío, reyes duplicados, peón en 8.ª fila, casilla al paso inválida y 2000 tableros aleatorios sin excepción. |
-| Flujo de puzzles (JVM) | VERIFIED | `PuzzleFlowTest`: comparación UCI segura y avance con wrap-around; guardas de corrutina implementadas en `TrainSection`. |
+| Validación del Laboratorio | VERIFIED | `PositionEditorTest` (2000 tableros aleatorios) + Z2464N: tablero vacío y al paso `a1` sin crash tras corregir `ChessBoard` (crash `Position has no white king` reproducido y arreglado). |
+| Flujo de puzzles (JVM) | VERIFIED | `PuzzleFlowTest` + Z2464N: 15 avances de puzzle seguidos sin crash. Guardas de corrutina en `TrainSection`. |
 | Fuzz del parser PGN | VERIFIED | `PgnFuzzTest`: PGN gigante, truncado, FEN ilegal, variantes sin cerrar y basura aleatoria sin excepción. |
 | Release con R8/ProGuard | IMPLEMENTED | `:app:assembleRelease` en verde; APK 9,3 MB → 3,3 MB; runtime en dispositivo pendiente. |
-| Arranque en frío sin espera artificial | IMPLEMENTED | Eliminados ~17 s de ritmo artificial tras la carga real; medir con `am start -W` en dispositivo. |
+| Arranque en frío sin espera artificial | VERIFIED | Z2464N (2026-12-19): `am start -W` en frío → `TotalTime 1162 ms` (antes ~17 s de ritmo artificial). |
 | Animación de piezas | IMPLEMENTED | 220 ms configurable y escala de animación del sistema; revisión visual pendiente. |
 | CI con cuatro candados | IMPLEMENTED | Workflow: tests+fuzz, release con R8, verificación de APKs y `check-docs.py`; pendiente ejecución en GitHub tras push. |
 | Inspección de paquete instalado (ADB, metadatos) | VERIFIED | Z2464N (`324651431196`): `dumpsys package mdv.chess.app` consultado (versionName/versionCode/flags/permisos solicitados); sin inspección de datos privados. |

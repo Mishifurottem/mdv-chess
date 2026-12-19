@@ -95,8 +95,11 @@ fun ChessBoard(
     }
 
     // El jaque exige generación de movimientos: se calcula una sola vez por posición.
+    // Defensivo: el Laboratorio puede pasar posiciones incompletas (p. ej. sin reyes).
     val checkedKing = remember(position) {
-        if (MoveGeneratorKt.isInCheck(position)) position.kingSquare(position.isWhiteTurn()) else -1
+        runCatching {
+            if (MoveGeneratorKt.isInCheck(position)) position.kingSquare(position.isWhiteTurn()) else -1
+        }.getOrDefault(-1)
     }
     val glyphs = remember(position, pieceSet) {
         List(64) { sq ->

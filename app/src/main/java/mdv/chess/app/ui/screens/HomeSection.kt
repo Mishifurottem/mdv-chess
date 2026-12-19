@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import mdv.chess.app.BuildConfig
 import mdv.chess.app.data.AppPrefs
 import mdv.chess.app.data.LibraryItem
 import mdv.chess.app.data.StatsStore
@@ -65,7 +66,7 @@ fun HomeSection(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         SectionHeader(
-            kicker = "MDV Chess · 0.3.0-alpha",
+            kicker = "MDV Chess · ${BuildConfig.VERSION_NAME}",
             title = "Estación de ajedrez",
             subtitle = "Juego · análisis · entrenamiento · biblioteca. Todo local.",
             modifier = Modifier.padding(horizontal = 20.dp),

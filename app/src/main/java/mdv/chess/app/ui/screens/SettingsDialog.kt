@@ -40,6 +40,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import mdv.chess.app.BuildConfig
 import mdv.chess.app.R
 import mdv.chess.app.data.AppPrefs
 import mdv.chess.app.data.StatsStore
@@ -265,7 +266,7 @@ fun SettingsDialog(
                                 .clip(RoundedCornerShape(10.dp)),
                         )
                         Column(Modifier.padding(start = 10.dp)) {
-                            Text("MDV Chess 0.3.0-alpha", style = MaterialTheme.typography.titleSmall)
+                            Text("MDV Chess ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleSmall)
                             Text("Mishifu", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                         }
                     }

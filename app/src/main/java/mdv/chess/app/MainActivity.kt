@@ -367,7 +367,7 @@ private fun AppHeader(onSettings: () -> Unit, onSettingsBounds: ((Rect) -> Unit)
             )
         }
         Text(
-            "0.3.0-alpha",
+            BuildConfig.VERSION_NAME,
             style = MaterialTheme.typography.labelSmall,
             color = cs.onSurfaceVariant,
             modifier = Modifier.padding(end = 8.dp),
