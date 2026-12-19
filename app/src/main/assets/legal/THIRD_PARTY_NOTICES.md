@@ -14,10 +14,10 @@ empaquetan en el APK (ver secciones siguientes).
 |---|---|---|---|---|
 | Inter | 4.001 (declarada) | The Inter Project Authors | **SIL OFL 1.1** | `app/src/main/res/font/inter.ttf`; APK: recurso de fuente + `assets/legal/Inter-OFL.txt` |
 | JetBrains Mono | 2.211 (declarada) | The JetBrains Mono Project Authors | **SIL OFL 1.1** | `app/src/main/res/font/jetbrains_mono.ttf`; APK: recurso de fuente + `assets/legal/JetBrainsMono-OFL.txt` |
-| Orbitron | sin versión declarada en repo | Matt McInerney (Google Fonts) | **SIL OFL 1.1** | `app/src/main/res/font/orbitron_*.ttf`; texto OFL: `app/src/main/assets/licenses/OFL-1.1.txt` (también en APK `assets/licenses/`). |
-| VT323 | sin versión declarada en repo | Peter Hull (Google Fonts) | **SIL OFL 1.1** | `app/src/main/res/font/vt323_regular.ttf`; texto OFL: `app/src/main/assets/licenses/OFL-1.1.txt`. |
-| Cinzel | sin versión declarada en repo | Natanael Gama (Google Fonts) | **SIL OFL 1.1** | `app/src/main/res/font/cinzel_*.ttf`; texto OFL: `app/src/main/assets/licenses/OFL-1.1.txt`. |
-| Fredoka | sin versión declarada en repo | Milena Brandao / Hafontia (Google Fonts) | **SIL OFL 1.1** | `app/src/main/res/font/fredoka_*.ttf`; texto OFL: `app/src/main/assets/licenses/OFL-1.1.txt`. |
+| Orbitron | sin versión declarada en repo | Matt McInerney (Google Fonts) | **SIL OFL 1.1** | `app/src/main/res/font/orbitron_*.ttf`; texto OFL: `app/src/main/assets/licenses/orbitron-OFL.txt`. |
+| VT323 | sin versión declarada en repo | Peter Hull (Google Fonts) | **SIL OFL 1.1** | `app/src/main/res/font/vt323_regular.ttf`; texto OFL: `app/src/main/assets/licenses/vt323-OFL.txt`. |
+| Cinzel | sin versión declarada en repo | Natanael Gama (Google Fonts) | **SIL OFL 1.1** | `app/src/main/res/font/cinzel_*.ttf`; texto OFL: `app/src/main/assets/licenses/cinzel-OFL.txt`. |
+| Fredoka | sin versión declarada en repo | Milena Brandao / Hafontia (Google Fonts) | **SIL OFL 1.1** | `app/src/main/res/font/fredoka_*.ttf`; texto OFL: `app/src/main/assets/licenses/fredoka-OFL.txt`. |
 | AndroidX / Jetpack Compose | Compose BOM 2024.12.01 (Compose 1.7.6, Material3 1.3.1, Activity 1.9.3, AppCompat 1.7.0) | Google / Android Open Source Project | **Apache-2.0** | Código compilado en el APK |
 | Kotlin stdlib | 2.0.21 | JetBrains | **Apache-2.0** | Código compilado en el APK |
 | androidx.graphics `graphics-path` | 1.0.1 | Google | **Apache-2.0** | Librería nativa (`libandroidx.graphics.path.so`) |
@@ -77,6 +77,7 @@ Copias observadas en APK v12-beta:
 | Kotlin Gradle Plugin / Compose Compiler | 2.0.21 | Apache-2.0 | Compilación |
 | Gradle Wrapper | 8.11.1 | Apache-2.0 | Compilación |
 | CycloneDX Gradle Plugin | 3.6.1 | Apache-2.0 | Generación de SBOM (solo build) |
+| Kover | 0.9.11 | Apache-2.0 | Cobertura de tests (solo build) |
 | JUnit | 4.13.2 | Eclipse Public License 1.0 | Pruebas unitarias |
 | Hamcrest Core | 1.3 | BSD-3-Clause | Pruebas unitarias |
 
@@ -87,4 +88,5 @@ del entorno de build, no del APK ni del código fuente de la app.
 ## Licencia del proyecto
 
 El código propio de MDV Chess (incluido `app/libs/mdv-chess-core.jar` y el código
-Kotlin de `app/src/main`) se distribuye bajo **Apache-2.0** (`LICENSE`).
+Kotlin de `app/src/main`) se distribuye bajo **Apache-2.0** (`LICENSE`). El texto
+completo de la licencia se empaqueta en el APK como `assets/legal/APACHE-2.0.txt`.

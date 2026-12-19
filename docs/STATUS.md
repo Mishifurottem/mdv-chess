@@ -21,6 +21,14 @@ Estados: **VERIFIED** · **IMPLEMENTED** · **PARTIAL** · **KNOWN ISSUE** · **
 | Auditoría de dependencias | VERIFIED | `:app:dependencies --configuration releaseRuntimeClasspath` (2026-12-18): solo AndroidX/Compose/Kotlin/coroutines; sin Firebase, Crashlytics, Analytics ni clientes HTTP. |
 | SBOM CycloneDX | VERIFIED | `:app:cyclonedxDirectBom` (plugin 3.6.1) genera `bom.json`/`bom.xml` con 95 componentes y sin SDK de red/telemetría. |
 | Build + tests tras endurecimiento | VERIFIED | 2026-12-18: `:app:assembleDebug :app:testDebugUnitTest :app:cyclonedxDirectBom` en verde. |
+| Escritura atómica de biblioteca | VERIFIED | `GameLibraryTest`: temporal + `fsync` + rename, sin `.tmp`, archivo truncado no rompe el listado. |
+| Validación del Laboratorio | VERIFIED | `PositionEditorTest`: tablero vacío, reyes duplicados, peón en 8.ª fila, casilla al paso inválida y 2000 tableros aleatorios sin excepción. |
+| Flujo de puzzles (JVM) | VERIFIED | `PuzzleFlowTest`: comparación UCI segura y avance con wrap-around; guardas de corrutina implementadas en `TrainSection`. |
+| Fuzz del parser PGN | VERIFIED | `PgnFuzzTest`: PGN gigante, truncado, FEN ilegal, variantes sin cerrar y basura aleatoria sin excepción. |
+| Release con R8/ProGuard | IMPLEMENTED | `:app:assembleRelease` en verde; APK 9,3 MB → 3,3 MB; runtime en dispositivo pendiente. |
+| Arranque en frío sin espera artificial | IMPLEMENTED | Eliminados ~17 s de ritmo artificial tras la carga real; medir con `am start -W` en dispositivo. |
+| Animación de piezas | IMPLEMENTED | 220 ms configurable y escala de animación del sistema; revisión visual pendiente. |
+| CI con cuatro candados | IMPLEMENTED | Workflow: tests+fuzz, release con R8, verificación de APKs y `check-docs.py`; pendiente ejecución en GitHub tras push. |
 | Inspección de paquete instalado (ADB, metadatos) | VERIFIED | Z2464N (`324651431196`): `dumpsys package mdv.chess.app` consultado (versionName/versionCode/flags/permisos solicitados); sin inspección de datos privados. |
 | Motores presentes en código | VERIFIED | `EngineManager` registra `MdvChessEngine` y `RushaChessEngine`; no hay assets de motor en `app/src/main/assets/engines/`. |
 | Calvin/Stockfish no empaquetados (APK v9 y v12-beta) | VERIFIED | Inspección de APKs (`dist/MDV-Chess-v9.apk`, APK v12-beta firmado): sin coincidencias `calvin`/`stockfish`; sin `assets/engines/`. |

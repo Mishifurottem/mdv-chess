@@ -2,6 +2,7 @@ package mdv.chess.app.data
 
 import android.content.Context
 import java.io.File
+import java.io.FileOutputStream
 import java.util.UUID
 
 enum class LibraryType { PGN, FEN }
@@ -21,9 +22,13 @@ data class LibraryItem(
  * Formato de archivo propio, legible y con longitud explícita del contenido
  * para no perder información al importar/exportar.
  */
-class GameLibrary(context: Context) {
+class GameLibrary(private val dir: File) {
 
-    private val dir = File(context.filesDir, "library").apply { mkdirs() }
+    constructor(context: Context) : this(File(context.filesDir, "library"))
+
+    init {
+        dir.mkdirs()
+    }
 
     fun list(): List<LibraryItem> =
         dir.listFiles()
@@ -35,7 +40,19 @@ class GameLibrary(context: Context) {
     fun save(item: LibraryItem): LibraryItem {
         val id = item.id.ifBlank { UUID.randomUUID().toString() }
         val stored = item.copy(id = id)
-        File(dir, "$id.mdvlib").writeText(encode(stored))
+        val target = File(dir, "$id.mdvlib")
+        val tmp = File(dir, "$id.mdvlib.tmp")
+        // Escritura atómica: mismo directorio (misma partición) + fsync + rename.
+        FileOutputStream(tmp).use { out ->
+            out.write(encode(stored).toByteArray(Charsets.UTF_8))
+            out.flush()
+            out.fd.sync()
+        }
+        if (!tmp.renameTo(target)) {
+            // renameTo puede fallar en algunos sistemas de archivos; nunca perder el original.
+            tmp.copyTo(target, overwrite = true)
+            tmp.delete()
+        }
         return stored
     }
 

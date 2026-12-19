@@ -31,10 +31,15 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build, tests, coverage and SBOM
-        run: ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:koverVerifyDebug :app:cyclonedxDirectBom --stacktrace
+        run: ./gradlew :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest :app:koverVerifyDebug :app:cyclonedxDirectBom --stacktrace
 
-      - name: Verify APK (no INTERNET permission)
-        run: ./tools/verify-apk.sh app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify APKs (no INTERNET permission)
+        run: |
+          ./tools/verify-apk.sh app/build/outputs/apk/debug/app-debug.apk
+          ./tools/verify-apk.sh app/build/outputs/apk/release/app-release-unsigned.apk
+
+      - name: Check documentation links and legal parity
+        run: python3 tools/check-docs.py
 
       - name: Upload APK and SBOM
         uses: actions/upload-artifact@v4

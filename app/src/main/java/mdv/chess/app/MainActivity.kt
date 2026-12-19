@@ -124,19 +124,14 @@ class MainActivity : ComponentActivity() {
 
                     runCatching { loopPlayer.start() }
 
+                    // La carga real ya terminó: feedback visual breve, sin espera artificial.
                     val steps = listOf(
-                        1200L to "Inicializando sistema...",
-                        1800L to "Cargando preferencias locales",
-                        2200L to "Preparando tablero y piezas",
-                        2200L to "Cargando estadísticas y partidas",
-                        2200L to "Preparando biblioteca local",
-                        2200L to "Preparando motor (on demand)",
-                        2200L to "Afinando interfaz...",
-                        2000L to "Todo listo",
-                        1000L to "Abriendo MDV Chess"
+                        350L to "Inicializando sistema...",
+                        350L to "Cargando datos locales",
+                        350L to "Preparando tablero y motor",
                     )
                     var elapsed = 0L
-                    val total = 17000L
+                    val total = steps.sumOf { it.first }
                     for ((ms, label) in steps) {
                         bootLabel = label
                         val stepStart = elapsed
@@ -155,7 +150,7 @@ class MainActivity : ComponentActivity() {
                     bootStatus = "READY"
                     runCatching { if (loopPlayer.isPlaying) loopPlayer.stop() }
                     if (doneId != 0) runCatching { bootPool.play(doneId, 0.60f, 0.60f, 1, 0, 1f) }
-                    kotlinx.coroutines.delay(350)
+                    kotlinx.coroutines.delay(120)
                     bootDone = true
                 } catch (t: Throwable) {
                     bootError = t.message ?: "Error de inicialización"

@@ -30,6 +30,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
@@ -50,6 +51,7 @@ import mdv.chess.app.data.loadLichessPuzzles
 import mdv.chess.app.ui.chess.BoardPalettes
 import mdv.chess.app.ui.chess.MateSolver
 import mdv.chess.app.ui.chess.PieceSets
+import mdv.chess.app.ui.chess.PuzzleFlow
 import mdv.chess.app.ui.chess.isWhitePiece
 import mdv.chess.app.ui.chess.squareName
 import mdv.chess.app.ui.rememberHaptics
@@ -98,7 +100,11 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
         EmptyState("Sin puzzles", "Todavía no hay puzzles disponibles.")
         return
     }
-    val puzzle = pool[index.coerceIn(pool.indices)]
+    val safeIndex = index.coerceIn(pool.indices)
+    val puzzle = pool[safeIndex]
+    // Referencia viva al puzzle actual: evita que corrutinas del puzzle anterior
+    // (respuesta del bot/validación) escriban estado al avanzar.
+    val currentPuzzle = rememberUpdatedState(puzzle)
     // Clave por puzzle completo: hay FEN repetidos entre categorías y con solo el FEN
     // el estado (resuelto, tablero…) no se reiniciaba al cambiar de puzzle.
     val startPosition = remember(puzzle) { Position.INSTANCE.parse(puzzle.fen) }
@@ -176,20 +182,23 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
         scope.launch {
             try {
                 delay(450)
+                if (currentPuzzle.value !== puzzle) return@launch
                 val replyMove = withContext(Dispatchers.Default) {
                     val remaining = puzzle.mateIn - attackerMovesMade
                     val legal = MoveGeneratorKt.legalMoves(posSnapshot)
                     // Si hay línea preferida y es legal, usarla.
                     val lineMove = replySnapshot?.let { uci ->
-                        legal.firstOrNull { it.uci == uci || it.uci.substring(0, 4) == uci.substring(0, 4) }
+                        legal.firstOrNull { PuzzleFlow.sameMove(it.uci, uci) }
                     }
                     if (lineMove != null) return@withContext lineMove
                     // Si es puzzle de mate, elegir defensa que aún permita mate forzado (cualquier defensa válida).
                     if (puzzle.mateIn > 0 && remaining > 0) {
-                        legal.firstOrNull { dm ->
-                            val afterDef = MoveGeneratorKt.makeMove(posSnapshot, dm)
-                            MoveGeneratorKt.isCheckmate(afterDef) ||
-                                MateSolver.hasForcedMate(afterDef, attackerWhite, 2 * remaining - 1)
+                        withTimeoutOrNull(15_000L) {
+                            legal.firstOrNull { dm ->
+                                val afterDef = MoveGeneratorKt.makeMove(posSnapshot, dm)
+                                MoveGeneratorKt.isCheckmate(afterDef) ||
+                                    MateSolver.hasForcedMate(afterDef, attackerWhite, 2 * remaining - 1)
+                            }
                         } ?: legal.firstOrNull()
                     } else {
                         legal.firstOrNull()
@@ -211,7 +220,7 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
                     }
                     // Avanzar índice de línea si coincidió con la línea.
                     val expectedLine = puzzle.line.getOrNull(lineIndex)
-                    if (expectedLine != null && (replyMove.uci == expectedLine || replyMove.uci.substring(0, 4) == expectedLine.substring(0, 4))) {
+                    if (expectedLine != null && PuzzleFlow.sameMove(replyMove.uci, expectedLine)) {
                         lineIndex++
                     } else {
                         // Fuera de línea: invalidar seguimiento de línea.
@@ -245,7 +254,7 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
         targets = emptySet()
 
         val expectedLine = puzzle.line.getOrNull(lineIndex)
-        val followsLine = expectedLine != null && (move.uci.substring(0, 4) == expectedLine.substring(0, 4))
+        val followsLine = expectedLine != null && PuzzleFlow.sameMove(move.uci, expectedLine)
 
         if (puzzle.mateIn > 0) {
             // Validación por objetivo: acepta cualquier jugada que mantenga mate forzado.
@@ -269,6 +278,7 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
                             }
                         }
                     } ?: false
+                    if (currentPuzzle.value !== puzzle) return@launch
                     if (keepsMate) {
                         attackerMovesMade++
                         // Un puzzle de mate se resuelve solo por objetivo: mate forzado alcanzado.
@@ -299,7 +309,7 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
             val success = if (expectedLine != null) {
                 followsLine || MoveGeneratorKt.isCheckmate(next)
             } else {
-                move.uci.substring(0, 4) == puzzle.solution.substring(0, 4) || MoveGeneratorKt.isCheckmate(next)
+                PuzzleFlow.sameMove(move.uci, puzzle.solution) || MoveGeneratorKt.isCheckmate(next)
             }
             if (success) {
                 lineIndex++
@@ -359,7 +369,9 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
     fun hint() {
         if (solved || validating) return
         val expected = puzzle.line.getOrNull(lineIndex) ?: puzzle.solution
-        val from = mdv.chess.core.MoveKt.squareIndex(expected.substring(0, 2))
+        if (expected.length < 4) return
+        val from = runCatching { mdv.chess.core.MoveKt.squareIndex(expected.substring(0, 2)) }.getOrDefault(-1)
+        if (from !in 0..63) return
         val piece = position.pieceAt(from)
         if (piece == '.') return
         selected = from
@@ -443,7 +455,7 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
                 )
                 }
                 Text(
-                    "${index + 1}/${pool.size}",
+                    "${safeIndex + 1}/${pool.size}",
                     style = MaterialTheme.typography.labelMedium,
                     color = cs.primary,
                 )
@@ -492,21 +504,16 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
                 Button(
                     onClick = {
                         if (!solved && puzzle.title !in seenTitles) seenTitles.add(puzzle.title)
-                        // Buscar siguiente no visto.
-                        val start = index
-                        var next = -1
-                        for (i in 1..pool.size) {
-                            val cand = (start + i) % pool.size
-                            if (pool[cand].title !in seenTitles) { next = cand; break }
-                        }
-                        if (next == -1) {
+                        val next = PuzzleFlow.nextUnseen(pool.map { it.title }, safeIndex, seenTitles.toSet())
+                        if (next == null) {
                             // Todos vistos: reiniciar ronda.
                             seenTitles.clear()
-                            next = (start + 1) % pool.size
+                            index = (safeIndex + 1) % pool.size
                             message = "Ronda completa · reiniciando lista"
                             messageIsError = false
+                        } else {
+                            index = next
                         }
-                        index = next
                     },
                     modifier = Modifier.weight(1f),
                 ) {

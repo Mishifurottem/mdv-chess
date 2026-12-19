@@ -7,20 +7,31 @@ Todos los cambios notables de MDV Chess. Formato basado en
 
 ### Added
 
-- CI de GitHub Actions (`.github/workflows/android-build.yml`): build debug, tests, cobertura y SBOM en cada push/PR.
+- CI de GitHub Actions (`.github/workflows/android-build.yml`): build debug y release, tests, cobertura, SBOM, verificación de APKs y documentación.
 - Cobertura con Kover (umbral: 10 % de líneas en debug).
 - SBOM CycloneDX (`:app:cyclonedxDirectBom`, plugin 3.6.1).
 - `SECURITY.md` (divulgación responsable) y `docs/BUILD.md` (compilación fijada y verificación de APK).
-- Tests nuevos: perft de la suite estándar, casos borde de reglas (enroque, captura al paso, promoción, jaque descubierto, clavadas) y regresión PGN con partidas reales.
-- `tools/verify-apk.sh` (hash, permisos sin INTERNET y firma).
 - `docs/VISION.md`: análisis de proyectos de privacidad, posicionamiento y camino estratégico; `ROADMAP.md` realineado.
+- Tests nuevos: perft de la suite estándar, casos borde de reglas (enroque, captura al paso, promoción, jaque descubierto, clavadas), regresión PGN con partidas reales, fuzz de PGN, Laboratorio y flujo de puzzles, y biblioteca (88 tests en total).
+- `tools/verify-apk.sh` (hash, permisos sin INTERNET y firma) y `tools/check-docs.py` (enlaces, anclas y paridad legal).
+- Textos OFL reales de Orbitron, VT323, Cinzel y Fredoka en `assets/licenses/`.
+
+### Fixed
+
+- Biblioteca: `GameLibrary.save` ahora escribe temporal + `fsync` + rename atómico (antes `writeText` directo, con riesgo de corrupción).
+- Laboratorio: la validación ya no lanza con tableros vacíos, reyes duplicados o casillas al paso incoherentes.
+- Entrenar: comparación de jugadas UCI sin `StringIndexOutOfBounds`, timeout en la búsqueda de defensa del bot y guardas para que respuestas asíncronas no escriban sobre el puzzle siguiente.
+- Arranque en frío: eliminada la espera artificial de ~17 s tras la carga real.
+- Animación de piezas: 1000 ms → 220 ms, respetando la escala de animación del sistema.
+- README: anclas, orden, tabla de contenido, etiquetas de capturas duplicadas y paridad ES/EN.
 
 ### Changed
 
 - Red endurecida: `network_security_config.xml` con `cleartextTrafficPermitted="false"` aplicado en el manifest.
 - `docs/PRIVACY.md` actualizada: `allowBackup=false`, permisos reales, almacenamiento local y qué NO se recolecta.
-- `THIRD_PARTY_NOTICES.md`: auditoría del grafo de dependencias.
+- `THIRD_PARTY_NOTICES.md`: auditoría del grafo de dependencias y de las licencias empaquetadas.
 - Gradle heap 4g → 2g para evitar caídas del daemon en máquinas de 8 GB.
+- R8/ProGuard y reducción de recursos activos en release (APK 9,3 MB → 3,3 MB).
 
 ### Security
 

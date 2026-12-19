@@ -26,11 +26,13 @@
 ## Tabla de contenido
 
 - [Qué es](#qué-es)
-- [Capturas](#capturas)
 - [Lo que ofrezco](#lo-que-ofrezco)
+- [Capturas](#capturas)
 - [Requisitos](#requisitos)
 - [Descarga](#descarga)
 - [Limitaciones](#limitaciones)
+- [Sobre el desarrollador](#sobre-el-desarrollador)
+- [Cambios v12 (beta)](#cambios-v12-beta)
 - [Documentación](#documentación)
 - [English](#english)
 - [Licencia](#licencia)
@@ -39,58 +41,21 @@
 
 MDV Chess es una aplicación de ajedrez para Android que funciona de forma
 completamente local: jugar, analizar, entrenar y guardar partidas sin cuentas ni
-conexión.
+conexión. No declara el permiso `INTERNET`.
 
-## Sobre el desarrollador
+## Lo que ofrezco
 
-### Identidad
-
-| Campo | Valor |
-|---|---|
-| Nombre | **MDV Software** |
-| Desarrollador | **Mishifu** |
-| Rol | Independent Software Developer |
-| Naturaleza | Proyecto independiente desarrollado individualmente |
-| Filosofía | Privacy First |
-| Lema | Independently Developed. Privacy First. |
-
-MDV Chess fue concebido y desarrollado por una sola persona: **Mishifu**.
-MDV Software es el nombre personal bajo el que se publican los proyectos; **no es
-una empresa, corporación ni estudio con empleados**, y no representa a ningún equipo
-de desarrollo.
-
-### El desarrollador
-
-Soy Mishifu, un desarrollador independiente **principiante**, en proceso de
-aprendizaje. MDV Chess es un proyecto individual que representa una etapa de
-aprendizaje y experimentación: construyo, pruebo y corrijo el software yo mismo.
-
-- Acepto **críticas constructivas**, sugerencias y reportes de errores.
-- Agradezco **contribuciones y colaboraciones externas**.
-- Estoy dispuesto a **reconocer errores y mejorar**.
-
-La forma de contacto es a través de los
-[Issues del repositorio](https://github.com/Mishifurottem/mdv-chess/issues).
-
-### Filosofía
-
-- **Privacidad:** la información del usuario permanece bajo su control; se prioriza el procesamiento local.
-- **Independencia:** software sin depender innecesariamente de infraestructuras externas o servicios propietarios.
-- **Transparencia:** se documentan funcionalidades, limitaciones, dependencias, licencias y decisiones técnicas.
-- **Autonomía digital:** uso sin cuentas obligatorias ni servicios remotos cuando la arquitectura lo permite.
-- **Desarrollo continuo:** el software evoluciona; las características planeadas no se presentan como terminadas.
-
-## Cambios v12 (beta)
-
-- **Onboarding de primera ejecución**: asistente solo en la primera apertura (persistente), repetible desde Ajustes; navegación atrás/continuar/omitir/finalizar corregida; identidad visual monocroma.
-- **Boot de arranque en frío**: pantalla de carga real (sin bloqueos artificiales), progreso suave (~17s), 2 mensajes según hora del sistema, animación de 3 cajones y transición al inicio; manejo de error con reintento.
-- **Temas globales**: ampliación de presets (Negro/Blanco/Gris/Alto contraste, Claro/Oscuro/Gótico clásico) + modo Personalizado (base visual/piezas/tablero). Secciones colapsables en Ajustes.
-- **Piezas**: nuevos sets locales (Sashité, Livius, Meridian, Meridian sombreado; CC0/dominio público) seleccionables en guía y Ajustes; movimiento de piezas ajustado a 1s.
-- **Entrenar**: corregido el toque que seleccionaba pero no movía (callback/legales al tocar).
-- **Sonidos**: recursos WAV locales para UI/boot; carga de boot en IO para no bloquear UI.
-- **Estabilidad/seguridad**: `allowBackup=false`; endurecido arranque de motor UCI ante fallo de handshake; carga de puzzles en segundo plano; guardado de biblioteca más seguro (escritura temporal).
+- **Jugar** — contra el motor o dos jugadores, color, 13 niveles de dificultad, reloj personalizable (minutos + incremento), deshacer, tablas y promoción.
+- **Analizar** — importar PGN/FEN, navegar jugadas, evaluar con el motor, gráfico de evaluación y clasificación de jugadas.
+- **Entrenar** — puzzles offline recomendados según tus partidas y tu precisión; validación de mate forzado, pista y racha.
+- **Biblioteca** — partidas PGN y posiciones FEN persistentes, favoritos, importar/exportar/compartir y laboratorio de posiciones.
+- **Ajustes** — temas, conjuntos de piezas, 20 tableros, coordenadas, flecha, vibración, motor y datos.
+- **Motores** — MDV Engine (propio) y Rusha (ligero).
+- **Privacidad verificable** — sin cuentas, sin permiso `INTERNET`, sin tráfico en claro y sin telemetría.
 
 ## Capturas
+
+> Capturas de `0.3.0-alpha`; se actualizarán con la versión v12-beta.
 
 <div align="center">
 
@@ -112,7 +77,7 @@ La forma de contacto es a través de los
         <a href="capturas/04-entrenar.jpeg" target="_blank"><img src="capturas/04-entrenar.jpeg" alt="MDV Chess: pantalla de entrenamiento" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Entrenar</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/05-biblioteca-1.jpeg" target="_blank"><img src="capturas/05-biblioteca-1.jpeg" alt="MDV Chess: biblioteca" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Biblioteca</sub>
+        <a href="capturas/05-biblioteca-1.jpeg" target="_blank"><img src="capturas/05-biblioteca-1.jpeg" alt="MDV Chess: análisis con gráfico de evaluación" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Análisis · evaluación</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
         <a href="capturas/06-ajustes.jpeg" target="_blank"><img src="capturas/06-ajustes.jpeg" alt="MDV Chess: ajustes" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Ajustes</sub>
@@ -120,45 +85,36 @@ La forma de contacto es a través de los
     </tr>
     <tr>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/07-puzzle.jpeg" target="_blank"><img src="capturas/07-puzzle.jpeg" alt="MDV Chess: puzzle" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Puzzle</sub>
+        <a href="capturas/07-puzzle.jpeg" target="_blank"><img src="capturas/07-puzzle.jpeg" alt="MDV Chess: puzzle en juego" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Puzzle en juego</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
         <a href="capturas/08-biblioteca-2.jpeg" target="_blank"><img src="capturas/08-biblioteca-2.jpeg" alt="MDV Chess: biblioteca" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Biblioteca</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/09-menu-1.jpeg" target="_blank"><img src="capturas/09-menu-1.jpeg" alt="MDV Chess: menú" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Menú</sub>
+        <a href="capturas/09-menu-1.jpeg" target="_blank"><img src="capturas/09-menu-1.jpeg" alt="MDV Chess: estación de ajedrez" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Inicio · estación</sub>
       </td>
     </tr>
     <tr>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/10-menu-2.jpeg" target="_blank"><img src="capturas/10-menu-2.jpeg" alt="MDV Chess: menú" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Menú</sub>
+        <a href="capturas/10-menu-2.jpeg" target="_blank"><img src="capturas/10-menu-2.jpeg" alt="MDV Chess: nueva partida" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Jugar · nueva partida</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/11-final-partida.jpeg" target="_blank"><img src="capturas/11-final-partida.jpeg" alt="MDV Chess: final de partida" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Final</sub>
+        <a href="capturas/11-final-partida.jpeg" target="_blank"><img src="capturas/11-final-partida.jpeg" alt="MDV Chess: final de partida" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Final de partida</sub>
       </td>
-      <td style="width: 33%;"></td>
     </tr>
   </tbody>
 </table>
 
 </div>
 
-<a id="lo-que-ofrezco"></a>
-<a id="lo-que-trae"></a>
-<a id="funciones"></a>
-## Lo que ofrezco
-
-- **Jugar** — contra el motor o dos jugadores, color, 13 niveles de dificultad, reloj personalizable (minutos + incremento), deshacer, tablas y promoción.
-- **Analizar** — importar PGN/FEN, navegar jugadas, evaluar con el motor, gráfico de evaluación y clasificación de jugadas.
-- **Entrenar** — puzzles offline recomendados según tus partidas y tu precisión; validación de mate forzado, pista y racha.
-- **Biblioteca** — partidas PGN y posiciones FEN persistentes, favoritos, importar/exportar/compartir y laboratorio de posiciones.
-- **Ajustes** — temas, conjuntos de piezas, 14 tableros, coordenadas, flecha, vibración, motor y datos.
-- **Motores** — MDV Engine (propio) y Rusha (ligero).
-- **Privacidad** — sin cuentas, sin red y sin telemetría.
-
 ## Requisitos
 
 - Android **8.0 (Oreo)** o superior (API 26+).
+- Para compilar: JDK 17+ y Android SDK 36:
+  ```sh
+  ./gradlew :app:assembleDebug
+  ```
+  Proceso completo en [docs/BUILD.md](docs/BUILD.md).
 
 ## Descarga
 
@@ -172,6 +128,11 @@ versión más nueva (en prueba); cuando una build queda verificada se aprueba y 
 anterior deja de actualizarse.
 
 Descarga desde la página de [Releases](https://github.com/Mishifurottem/mdv-chess/releases/tag/v12-beta) e instálalo en tu dispositivo.
+
+> **Continuidad de datos:** `allowBackup=false` y una firma de APK distinta impiden
+> actualizar sobre la instalación anterior: desinstalar borra biblioteca,
+> estadísticas y ajustes. Exporta tu biblioteca antes y conserva el keystore de
+> release (una firma nueva obliga a desinstalar). Ver [docs/BUILD.md](docs/BUILD.md).
 
 ### Verificar descarga
 
@@ -191,6 +152,18 @@ Si la verificación falla, no instales el archivo.
 - Proyecto de **una sola persona**, mantenido en tiempo libre.
 - La fuerza del bot por nivel **no está calibrada** en Elo.
 - El detalle de lo verificado y lo pendiente está en [docs/STATUS.md](docs/STATUS.md).
+
+## Sobre el desarrollador
+
+Proyecto independiente de **Mishifu / MDV Software**: una sola persona, sin
+empresa ni equipo, con filosofía *Privacy First*. Identidad, filosofía y forma
+de contacto completas en [docs/ABOUT.md](docs/ABOUT.md).
+
+## Cambios v12 (beta)
+
+Onboarding persistente, arranque en frío, temas globales, nuevos sets de piezas,
+correcciones en Entrenar y endurecimiento de estabilidad/seguridad. Detalle
+completo por versión en [CHANGELOG.md](CHANGELOG.md).
 
 ## Documentación
 
@@ -227,6 +200,12 @@ no `INTERNET` permission, no telemetry.
 - **Build:** JDK 17+ and Android SDK 36; `./gradlew :app:assembleDebug`.
   See [docs/BUILD.md](docs/BUILD.md).
 - **Privacy:** [docs/PRIVACY.md](docs/PRIVACY.md) · **Security:** [SECURITY.md](SECURITY.md).
+
+**Limitations:** beta (pre-release), unstable and subject to incompatible
+changes; single-person project; bot strength is not Elo-calibrated. Backups are
+disabled (`allowBackup=false`) and a different APK signature forces a reinstall,
+which erases the local library, stats and settings - export your library first
+and keep the release keystore.
 
 The documentation is written in Spanish; English issues and contributions are
 welcome.

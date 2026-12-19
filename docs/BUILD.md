@@ -98,6 +98,8 @@ sha256sum app-debug.apk
 
 # Permisos (la app no debe declarar INTERNET)
 aapt2 dump permissions app-debug.apk
+# Método alternativo sobre el manifiesto fusionado:
+apkanalyzer manifest print app-debug.apk | grep -i 'uses-permission'
 
 # Firma (solo si está firmado)
 apksigner verify --print-certs app-debug.apk

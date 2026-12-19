@@ -52,6 +52,7 @@ import mdv.chess.app.data.LibraryItem
 import mdv.chess.app.data.LibraryType
 import mdv.chess.app.ui.chess.BoardPalettes
 import mdv.chess.app.ui.chess.PieceSets
+import mdv.chess.app.ui.chess.PositionEditor
 import mdv.chess.app.ui.chess.pieceGlyph
 import mdv.chess.app.ui.components.ChessBoard
 import mdv.chess.app.ui.components.EmptyState
@@ -285,28 +286,13 @@ private fun PositionLab(
     var message by remember { mutableStateOf<String?>(null) }
     var messageIsError by remember { mutableStateOf(false) }
 
-    fun epSquare(): Int = if (epText.length == 2) runCatching { MoveKt.squareIndex(epText.lowercase()) }.getOrDefault(-1) else -1
-
-    fun currentPosition(): Position = Position(board.copyOf(), whiteToMove, castling, epSquare(), halfmove, 1)
-
-    fun validate(position: Position): String? {
-        val kingsW = board.count { it == 'K' }
-        val kingsB = board.count { it == 'k' }
-        if (kingsW != 1 || kingsB != 1) return "Debe haber exactamente un rey por bando."
-        for (sq in 0..63) {
-            val p = board[sq]
-            if ((p == 'P' && sq / 8 == 7) || (p == 'p' && sq / 8 == 0)) return "Los peones no pueden estar en la primera u octava fila."
-        }
-        if (epText != "-" && epText.length != 2) return "Casilla al paso inválida (ej. e3)."
-        if (MoveGeneratorKt.isInCheck(position)) return "El rey del lado que mueve está en jaque."
-        val other = Position(board.copyOf(), !whiteToMove, castling, epSquare(), halfmove, 1)
-        if (MoveGeneratorKt.isInCheck(other)) return "El rey del lado que NO mueve está en jaque: posición ilegal."
-        return null
+    val validation = PositionEditor.validate(board, whiteToMove, castling, epText, halfmove)
+    // Nunca construir con entradas ilegales sin red: el editor debe poder mostrar cualquier tablero.
+    val position = remember(board, whiteToMove, castling, epText, halfmove) {
+        runCatching { PositionEditor.position(board, whiteToMove, castling, epText, halfmove) }
+            .getOrElse { Position.INSTANCE.start() }
     }
-
-    val position = currentPosition()
-    val fen = position.fen()
-    val validation = validate(position)
+    val fen = remember(position) { runCatching { position.fen() }.getOrDefault("-") }
 
     Panel(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp),

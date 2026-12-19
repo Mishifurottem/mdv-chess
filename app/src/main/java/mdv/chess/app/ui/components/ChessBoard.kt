@@ -50,7 +50,8 @@ import kotlin.math.sin
 /**
  * Tablero 8x8 dibujado en un único Canvas (una sola capa de layout):
  * casillas, resaltados, piezas, coordenadas, jaque y flecha. Tocar se resuelve con
- * pointerInput, y la pieza movida se anima 160 ms entre casillas.
+ * pointerInput, y la pieza movida se anima [moveAnimationMs] entre casillas
+ * (respetando la escala de animación del sistema).
  */
 @Composable
 fun ChessBoard(
@@ -66,11 +67,21 @@ fun ChessBoard(
     pieceSet: PieceSet = PieceSets[0],
     showArrow: Boolean = false,
     rotatePieces: Boolean = false,
+    moveAnimationMs: Int = 220,
     onSquare: (Int) -> Unit = {},
 ) {
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(10.dp)
     val context = LocalContext.current
+    // Respeta "Escala de animación" del sistema (0 = sin animaciones).
+    val animatorScale = remember(context) {
+        android.provider.Settings.Global.getFloat(
+            context.contentResolver,
+            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        )
+    }
+    val moveDurationMs = (moveAnimationMs * animatorScale).toInt()
     val pieceTypeface = remember(pieceSet.fontKey) {
         when (pieceSet.fontKey) {
             "cinzel" -> ResourcesCompat.getFont(context, R.font.cinzel_semibold) ?: Typeface.SERIF
@@ -116,11 +127,15 @@ fun ChessBoard(
     val targetsProgress = remember { Animatable(0f) }
     val checkProgress = remember { Animatable(0f) }
 
-    // Deslizamiento de la pieza: 240 ms con easing suave.
-    LaunchedEffect(lastMove) {
+    // Deslizamiento de la pieza: 220 ms con easing suave (0 si el sistema desactiva animaciones).
+    LaunchedEffect(lastMove, moveDurationMs) {
         if (lastMove != null) {
             progress.snapTo(0f)
-            progress.animateTo(1f, animationSpec = tween(1000, easing = FastOutSlowInEasing))
+            if (moveDurationMs <= 0) {
+                progress.snapTo(1f)
+            } else {
+                progress.animateTo(1f, animationSpec = tween(moveDurationMs, easing = FastOutSlowInEasing))
+            }
         }
     }
 
