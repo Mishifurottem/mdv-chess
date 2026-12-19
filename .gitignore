@@ -10,6 +10,10 @@ captures/
 *.apk
 *.idsig
 
+# Artefactos de Python (tools/*.py)
+__pycache__/
+*.pyc
+
 # Respaldos locales sensibles (no publicar)
 backup-run-keys*.txt
 

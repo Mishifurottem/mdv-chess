@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Estado técnico real de MDV Chess `v12-beta` (`versionCode 12`, `versionName "v12-beta"`) a fecha 2026-12-18.
+Estado técnico real de MDV Chess `v12-beta` (`versionCode 12`, `versionName "v12-beta"`) a fecha 2026-12-19.
 
 Notas de versionado:
 - `versionCode` Android: identificador entero de build (`12`).
@@ -12,9 +12,9 @@ Estados: **VERIFIED** · **IMPLEMENTED** · **PARTIAL** · **KNOWN ISSUE** · **
 
 | Área | Estado | Evidencia |
 |---|---|---|
-| Compilación debug + tests unitarios | VERIFIED | Ejecución local 2026-12-18: `:app:assembleDebug :app:testDebugUnitTest` en verde (65 tests). |
+| Compilación debug + tests unitarios | VERIFIED | Ejecución local 2026-12-18: `:app:assembleDebug :app:testDebugUnitTest` en verde (88 tests). |
 | Compilación release (APK) | VERIFIED | Ejecución local 2026-12-16: `:app:assembleRelease` en verde; APK firmado localmente para publicación. |
-| Pruebas unitarias (65) | VERIFIED | `app/src/test/java`: 65 métodos `@Test` = 41 previos (MdvSearch, Rusha, UCI, puzzles, training, PGN, mate, promoción) + 19 de reglas/perft (`ChessRulesTest`) + 5 de regresión PGN (`PgnRegressionTest`). |
+| Pruebas unitarias (88) | VERIFIED | `app/src/test/java`: 88 métodos `@Test` = 41 previos (MdvSearch, Rusha, UCI, puzzles, training, PGN, mate, promoción, niveles) + 19 de reglas/perft (`ChessRulesTest`) + 5 de regresión PGN (`PgnRegressionTest`) + 23 de biblioteca, laboratorio, fuzz y flujo de puzzles (`GameLibraryTest`, `PositionEditorTest`, `PgnFuzzTest`, `PuzzleFlowTest`). |
 | Permiso de red ausente | VERIFIED | `app/src/main/AndroidManifest.xml` declara solo `android.permission.VIBRATE`; no permiso `INTERNET`. |
 | Backup deshabilitado | VERIFIED | `app/src/main/AndroidManifest.xml`: `android:allowBackup="false"`. |
 | Red endurecida (sin INTERNET + sin tráfico en claro) | VERIFIED | `res/xml/network_security_config.xml` con `cleartextTrafficPermitted="false"` aplicado vía `android:networkSecurityConfig`; APK debug inspeccionado con `aapt2 dump permissions` (2026-12-18): solo `VIBRATE` + permiso interno AndroidX, sin `INTERNET`. |
@@ -25,10 +25,10 @@ Estados: **VERIFIED** · **IMPLEMENTED** · **PARTIAL** · **KNOWN ISSUE** · **
 | Validación del Laboratorio | VERIFIED | `PositionEditorTest` (2000 tableros aleatorios) + Z2464N: tablero vacío y al paso `a1` sin crash tras corregir `ChessBoard` (crash `Position has no white king` reproducido y arreglado). |
 | Flujo de puzzles (JVM) | VERIFIED | `PuzzleFlowTest` + Z2464N: 15 avances de puzzle seguidos sin crash. Guardas de corrutina en `TrainSection`. |
 | Fuzz del parser PGN | VERIFIED | `PgnFuzzTest`: PGN gigante, truncado, FEN ilegal, variantes sin cerrar y basura aleatoria sin excepción. |
-| Release con R8/ProGuard | IMPLEMENTED | `:app:assembleRelease` en verde; APK 9,3 MB → 3,3 MB; runtime en dispositivo pendiente. |
+| Release con R8/ProGuard | IMPLEMENTED | R8 opt-in (`-Pmdv.enableR8=true`): APK 9,3 MB → 3,3 MB; `:app:assembleRelease` sin R8 en verde; runtime en dispositivo pendiente. |
 | Arranque en frío sin espera artificial | VERIFIED | Z2464N (2026-12-19): `am start -W` en frío → `TotalTime 1162 ms` (antes ~17 s de ritmo artificial). |
 | Animación de piezas | IMPLEMENTED | 220 ms configurable y escala de animación del sistema; revisión visual pendiente. |
-| CI con cuatro candados | IMPLEMENTED | Workflow: tests+fuzz, release con R8, verificación de APKs y `check-docs.py`; pendiente ejecución en GitHub tras push. |
+| CI con cuatro candados | VERIFIED | Workflow: tests+fuzz, release (R8 opt-in, no activado), verificación de APKs y `check-docs.py`; ejecución en GitHub en verde (2026-12-19). |
 | Inspección de paquete instalado (ADB, metadatos) | VERIFIED | Z2464N (`324651431196`): `dumpsys package mdv.chess.app` consultado (versionName/versionCode/flags/permisos solicitados); sin inspección de datos privados. |
 | Motores presentes en código | VERIFIED | `EngineManager` registra `MdvChessEngine` y `RushaChessEngine`; no hay assets de motor en `app/src/main/assets/engines/`. |
 | Calvin/Stockfish no empaquetados (APK v9 y v12-beta) | VERIFIED | Inspección de APKs (`dist/MDV-Chess-v9.apk`, APK v12-beta firmado): sin coincidencias `calvin`/`stockfish`; sin `assets/engines/`. |
@@ -80,7 +80,9 @@ Estas comprobaciones provienen de la validación registrada para `0.3.0-alpha` (
 
 ## Bloqueos
 
-Ninguno.
+Ninguno para compilar o publicar en GitHub Releases. Siguen bloqueados la
+distribución en F-Droid (JAR del núcleo sin fuente) y la release firmada en CI
+(keystore en secretos); detalle en [ROADMAP.md](../ROADMAP.md#bloqueos).
 
 ## Pendiente
 

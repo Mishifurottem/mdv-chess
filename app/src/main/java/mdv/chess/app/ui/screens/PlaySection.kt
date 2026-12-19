@@ -472,7 +472,7 @@ fun PlaySection(
                     )
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        "Dificultad · nivel $difficulty/13 · ${BotLevels.label(difficulty)}",
+                        "Dificultad · nivel $difficulty/${BotLevels.MAX} · ${BotLevels.label(difficulty)}",
                         style = MaterialTheme.typography.titleSmall,
                     )
                     Slider(
@@ -487,7 +487,7 @@ fun PlaySection(
                         steps = BotLevels.MAX - BotLevels.MIN - 1,
                     )
                     Text(
-                        "13 niveles: más nivel, más profundidad y tiempo de búsqueda.",
+                        "${BotLevels.MAX} niveles: más nivel, más profundidad y tiempo de búsqueda.",
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )

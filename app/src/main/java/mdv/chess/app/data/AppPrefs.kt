@@ -24,7 +24,7 @@ class AppPrefs private constructor(context: Context) {
 
     private val prefs = context.getSharedPreferences("mdv_chess_prefs", Context.MODE_PRIVATE)
 
-    /** 0 = sistema, 1 = claro, 2 = oscuro. */
+    /** 0 = sistema, 1 = claro, 2 = oscuro, 3 = gótico. */
     var themeMode by mutableIntStateOf(prefs.getInt("theme_mode", 0))
         private set
 

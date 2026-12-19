@@ -13,7 +13,7 @@ se actualizan.
 | Versión | Soporte |
 |---|---|
 | Última release (actualmente `v12-beta`) | ✅ Recibe parches |
-| Releases anteriores (`v11` e inferiores) | ❌ Sin soporte; actualiza |
+| Releases anteriores (`v0.3.0-alpha`, APKs `v9` e inferiores) | ❌ Sin soporte; actualiza |
 
 ## Cómo reportar una vulnerabilidad
 
@@ -63,10 +63,10 @@ Coordinada: se publica el advisory de GitHub cuando hay versión con el arreglo
 
 ## Verificar lo que descargas
 
-Cada APK publicado lleva su `.sha256`. Comprueba integridad y firma:
+Comprueba la integridad (contra el SHA-256 de la página de la release) y la firma:
 
 ```sh
-sha256sum -c MDV-Chess-v12-beta.apk.sha256
+sha256sum MDV-Chess-v12-beta.apk
 apksigner verify --print-certs MDV-Chess-v12-beta.apk
 ```
 

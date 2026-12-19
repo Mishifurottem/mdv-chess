@@ -18,7 +18,7 @@ data class TrainingProfile(
  * Elige la categoría del siguiente puzzle a partir de las partidas contra el bot
  * y de los puzzles resueltos:
  *
- * 1. Si hay un punto fuerte (>= 80 % de precisión en 3+ intentos), se refuerza esa
+ * 1. Si hay un punto fuerte (>= 80 % de precisión), se refuerza esa
  *    categoría; si ya está al 100 %, se sube a la siguiente para progresar.
  * 2. Si no, se ataca la categoría más floja (< 50 %).
  * 3. Sin datos suficientes, se decide por el porcentaje de victorias contra el bot.

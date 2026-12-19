@@ -138,10 +138,11 @@ apkanalyzer manifest print app-debug.apk | grep -i 'uses-permission'
 apksigner verify --print-certs app-debug.apk
 ```
 
-Para una release descargada, compara además con el `.sha256` publicado:
+Para una release descargada, compara el hash con el SHA-256 publicado en la
+página de la release (o con su `.sha256`, si la release lo incluye):
 
 ```sh
-sha256sum -c MDV-Chess-v12-beta.apk.sha256
+sha256sum MDV-Chess-v12-beta.apk
 ```
 
 ## SBOM (CycloneDX)

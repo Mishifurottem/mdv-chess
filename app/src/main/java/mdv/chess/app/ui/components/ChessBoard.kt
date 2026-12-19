@@ -264,7 +264,7 @@ fun ChessBoard(
         if (checkedKing >= 0) {
             highlight(checkedKing, cs.error.copy(alpha = 0.25f + 0.30f * checkProgress.value))
         }
-        val targetAlpha = if (targets.isNotEmpty()) maxOf(targetsProgress.value, 1f) else 0f
+        val targetAlpha = if (targets.isNotEmpty()) targetsProgress.value else 0f
         targets.forEach { target ->
             val occupied = position.pieceAt(target) != '.'
             if (occupied) {

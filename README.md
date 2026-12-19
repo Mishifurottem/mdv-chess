@@ -55,7 +55,7 @@ conexión. No declara el permiso `INTERNET`.
 
 ## Capturas
 
-> Capturas de `0.3.0-alpha`; se actualizarán con la versión v12-beta.
+> Capturas de `0.3.0-alpha`; pendientes de actualizar para `v12-beta`.
 
 <div align="center">
 
@@ -129,16 +129,16 @@ anterior deja de actualizarse.
 
 Descarga desde la página de [Releases](https://github.com/Mishifurottem/mdv-chess/releases/tag/v12-beta) e instálalo en tu dispositivo.
 
-> **Continuidad de datos:** `allowBackup=false` y una firma de APK distinta impiden
-> actualizar sobre la instalación anterior: desinstalar borra biblioteca,
-> estadísticas y ajustes. Exporta tu biblioteca antes y conserva el keystore de
-> release (una firma nueva obliga a desinstalar). Ver [docs/BUILD.md](docs/BUILD.md).
+> **Continuidad de datos:** `allowBackup=false` desactiva la copia de seguridad del
+> sistema, y una firma de APK distinta obliga a desinstalar antes de instalar:
+> desinstalar borra biblioteca, estadísticas y ajustes. Exporta tu biblioteca
+> antes y conserva el keystore de release. Ver [docs/BUILD.md](docs/BUILD.md).
 
 ### Verificar descarga
 
 ```sh
-# Integridad (elige el .sha256 del APK descargado)
-sha256sum -c MDV-Chess-v12-beta.apk.sha256
+# Integridad (compara con el SHA-256 publicado en la página de la release)
+sha256sum MDV-Chess-v12-beta.apk
 
 # Autenticidad (firma del APK)
 apksigner verify --print-certs MDV-Chess-v12-beta.apk

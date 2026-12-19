@@ -124,7 +124,7 @@ class MainActivity : ComponentActivity() {
 
                     runCatching { loopPlayer.start() }
 
-                    // La carga real ya terminó: feedback visual breve, sin espera artificial.
+                    // La carga real ya terminó: 3 pasos de 350 ms solo para el feedback visual.
                     val steps = listOf(
                         350L to "Inicializando sistema...",
                         350L to "Cargando datos locales",

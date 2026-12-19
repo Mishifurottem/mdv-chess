@@ -52,7 +52,7 @@ permiso de Internet, con entrenamiento, análisis y biblioteca local.* Es el
 ## 4. Dónde está MDV Chess hoy
 
 **Fortalezas:** red sin `INTERNET` verificada en APK, `allowBackup=false`,
-SBOM CycloneDX, CI con tests (65), cobertura con umbral, build reproducible
+SBOM CycloneDX, CI con tests (88), cobertura con umbral, build reproducible
 documentado, `SECURITY.md`/`PRIVACY.md`, 157 puzzles, 20 tableros, 12 sets de
 piezas, dos motores propios, Apache-2.0.
 

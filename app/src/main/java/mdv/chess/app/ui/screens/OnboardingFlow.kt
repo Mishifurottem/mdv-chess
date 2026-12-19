@@ -60,8 +60,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
-import mdv.chess.app.R
 import mdv.chess.app.data.AppPrefs
+import mdv.chess.app.engine.BotLevels
 import mdv.chess.app.ui.components.Mono
 import mdv.chess.app.ui.theme.GlobalThemeId
 import mdv.chess.app.ui.theme.globalThemeSpec
@@ -101,8 +101,8 @@ private enum class OnboardingStep { WELCOME, THEME, TOUR, DONE }
 data class TourStop(val title: String, val body: String, val pagerIndex: Int)
 
 private val tourStops = listOf(
-    TourStop("Jugar", "Partidas locales contra MDV Engine o Rusha. 13 niveles y reloj.", 1),
-    TourStop("Entrenar", "Puzzles tácticos offline, generados desde tus propias partidas.", 3),
+    TourStop("Jugar", "Partidas locales contra MDV Engine o Rusha. ${BotLevels.MAX} niveles y reloj.", 1),
+    TourStop("Entrenar", "Puzzles tácticos offline de la base local, con dificultad recomendada.", 3),
     TourStop("Analizar", "Evaluación en tiempo real, gráfico de ventaja e importación PGN/FEN.", 2),
     TourStop("Biblioteca", "Tus partidas y laboratorio de posiciones guardados localmente.", 4),
     TourStop("Ajustes", "Cambio rápido de identidad visual y configuración del motor.", 0),
@@ -252,7 +252,7 @@ private fun ThemeStep(prefs: AppPrefs, onContinue: () -> Unit) {
         Mono("PASO 2 / 4", size = 10.sp, color = OnbColors.white)
         Spacer(Modifier.height(8.dp))
         Text("Elige tu identidad visual", style = MaterialTheme.typography.headlineSmall, color = OnbColors.white, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-        Text("Todo la interfaz cambia en tiempo real. Puedes cambiarlo luego en Ajustes.", style = MaterialTheme.typography.bodySmall, color = OnbColors.gray, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        Text("Toda la interfaz cambia en tiempo real. Puedes cambiarlo luego en Ajustes.", style = MaterialTheme.typography.bodySmall, color = OnbColors.gray, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(16.dp))
 
         val all = GlobalThemeId.presets + GlobalThemeId.CUSTOM_HUD

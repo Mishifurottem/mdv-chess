@@ -10,9 +10,8 @@ import androidx.compose.ui.platform.LocalContext
 import kotlin.random.Random
 
 /**
- * Efectos de sonido locales (offline). Los archivos NO se incluyen en el repo:
- * coloca solo audio con licencia compatible en `app/src/main/assets/sfx/`.
- * Si falta un archivo, simplemente no suena.
+ * Efectos de sonido locales (offline) empaquetados en `app/src/main/assets/sfx/`
+ * como WAV (se usa .ogg si existe). Si falta un archivo, simplemente no suena.
  */
 enum class Sfx(val file: String, val volume: Float) {
     PICKUP("sfx/piece_pickup.ogg", 0.55f),

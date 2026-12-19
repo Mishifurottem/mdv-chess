@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 /**
- * Gráfico de evaluación: eje X = jugadas, eje Y = evaluación (peón = ±800).
+ * Gráfico de evaluación: eje X = jugadas, eje Y = evaluación (±800 centipeones ≈ ±8 peones).
  * Marcadores de mate (ámbar) y de errores (rojo). Tocar navega a esa jugada.
  */
 @Composable
