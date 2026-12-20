@@ -16,9 +16,11 @@ Todos los cambios notables de MDV Chess. Formato basado en
 - `tools/verify-apk.sh` (hash, permisos sin INTERNET y firma) y `tools/check-docs.py` (enlaces, anclas y paridad legal).
 - Tarea `:app:sha256Release` para generar el `.sha256` del APK release.
 - Textos OFL reales de Orbitron, VT323, Cinzel y Fredoka en `assets/licenses/`.
+- Room 2.7.1 + KSP2: esquema CORE/CHARACTERS (10 entidades con índices y claves foráneas, v1 exportado en `app/schemas/`), `CoreReadOnlyPort` de solo lectura e importación idempotente y no destructiva de `.mdvlib` y `SharedPreferences`; pruebas de BD real en JVM con Robolectric (132 tests en total).
 
 ### Fixed
 
+- `CanonicalPosition.epd` rechaza tableros que no tienen 8 filas o un turno válido (antes aceptaba cuatro tokens cualesquiera como posición).
 - Biblioteca: `GameLibrary.save` ahora escribe temporal + `fsync` + rename atómico (antes `writeText` directo, con riesgo de corrupción).
 - Laboratorio: la validación ya no lanza con tableros vacíos, reyes duplicados o casillas al paso incoherentes.
 - Entrenar: comparación de jugadas UCI sin `StringIndexOutOfBounds`, timeout en la búsqueda de defensa del bot y guardas para que respuestas asíncronas no escriban sobre el puzzle siguiente.

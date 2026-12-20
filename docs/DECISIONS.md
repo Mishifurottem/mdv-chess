@@ -38,9 +38,29 @@ solo se captura para limpiar y se relanza. La espera de terminación ocurre en e
 hilo gestor con gracia de 250 ms; no en `Main/Default/IO`.
 
 ## D-007 · Persistencia
-**ACEPTADA.** Hoy no hay Room. Sprint 2 introducirá Room en `:app` con una sola
-BD y separación lógica `CORE`/`CHARACTERS`; los datos actuales se importarán sin
-borrar `SharedPreferences` ni `library/*.mdvlib`.
+**ACEPTADA.** (2026-12-18, cuando aún no había Room.) Sprint 2 introduciría Room
+en `:app` con una sola BD y separación lógica `CORE`/`CHARACTERS`; los datos
+actuales se importarían sin borrar `SharedPreferences` ni `library/*.mdvlib`.
+
+**IMPLEMENTADA (2026-12-20, Sprint 2):**
+- Room 2.7.1 + KSP2 (`ksp.useKSP2=true`) sobre Kotlin 2.0.21. BD única
+  `mdv_chess.db`, versión 1, esquema exportado y versionado en `app/schemas/`
+  (sin `fallbackToDestructiveMigration`: cualquier cambio futuro exige migración).
+- CORE: `games`, `recent_games`, `positions`, `position_stats`, `statistics`,
+  `openings`. CHARACTERS: `characters`, `cat_memory`, `cat_preferences`,
+  `cat_assets`.
+- `CoreReadOnlyPort`: única lectura de CORE para el resto del sistema; su DAO no
+  tiene anotaciones de escritura. Las escrituras de CORE solo existen en
+  `CoreImportDao` (`@Insert(IGNORE)`, sin update ni delete).
+- `canonical_epd` es la PK de `positions`; `zobrist_hash`/`zobrist_version` son
+  nullable y solo índice rápido (nunca se inventa un hash).
+- `games.character_id` → `characters` con `SET NULL`; satélites de personaje con
+  `CASCADE` solo hacia `characters`.
+- Importación: `LegacySnapshotReader` lee `SharedPreferences` y `.mdvlib` sin
+  escribir; `LegacyImportPlanner` es puro y `LegacyDataImporter` inserta en una
+  transacción con `IGNORE`. Reimportar no duplica ni pisa datos.
+- Prueba real de la BD en JVM con Robolectric (SQLite real): idempotencia,
+  exclusión de sondas y unicidad de `source_key`.
 
 ## D-008 · Multimedia
 **ACEPTADA PARCIAL.** Solo CC0/PD verificado sobre el archivo.

@@ -9,6 +9,10 @@ object CanonicalPosition {
     fun epd(fen: String): String {
         val parts = fen.trim().split(Regex("\\s+"))
         require(parts.size >= 4) { "FEN inválida: $fen" }
+        // Un EPD canónico exige un tablero con 8 filas y un turno válido:
+        // cuatro tokens cualesquiera no son una posición.
+        require(parts[0].split('/').size == 8) { "FEN inválida: $fen" }
+        require(parts[1] == "w" || parts[1] == "b") { "FEN inválida: $fen" }
         return parts.take(4).joinToString(" ")
     }
 }

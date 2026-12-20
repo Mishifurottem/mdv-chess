@@ -21,6 +21,11 @@ class LearningCoreTest {
         CanonicalPosition.epd("8/8/8/8/8/8/8/8 w")
     }
 
+    @Test(expected = IllegalArgumentException::class)
+    fun `EPD rechaza cuatro tokens que no son una posicion`() {
+        CanonicalPosition.epd("no es un fen")
+    }
+
     @Test
     fun `EPD distingue turno y enroques`() {
         val base = "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1"

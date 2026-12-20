@@ -15,7 +15,7 @@ Leyenda: `PLANNED` · `IMPLEMENTED` · `VERIFIED` · `PARTIAL` · `BLOCKED` · `
 | 1 / 1 | Estabilización de motores | PARTIAL | Sin cambios destructivos; motores reales caracterizados en REPO_AUDIT |
 | 1 / 2 | `HybridEngineCoordinator` + árbitro WDL + cancelación | VERIFIED | `engine/hybrid/`: 2 hilos dedicados, presupuesto 60/40, extensión única (+35 %) probada, degradación limpia |
 | 1 / 3 | Benchmarks y tests de motor | VERIFIED | 17 tests de motor (4 clases), integración real y benchmark por presupuesto (200/800 ms) con salida en el informe de tests |
-| 2 | Room, `CoreReadOnlyPort`, `PatternAnalyzer`, sondas | PARTIAL | Primitivas puras verificadas (`LearningCoreTest`: EPD canónico, confianza, reglas de sonda); Room, personajes y persistencia pendientes |
+| 2 | Room, `CoreReadOnlyPort`, `PatternAnalyzer`, sondas | PARTIAL | Room 2.7.1 + KSP2 integrados: 10 entidades CORE/CHARACTERS con índices y FKs, esquema v1 exportado, puerto de solo lectura, importación no destructiva e idempotente desde `.mdvlib` y `SharedPreferences`; 132 tests en verde (4 de BD real bajo Robolectric) y Kover 20.08 % de líneas. Personajes solo esquema: falta su lógica |
 | 3 | Personalidades, emociones, eventos, jefe secreto | PLANNED | Pendiente |
 | 4 | Multimedia, SAF, privacidad, cierre CI | PLANNED | Pendiente |
 
@@ -30,13 +30,13 @@ Leyenda: `PLANNED` · `IMPLEMENTED` · `VERIFIED` · `PARTIAL` · `BLOCKED` · `
 | HYB-03 | Árbitro táctico no circular | VERIFIED | Prioridad lexicográfica, WDL normalizado, mate dominante y evitación de mate en 1 probadas; calibración pendiente (`DEFAULT_TUNABLE`) |
 | PRIV-01 | Permisos/backup/16 KB sobre binario final | PARTIAL | APK actual sin `INTERNET` y `allowBackup=false`; 16 KB verificado en `.so` de AndroidX; AAB no existe |
 | PRIV-02 | Licencia verificable por recurso | PARTIAL | 7 gatos CC0/PDM registrados; WhatsApp y WAV `BLOCKED` |
-| DB-01 | Aislamiento CORE/CHARACTERS | PLANNED | No hay Room todavía |
-| DB-02 | Exclusión de sondas | PARTIAL | Reglas puras `ProbePolicy` probadas; falta el esquema Room con `is_probe`, `has_probe` y `probe_triggered_at_ply` |
+| DB-01 | Aislamiento CORE/CHARACTERS | PARTIAL | Una BD Room con separación lógica; CORE solo se lee por `CoreReadOnlyPort` y la escritura vive en `CoreImportDao` (INSERT IGNORE, sin update/delete). Falta conectar la UI |
+| DB-02 | Exclusión de sondas | VERIFIED | Esquema con `is_probe`, `has_probe` y `probe_triggered_at_ply`; las consultas base excluyen `is_probe = 1` y las de sonda son explícitas; reglas `ProbePolicy` y exclusión en BD real probadas |
 | DB-03 | Importación SAF transaccional | PLANNED | |
 
 ## Límites conocidos
 
 - Núcleo de reglas en JAR sin fuente.
 - Sin assets de gatos empaquetables (solo staging CC0).
-- Sin Room ni personajes: Sprint 2 parte de cero.
+- Room ya tiene esquema e importación probada, pero todavía no está conectado al arranque ni a la UI; los personajes solo tienen esquema.
 - Validación runtime de R8 solo con smoke test.

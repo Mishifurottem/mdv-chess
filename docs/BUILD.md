@@ -13,6 +13,7 @@ mano más de lo necesario):
 | Gradle | 8.11.1 | `gradle/wrapper/gradle-wrapper.properties` |
 | Android Gradle Plugin | 8.7.3 | `gradle/libs.versions.toml` |
 | Kotlin / Compose Compiler | 2.0.21 | `gradle/libs.versions.toml` |
+| Room / KSP | 2.7.1 / 2.0.21-1.0.28 | `gradle/libs.versions.toml` |
 | Compose BOM | 2024.12.01 | `gradle/libs.versions.toml` |
 | CycloneDX Gradle Plugin | 3.6.1 | `gradle/libs.versions.toml` |
 | JDK de build | 17+ (probado 21.0.13.1+2) | `JAVA_HOME`; bytecode de la app: Java 17 |

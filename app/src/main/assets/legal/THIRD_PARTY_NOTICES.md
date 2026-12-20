@@ -19,20 +19,23 @@ empaquetan en el APK (ver secciones siguientes).
 | Cinzel | sin versión declarada en repo | Natanael Gama (Google Fonts) | **SIL OFL 1.1** | `app/src/main/res/font/cinzel_*.ttf`; texto OFL: `app/src/main/assets/licenses/cinzel-OFL.txt`. |
 | Fredoka | sin versión declarada en repo | Milena Brandao / Hafontia (Google Fonts) | **SIL OFL 1.1** | `app/src/main/res/font/fredoka_*.ttf`; texto OFL: `app/src/main/assets/licenses/fredoka-OFL.txt`. |
 | AndroidX / Jetpack Compose | Compose BOM 2024.12.01 (Compose 1.7.6, Material3 1.3.1, Activity 1.9.3, AppCompat 1.7.0) | Google / Android Open Source Project | **Apache-2.0** | Código compilado en el APK |
+| AndroidX Room | 2.7.1 | Google / Android Open Source Project | **Apache-2.0** | Código compilado en el APK |
+| androidx.sqlite | 2.5.0 | Google / Android Open Source Project | **Apache-2.0** | Código compilado en el APK |
 | Kotlin stdlib | 2.0.21 | JetBrains | **Apache-2.0** | Código compilado en el APK |
 | androidx.graphics `graphics-path` | 1.0.1 | Google | **Apache-2.0** | Librería nativa (`libandroidx.graphics.path.so`) |
 | kotlinx-coroutines | 1.7.3 (Android / Core) | JetBrains | **Apache-2.0** | Código compilado en el APK |
 | Guava `listenablefuture` | 1.0 | Google | **Apache-2.0** | Código compilado en el APK |
 | JetBrains Annotations | 23.0.0 | JetBrains | **Apache-2.0** | Código compilado en el APK |
 
-## Auditoría de dependencias (2026-12-18)
+## Auditoría de dependencias (2026-12-20)
 
 Comando: `./gradlew :app:dependencies --configuration releaseRuntimeClasspath`.
 
 El grafo resuelto son bibliotecas AndroidX (AppCompat, Activity, Lifecycle,
-Compose BOM 2024.12.01), Kotlin stdlib 2.0.21, kotlinx-coroutines 1.7.3, Guava
-`listenablefuture` 1.0 y JetBrains Annotations 23.0.0. JUnit/Hamcrest solo
-existen en el classpath de pruebas.
+Compose BOM 2024.12.01, Room 2.7.1 + androidx.sqlite 2.5.0), Kotlin stdlib
+2.0.21, kotlinx-coroutines 1.7.3, Guava `listenablefuture` 1.0 y JetBrains
+Annotations 23.0.0. JUnit/Hamcrest/Robolectric solo existen en el classpath de
+pruebas.
 
 - **Sin** Firebase, Crashlytics, Google Analytics, Play Services ni ningún SDK
   de reporting, publicidad o rastreo.
@@ -75,11 +78,14 @@ Copias observadas en APK v12-beta:
 |---|---|---|---|
 | Android Gradle Plugin | 8.7.3 | Apache-2.0 | Compilación |
 | Kotlin Gradle Plugin / Compose Compiler | 2.0.21 | Apache-2.0 | Compilación |
+| KSP | 2.0.21-1.0.28 | Apache-2.0 | Procesamiento de anotaciones (Room) |
 | Gradle Wrapper | 8.11.1 | Apache-2.0 | Compilación |
 | CycloneDX Gradle Plugin | 3.6.1 | Apache-2.0 | Generación de SBOM (solo build) |
 | Kover | 0.9.11 | Apache-2.0 | Cobertura de tests (solo build) |
 | JUnit | 4.13.2 | Eclipse Public License 1.0 | Pruebas unitarias |
 | Hamcrest Core | 1.3 | BSD-3-Clause | Pruebas unitarias |
+| Robolectric | 4.14.1 | MIT | Pruebas de BD en JVM |
+| androidx.test:core | 1.6.1 | Apache-2.0 | Pruebas de BD en JVM |
 
 Las herramientas internas de compilación (por ejemplo `asm`, `protobuf-java`,
 `trove4j` o `juniversalchardet`, algunas bajo licencias BSD/MPL/LGPL) forman parte

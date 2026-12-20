@@ -41,16 +41,23 @@ UI Compose
 
 ## Persistencia (Sprint 2)
 
+Implementado en `app/src/main/java/mdv/chess/app/data/db/` (Room 2.7.1 + KSP2,
+esquema exportado en `app/schemas/`):
+
 - Una BD Room con separación lógica:
-  - `CORE`: `games`, `positions`, `statistics`, `openings`.
+  - `CORE`: `games`, `recent_games`, `positions`, `position_stats`, `statistics`, `openings`.
   - `CHARACTERS`: `characters`, `cat_memory`, `cat_preferences`, `cat_assets`.
 - `games.character_id` nullable `ON DELETE SET NULL`; `CASCADE` solo de
   satélites de personaje a `characters`.
 - `canonical_epd` (4 campos) es la identidad exacta; `zobrist_hash` +
-  `zobrist_version` solo como índice rápido.
+  `zobrist_version` solo como índice rápido (nullable).
 - Migración de datos actuales: importación de solo lectura de
   `SharedPreferences` y `filesDir/library/*.mdvlib`; los originales no se
   borran.
+- CORE se expone solo por `CoreReadOnlyPort`; la escritura vive en
+  `CoreImportDao` (INSERT IGNORE, sin update/delete).
+- Todavía no está conectada al arranque ni a la UI: se integrará cuando sus
+  pruebas de migración estén completas.
 
 ## Integración no destructiva
 

@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.kotlinCompose)
     alias(libs.plugins.cyclonedx)
     alias(libs.plugins.kover)
+    alias(libs.plugins.ksp)
 }
 
 val appVersionCode = 12
@@ -89,8 +90,23 @@ dependencies {
     implementation(libs.androidxComposeRuntime)
     implementation(libs.androidxComposeActivity)
     implementation(libs.androidxComposeUiToolingPreview)
+    implementation(libs.roomRuntime)
+    implementation(libs.roomKtx)
+    ksp(libs.roomCompiler)
     testImplementation("junit:junit:4.13.2")
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidxTestCore)
 }
+
+// Room (KSP): esquemas exportados y versionados para poder auditar migraciones.
+// Ver docs/ARCHITECTURE.md → "Persistencia".
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+    arg("room.generateKotlin", "true")
+}
+
+// Los esquemas Room también se publican como assets de test para pruebas de migración.
+android.sourceSets.getByName("test").assets.srcDir("$projectDir/schemas")
 
 // SBOM (CycloneDX): inventario de lo que realmente entra en el APK.
 // Generar con: ./gradlew :app:cyclonedxDirectBom
@@ -135,6 +151,12 @@ tasks.register("sha256Release") {
 // Informe HTML: ./gradlew :app:koverHtmlReportDebug
 kover {
     reports {
+        // El código generado por Room/KSP no es código propio: no cuenta para el umbral.
+        filters {
+            excludes {
+                classes("*_Impl*")
+            }
+        }
         variant("debug") {
             verify {
                 rule {
