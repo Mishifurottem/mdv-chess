@@ -15,7 +15,7 @@ Leyenda: `PLANNED` · `IMPLEMENTED` · `VERIFIED` · `PARTIAL` · `BLOCKED` · `
 | 1 / 1 | Estabilización de motores | PARTIAL | Sin cambios destructivos; motores reales caracterizados en REPO_AUDIT |
 | 1 / 2 | `HybridEngineCoordinator` + árbitro WDL + cancelación | VERIFIED | `engine/hybrid/`: 2 hilos dedicados, presupuesto 60/40, extensión única (+35 %) probada, degradación limpia |
 | 1 / 3 | Benchmarks y tests de motor | VERIFIED | 17 tests de motor (4 clases), integración real y benchmark por presupuesto (200/800 ms) con salida en el informe de tests |
-| 2 | Room, `CoreReadOnlyPort`, `PatternAnalyzer`, sondas | PLANNED | Pendiente |
+| 2 | Room, `CoreReadOnlyPort`, `PatternAnalyzer`, sondas | PARTIAL | Primitivas puras verificadas (`LearningCoreTest`: EPD canónico, confianza, reglas de sonda); Room, personajes y persistencia pendientes |
 | 3 | Personalidades, emociones, eventos, jefe secreto | PLANNED | Pendiente |
 | 4 | Multimedia, SAF, privacidad, cierre CI | PLANNED | Pendiente |
 
@@ -31,7 +31,7 @@ Leyenda: `PLANNED` · `IMPLEMENTED` · `VERIFIED` · `PARTIAL` · `BLOCKED` · `
 | PRIV-01 | Permisos/backup/16 KB sobre binario final | PARTIAL | APK actual sin `INTERNET` y `allowBackup=false`; 16 KB verificado en `.so` de AndroidX; AAB no existe |
 | PRIV-02 | Licencia verificable por recurso | PARTIAL | 7 gatos CC0/PDM registrados; WhatsApp y WAV `BLOCKED` |
 | DB-01 | Aislamiento CORE/CHARACTERS | PLANNED | No hay Room todavía |
-| DB-02 | Exclusión de sondas | PLANNED | No existe `is_probe` |
+| DB-02 | Exclusión de sondas | PARTIAL | Reglas puras `ProbePolicy` probadas; falta el esquema Room con `is_probe`, `has_probe` y `probe_triggered_at_ply` |
 | DB-03 | Importación SAF transaccional | PLANNED | |
 
 ## Límites conocidos
