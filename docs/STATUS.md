@@ -25,7 +25,7 @@ Estados: **VERIFIED** · **IMPLEMENTED** · **PARTIAL** · **KNOWN ISSUE** · **
 | Validación del Laboratorio | VERIFIED | `PositionEditorTest` (2000 tableros aleatorios) + Z2464N: tablero vacío y al paso `a1` sin crash tras corregir `ChessBoard` (crash `Position has no white king` reproducido y arreglado). |
 | Flujo de puzzles (JVM) | VERIFIED | `PuzzleFlowTest` + Z2464N: 15 avances de puzzle seguidos sin crash. Guardas de corrutina en `TrainSection`. |
 | Fuzz del parser PGN | VERIFIED | `PgnFuzzTest`: PGN gigante, truncado, FEN ilegal, variantes sin cerrar y basura aleatoria sin excepción. |
-| Release con R8/ProGuard | IMPLEMENTED | R8 opt-in (`-Pmdv.enableR8=true`): APK 9,3 MB → 3,3 MB; `:app:assembleRelease` sin R8 en verde; runtime en dispositivo pendiente. |
+| Release con R8/ProGuard | PARTIAL | R8 opt-in (`-Pmdv.enableR8=true`): APK 9,3 MB → 3,3 MB. Smoke test en Z2464N (2026-12-20, firmado con clave debug): arranque 657 ms y recorrido Entrenar/Laboratorio/Analizar/Ajustes sin crash. Falta una partida completa; sigue opt-in. |
 | Arranque en frío sin espera artificial | VERIFIED | Z2464N (2026-12-19): `am start -W` en frío → `TotalTime 1162 ms` (antes ~17 s de ritmo artificial). |
 | Animación de piezas | IMPLEMENTED | 220 ms configurable y escala de animación del sistema; revisión visual pendiente. |
 | CI con cuatro candados | VERIFIED | Workflow: tests+fuzz, release (R8 opt-in, no activado), verificación de APKs y `check-docs.py`; ejecución en GitHub en verde (2026-12-19). |
