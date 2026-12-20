@@ -8,6 +8,7 @@ object EcosystemDefaults {
     const val ARBITER_TOP_K_PER_ENGINE = 3
     const val ARBITER_MAX_CANDIDATES = 6
     const val ARBITER_MAX_EXTENSION_RATIO = 0.35
+    const val ARBITER_EXTENSION_WDL_GAP = 0.25
     const val ENGINE_STOP_GRACE_MS = 250L
 
     const val CONFIDENCE_PROVISIONAL_MIN_SAMPLES = 5

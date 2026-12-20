@@ -36,4 +36,36 @@ class HybridEngineIntegrationTest {
             coordinator.close()
         }
     }
+
+    @Test
+    fun `stress cinco busquedas cortas reales terminan en plazo`() = runBlocking {
+        val coordinator = HybridEngineCoordinator()
+        try {
+            repeat(5) {
+                val t0 = System.currentTimeMillis()
+                val r = coordinator.search(startFen, HybridLimits(timeMs = 300, depth = 2, multiPv = 2))
+                val elapsed = System.currentTimeMillis() - t0
+                assertTrue("tardó ${elapsed}ms", elapsed < 3000)
+                assertTrue(r.candidates.isNotEmpty() || r.degraded.size == 2)
+            }
+        } finally {
+            coordinator.close()
+        }
+    }
+
+    @Test
+    fun `benchmark reproducible por presupuesto`() = runBlocking {
+        val coordinator = HybridEngineCoordinator()
+        try {
+            for (budget in listOf(200L, 800L)) {
+                val t0 = System.currentTimeMillis()
+                val r = coordinator.search(startFen, HybridLimits(timeMs = budget, multiPv = 3))
+                val elapsed = System.currentTimeMillis() - t0
+                println("BENCH budget=${budget}ms elapsed=${elapsed}ms best=${r.best?.uci} degraded=${r.degraded}")
+                assertTrue(r.best != null || r.degraded.size == 2)
+            }
+        } finally {
+            coordinator.close()
+        }
+    }
 }

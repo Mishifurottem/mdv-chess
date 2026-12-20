@@ -191,6 +191,47 @@ class HybridEngineTest {
         }
     }
 
+
+    private class SequenceWorker(
+        override val source: EngineSource,
+        private val results: List<List<HybridCandidate>>,
+    ) : HybridWorker {
+        val calls = AtomicInteger(0)
+        override fun search(fen: String, limits: HybridLimits, budgetMs: Long, cancelled: () -> Boolean): List<HybridCandidate> {
+            val i = calls.getAndIncrement()
+            return results.getOrElse(i) { results.lastOrNull().orEmpty() }
+        }
+    }
+
+    @Test
+    fun `hace como maximo una extension si MDV reporta mate`() = runBlocking {
+        val mate = HybridCandidate("e2e4", EngineSource.MDV, 1.0, mateIn = 1, depth = 3)
+        val better = HybridCandidate("d2d4", EngineSource.MDV, 0.9, depth = 5, rawCp = 50)
+        val mdv = SequenceWorker(EngineSource.MDV, listOf(listOf(mate), listOf(better)))
+        val coordinator = HybridEngineCoordinator(mdvWorker = mdv, rushaWorker = FakeWorker(EngineSource.RUSHA))
+        try {
+            coordinator.search(Position_START, HybridLimits(timeMs = 400))
+            assertEquals(2, mdv.calls.get())
+        } finally {
+            coordinator.close()
+        }
+    }
+
+    @Test
+    fun `no extiende si no hay desacuerdo`() = runBlocking {
+        val mdv = SequenceWorker(
+            EngineSource.MDV,
+            listOf(listOf(HybridCandidate("e2e4", EngineSource.MDV, 0.6, depth = 3, rawCp = 70))),
+        )
+        val coordinator = HybridEngineCoordinator(mdvWorker = mdv, rushaWorker = FakeWorker(EngineSource.RUSHA))
+        try {
+            coordinator.search(Position_START, HybridLimits(timeMs = 400))
+            assertEquals(1, mdv.calls.get())
+        } finally {
+            coordinator.close()
+        }
+    }
+
     private companion object {
         const val Position_START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
     }

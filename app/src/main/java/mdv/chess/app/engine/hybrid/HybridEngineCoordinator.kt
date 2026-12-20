@@ -129,7 +129,21 @@ class HybridEngineCoordinator(
             if (mdvResult == null) add(EngineSource.MDV)
             if (rushaResult == null) add(EngineSource.RUSHA)
         }
-        val merged = CandidateMerger.merge(mdvResult.orEmpty(), rushaResult.orEmpty())
+        var mdvFinal = mdvResult.orEmpty()
+        val rushaFinal = rushaResult.orEmpty()
+        // Una sola extensión táctica acotada si hay desacuerdo relevante y queda presupuesto.
+        if (mdvResult != null && shouldExtend(mdvFinal, rushaFinal) && budget.remainingMs() > 0) {
+            val extensionBudget = minOf(budget.extensionMs(), budget.remainingMs())
+            val extended = withTimeoutOrNull(extensionBudget + EcosystemDefaults.ENGINE_STOP_GRACE_MS) {
+                async(mdvDispatcher) {
+                    runCatching {
+                        mdvWorker.search(fen, limits.copy(timeMs = extensionBudget), extensionBudget, cancelled)
+                    }.getOrNull()
+                }.await()
+            }
+            if (extended != null) mdvFinal = mdvFinal + extended
+        }
+        val merged = CandidateMerger.merge(mdvFinal, rushaFinal)
         val ranked = TacticalArbiter.rank(fen, merged)
         HybridSearchResult(
             best = ranked.firstOrNull(),
@@ -137,6 +151,17 @@ class HybridEngineCoordinator(
             degraded = degraded,
             elapsedMs = budget.elapsedMs(),
         )
+    }
+
+    /** Desacuerdo que justifica la única extensión: mate reportado por uno y no por el otro,
+     *  o brecha de WDL cuando ambos motores aportan score. Rusha nunca aporta score. */
+    private fun shouldExtend(mdv: List<HybridCandidate>, rusha: List<HybridCandidate>): Boolean {
+        val mdvBest = mdv.maxByOrNull { it.wdl } ?: return false
+        val rushaBest = rusha.maxByOrNull { it.wdl } ?: return false
+        val mateDisagreement = (mdvBest.mateIn != null) != (rushaBest.mateIn != null)
+        val bothScored = mdvBest.rawCp != null && rushaBest.rawCp != null
+        return mateDisagreement ||
+            (bothScored && kotlin.math.abs(mdvBest.wdl - rushaBest.wdl) >= EcosystemDefaults.ARBITER_EXTENSION_WDL_GAP)
     }
 
     /** Libera los hilos dedicados al cerrar la escena o la partida. */
