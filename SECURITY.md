@@ -63,10 +63,10 @@ Coordinada: se publica el advisory de GitHub cuando hay versión con el arreglo
 
 ## Verificar lo que descargas
 
-Comprueba la integridad (contra el SHA-256 de la página de la release) y la firma:
+Comprueba la integridad (contra el `.sha256` de la release) y la firma:
 
 ```sh
-sha256sum MDV-Chess-v12-beta.apk
+sha256sum -c MDV-Chess-v12-beta.apk.sha256
 apksigner verify --print-certs MDV-Chess-v12-beta.apk
 ```
 

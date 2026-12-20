@@ -137,8 +137,8 @@ Descarga desde la página de [Releases](https://github.com/Mishifurottem/mdv-che
 ### Verificar descarga
 
 ```sh
-# Integridad (compara con el SHA-256 publicado en la página de la release)
-sha256sum MDV-Chess-v12-beta.apk
+# Integridad (descarga también el .sha256 de la release)
+sha256sum -c MDV-Chess-v12-beta.apk.sha256
 
 # Autenticidad (firma del APK)
 apksigner verify --print-certs MDV-Chess-v12-beta.apk
