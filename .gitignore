@@ -25,3 +25,7 @@ keystore.properties
 
 # Checksums locales de artefactos
 *.sha256
+
+# Imágenes de terceros sin licencia (no empaquetar ni commitear)
+imagenes_gatos_mascotas/*.jpeg
+imagenes_gatos_mascotas/*.jpg

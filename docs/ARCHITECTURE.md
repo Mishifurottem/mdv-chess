@@ -1,0 +1,61 @@
+# Arquitectura
+
+**Estado actual del repo:** app Android de un solo módulo `:app`, UI Compose,
+motores locales en proceso, núcleo ajedrecístico en `app/libs/mdv-chess-core.jar`
+y persistencia en `SharedPreferences` + archivos. Sin Room, sin personajes y sin
+capa de privacidad propia.
+
+## Subsistemas objetivo (desacoplados)
+
+```
+UI Compose
+ ├─ HybridEngineCoordinator ── MdvSearchWorker ── MdvSearch (LOCAL)
+ │                           ├─ RushaSearchWorker ── BotEngine (LOCAL)
+ │                           ├─ TacticalArbiter ── EvaluationNormalizer
+ │                           └─ SearchBudgetManager
+ ├─ LocalDataManager / carátula de personajes ── CoreReadOnlyPort ── Room (CORE)
+ │                                             └─ Room (CHARACTERS)
+ └─ PrivacyController + NotificationDispatcher
+```
+
+### Reglas de dependencia
+
+- `HybridEngineCoordinator` (paquete `engine/`): no importa Android UI, Room,
+  personajes ni `PrivacyController`. Solo reglas del núcleo y motores.
+- `LocalDataManager` / personajes: no tiene DAOs de escritura de `CORE`; solo
+  `CoreReadOnlyPort`.
+- `PrivacyController` / `NotificationDispatcher`: no bloquean el arranque ni la
+  búsqueda del motor; son la única fuente de estado de privacidad.
+
+## Concurrencia (diseño)
+
+- Dos dispatchers dedicados de **1 hilo** (uno por motor) creados una vez:
+  `Executors.newSingleThreadExecutor().asCoroutineDispatcher()`.
+- Nunca se bloquea `Dispatchers.Main/Default/IO` esperando a un motor.
+- Cada búsqueda: `CancellationToken` (`AtomicBoolean` + generación) y deadline.
+- `MdvSearch` ya acepta un predicado cooperativo `() -> Boolean`; Rusha solo
+  comprueba antes de publicar. Espera de terminación con gracia (250 ms
+  `DEFAULT_TUNABLE`) en hilo gestor; si no termina → `DEGRADED` y se usa el otro.
+- Las instancias del motor y sus TT persisten durante la partida; lo efímero se
+  limpia en `finally`.
+
+## Persistencia (Sprint 2)
+
+- Una BD Room con separación lógica:
+  - `CORE`: `games`, `positions`, `statistics`, `openings`.
+  - `CHARACTERS`: `characters`, `cat_memory`, `cat_preferences`, `cat_assets`.
+- `games.character_id` nullable `ON DELETE SET NULL`; `CASCADE` solo de
+  satélites de personaje a `characters`.
+- `canonical_epd` (4 campos) es la identidad exacta; `zobrist_hash` +
+  `zobrist_version` solo como índice rápido.
+- Migración de datos actuales: importación de solo lectura de
+  `SharedPreferences` y `filesDir/library/*.mdvlib`; los originales no se
+  borran.
+
+## Integración no destructiva
+
+1. Añadir los subsistemas nuevos junto a `EngineManager` (que conserva el camino
+   actual de la UI).
+2. La UI cambia al coordinador híbrido cuando sus pruebas pasen.
+3. Room se añade en paralelo a la biblioteca de archivos y se migra una vez con
+   respaldo previo.
