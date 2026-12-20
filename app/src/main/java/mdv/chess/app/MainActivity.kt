@@ -59,6 +59,7 @@ import kotlinx.coroutines.launch
 import mdv.chess.app.data.AppPrefs
 import mdv.chess.app.data.GameLibrary
 import mdv.chess.app.data.StatsStore
+import mdv.chess.app.data.db.LegacyMigration
 import mdv.chess.app.engine.EngineManager
 import mdv.chess.app.ui.components.PillSelector
 import mdv.chess.app.ui.components.TacticalBackdrop
@@ -75,6 +76,7 @@ import mdv.chess.app.ui.rememberMdvSounds
 import mdv.chess.app.ui.theme.GlobalThemeId
 import mdv.chess.app.ui.theme.MdvTheme
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -220,6 +222,15 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
     val sections = listOf("Inicio", "Jugar", "Analizar", "Entrenar", "Biblioteca")
     val pagerState = rememberPagerState { sections.size }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+
+    // Migración única a Room, en segundo plano y con respaldo previo:
+    // nunca bloquea el arranque ni la UI; si falla, se reintenta al abrir.
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) {
+            runCatching { LegacyMigration.forContext(context).runIfPending() }
+        }
+    }
 
     var showSettings by remember { mutableStateOf(false) }
     var continueRequest by remember { mutableIntStateOf(0) }
