@@ -31,6 +31,8 @@ Todos los cambios notables de MDV Chess. Formato basado en
 - Partida contra el gato rival: rota por partidas, modula profundidad/tiempo y riesgo de error del bot (MultiPV), audita su propia búsqueda en vivo y registra los puntos ciegos agrupados; el ánimo del gato se actualiza al terminar.
 - Ventanas de aspiración en la búsqueda del motor MDV: −13 %, −48 % y −26 % de nodos a profundidad 5 en tres posiciones de referencia (misma calidad táctica).
 - Extensión de jaque en la búsqueda del motor MDV: +1 solución táctica y mejor coincidencia con Stockfish máximo (70→72/75) con ~16 % más nodos en la posición táctica de referencia.
+- Banco de ajuste del motor: parámetros de búsqueda configurables (`SearchTuning`) y barrido medido con retroalimentación `¿funcionó?` para elegir configuración.
+- Corpus auto-enriquecedor de posiciones difíciles (`HardPositionCorpus`) y reaprendizaje medido (`SelfEnrichment`): MDV se mide contra posiciones donde fallan motores fuertes y la mejor configuración se elige por aciertos y nodos.
 
 ### Fixed
 
