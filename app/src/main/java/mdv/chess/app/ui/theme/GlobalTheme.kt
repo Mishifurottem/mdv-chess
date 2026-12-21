@@ -29,6 +29,7 @@ enum class GlobalThemeId(val key: String, val title: String, val subtitle: Strin
     MONO_GRAY("mono_gray", "Gris", "Monocromo medio"),
     MONO_CONTRAST("mono_contrast", "Alto Contraste", "Blanco y negro"),
     LIGHT_CLASSIC("light_classic", "Claro", "Luz limpia"),
+    BOTANICAL("botanical", "Botánico", "Hojas y stop-motion"),
     DARK_CLASSIC("dark_classic", "Oscuro", "Oscuro clásico"),
     GOTHIC_CLASSIC("gothic_classic", "Gótico clásico", "Gótico tradicional"),
     CUSTOM_HUD("custom_hud", "Personalizado", "Tu combinación");
@@ -40,6 +41,9 @@ enum class GlobalThemeId(val key: String, val title: String, val subtitle: Strin
 }
 
 enum class ThemeFont { TACTICAL, TERMINAL, SERIF_CLASSIC, CLEAN, RETRO, PLAYFUL }
+
+/** Tema global activo, disponible para componentes que adaptan su decoración. */
+val LocalGlobalThemeId = androidx.compose.runtime.staticCompositionLocalOf { GlobalThemeId.MDV_TERMINAL }
 
 data class GlobalThemeSpec(
     val id: GlobalThemeId,
@@ -134,6 +138,7 @@ fun globalThemeSpec(id: GlobalThemeId): GlobalThemeSpec = when (id) {
     GlobalThemeId.MONO_GRAY -> GlobalThemeSpec(id, dark(0xFF1A1A1A,0xFF242424,0xFF2E2E2E,0xFFE0E0E0,0xFFB0B0B0,0xFFF0F0F0,0xFFB8B8B8,0xFF444444, onPrimary = 0xFF111111), true, 10, 2, TacticalShapes, ThemeFont.CLEAN)
     GlobalThemeId.MONO_CONTRAST -> GlobalThemeSpec(id, dark(0xFF000000,0xFF0A0A0A,0xFF141414,0xFFFFFFFF,0xFFD0D0D0,0xFFFFFFFF,0xFFC0C0C0,0xFF4A4A4A, onPrimary = 0xFF000000), true, 4, 2, TacticalShapes, ThemeFont.TERMINAL)
     GlobalThemeId.LIGHT_CLASSIC -> GlobalThemeSpec(id, light(0xFFF4F6F8,0xFFFFFFFF,0xFFE8EEF2,0xFF1F6F78,0xFF2D8C7F,0xFF162126,0xFF5E707A,0xFFD0D9DF), false, 1, 0, SoftShapes, ThemeFont.CLEAN)
+    GlobalThemeId.BOTANICAL -> GlobalThemeSpec(id, light(0xFFF5F3EA,0xFFFCFAF3,0xFFEAE7D8,0xFF3F6B46,0xFF7D9B5C,0xFF2A2E27,0xFF6B7264,0xFFC9CCB6), false, 1, 0, SoftShapes, ThemeFont.CLEAN)
     GlobalThemeId.DARK_CLASSIC -> GlobalThemeSpec(id, dark(0xFF0F1418,0xFF151C22,0xFF1D262E,0xFF38C6D9,0xFF7FE3A0,0xFFEAF2F6,0xFF93A6B2,0xFF2A3A45), true, 0, 0, TacticalShapes, ThemeFont.CLEAN)
     GlobalThemeId.GOTHIC_CLASSIC -> GlobalThemeSpec(id, dark(0xFF0A090B,0xFF141216,0xFF1E1A22,0xFFC2A878,0xFF8E6AAE,0xFFE8E0D4,0xFFA79B93,0xFF3A3042, onPrimary = 0xFF1A140A), true, 14, 0, TacticalShapes, ThemeFont.SERIF_CLASSIC)
     GlobalThemeId.CUSTOM_HUD -> GlobalThemeSpec(id, dark(0xFF05080A,0xFF0B1218,0xFF111D26,0xFF00E5FF,0xFF56F0A5,0xFFE6EDF3,0xFF7F96A3,0xFF1D3340), true, 0, 0, TacticalShapes, ThemeFont.TACTICAL)

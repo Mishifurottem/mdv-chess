@@ -7,6 +7,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -276,10 +277,12 @@ fun MdvTheme(
             ThemeFont.TACTICAL -> MdvTypography
         }
     }
-    MaterialTheme(
-        colorScheme = scheme,
-        typography = typo,
-        shapes = shapes,
-        content = content,
-    )
+    CompositionLocalProvider(LocalGlobalThemeId provides globalThemeId) {
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = typo,
+            shapes = shapes,
+            content = content,
+        )
+    }
 }

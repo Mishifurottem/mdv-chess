@@ -68,6 +68,7 @@ import mdv.chess.app.engine.EngineManager
 import mdv.chess.app.ui.components.PanoramaIndicator
 import mdv.chess.app.ui.components.TacticalBackdrop
 import mdv.chess.app.ui.components.IdleNeighborPrefetchStrategy
+import mdv.chess.app.ui.components.LeafFlourish
 import mdv.chess.app.ui.components.rememberBoundedFlingBehavior
 import mdv.chess.app.ui.screens.AnalysisSeed
 import mdv.chess.app.ui.screens.AnalyzeSection
@@ -399,6 +400,12 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                     .padding(vertical = 6.dp),
             )
         }
+        LeafFlourish(
+            page = focusedPage,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 4.dp, bottom = 36.dp),
+        )
         if (showSettings) {
             SettingsDialog(
                 prefs = prefs,
