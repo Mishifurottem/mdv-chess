@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
@@ -28,6 +29,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.PagerSnapDistance
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -61,14 +64,13 @@ import mdv.chess.app.data.GameLibrary
 import mdv.chess.app.data.StatsStore
 import mdv.chess.app.data.db.LegacyMigration
 import mdv.chess.app.engine.EngineManager
-import mdv.chess.app.ui.components.PillSelector
+import mdv.chess.app.ui.components.PanoramaIndicator
 import mdv.chess.app.ui.components.TacticalBackdrop
 import mdv.chess.app.ui.screens.AnalysisSeed
 import mdv.chess.app.ui.screens.AnalyzeSection
 import mdv.chess.app.ui.screens.HomeSection
 import mdv.chess.app.ui.screens.LibrarySection
 import mdv.chess.app.ui.screens.BootScreen
-import mdv.chess.app.ui.screens.CatsSection
 import mdv.chess.app.ui.screens.OnboardingFlow
 import mdv.chess.app.ui.screens.PlaySection
 import mdv.chess.app.ui.screens.SettingsDialog
@@ -80,6 +82,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+/** Páginas virtuales de la cinta infinita (se mapean al módulo real). */
+private const val VIRTUAL_PAGES = 50_000
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -220,8 +225,11 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, engineManager: EngineManager) {
-    val sections = listOf("Inicio", "Jugar", "Analizar", "Entrenar", "Biblioteca", "Gatos")
-    val pagerState = rememberPagerState { sections.size }
+    val sections = listOf("Inicio", "Jugar", "Analizar", "Entrenar", "Biblioteca")
+    // Cinta infinita: páginas virtuales mapeadas al módulo real con floorMod.
+    val virtualPages = VIRTUAL_PAGES
+    val startPage = (virtualPages / 2 / sections.size) * sections.size
+    val pagerState = rememberPagerState(initialPage = startPage) { virtualPages }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
@@ -243,9 +251,16 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
 
     val sounds = rememberMdvSounds(prefs.sounds)
 
+    fun realIndex(page: Int = pagerState.currentPage): Int =
+        Math.floorMod(page, sections.size)
+
     fun navigate(index: Int) {
         sounds.uiTap()
-        scope.launch { pagerState.animateScrollToPage(index) }
+        // Ruta más corta en la cinta infinita.
+        val current = realIndex()
+        var delta = Math.floorMod(index - current, sections.size)
+        if (delta > sections.size / 2) delta -= sections.size
+        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + delta) }
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -259,25 +274,17 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                 onSettings = { sounds.uiTap(); showSettings = true },
                 onSettingsBounds = { settingsBounds = it },
             )
-            PillSelector(
-                options = sections,
-                selectedIndex = pagerState.currentPage,
-                onSelect = { navigate(it) },
-                onItemBounds = { index, rect -> tabBounds[index] = rect },
-            )
-            Spacer(Modifier.height(8.dp))
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.weight(1f),
+                beyondViewportPageCount = 1,
+                flingBehavior = PagerDefaults.flingBehavior(
+                    state = pagerState,
+                    pagerSnapDistance = PagerSnapDistance.atMost(1),
+                    snapAnimationSpec = tween(durationMillis = 480, easing = FastOutSlowInEasing),
+                ),
             ) { page ->
-                val pageModifier = Modifier.graphicsLayer {
-                    val offset = (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
-                    val distance = kotlin.math.abs(offset).coerceAtMost(1f)
-                    alpha = 1f - distance * 0.35f
-                    scaleX = 1f - distance * 0.04f
-                    scaleY = 1f - distance * 0.04f
-                }
-                when (page) {
+                when (realIndex(page)) {
                     0 -> HomeSection(
                         prefs = prefs,
                         stats = stats,
@@ -292,7 +299,7 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                             analysisSeed = AnalysisSeed(item.type, item.content)
                             navigate(2)
                         },
-                        modifier = pageModifier,
+                        modifier = Modifier.weight(1f),
                     )
                     1 -> PlaySection(
                         prefs = prefs,
@@ -303,7 +310,7 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                         onContinueConsumed = { continueRequest = (continueRequest - 1).coerceAtLeast(0) },
                         seedFen = playSeed,
                         onSeedConsumed = { playSeed = null },
-                        modifier = pageModifier,
+                        modifier = Modifier.weight(1f),
                     )
                     2 -> AnalyzeSection(
                         prefs = prefs,
@@ -311,9 +318,9 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                         engineManager = engineManager,
                         seed = analysisSeed,
                         onSeedConsumed = { analysisSeed = null },
-                        modifier = pageModifier,
+                        modifier = Modifier.weight(1f),
                     )
-                    3 -> TrainSection(prefs = prefs, stats = stats, modifier = pageModifier)
+                    3 -> TrainSection(prefs = prefs, stats = stats, modifier = Modifier.weight(1f))
                     4 -> LibrarySection(
                         prefs = prefs,
                         library = library,
@@ -325,11 +332,32 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                             playSeed = fen
                             navigate(1)
                         },
-                        modifier = pageModifier,
+                        modifier = Modifier.weight(1f),
                     )
-                    else -> CatsSection(modifier = pageModifier)
+                    else -> LibrarySection(
+                        prefs = prefs,
+                        library = library,
+                        onOpenInAnalyze = { seed ->
+                            analysisSeed = seed
+                            navigate(2)
+                        },
+                        onPlayFen = { fen ->
+                            playSeed = fen
+                            navigate(1)
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
+            PanoramaIndicator(
+                labels = sections,
+                selectedIndex = realIndex(),
+                onSelect = { navigate(it) },
+                onItemBounds = { index, rect -> tabBounds[index] = rect },
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(vertical = 6.dp),
+            )
         }
         if (showSettings) {
             SettingsDialog(

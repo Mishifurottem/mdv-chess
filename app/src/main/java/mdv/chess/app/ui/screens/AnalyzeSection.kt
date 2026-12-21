@@ -59,6 +59,7 @@ import mdv.chess.app.ui.chess.buildPgn
 import mdv.chess.app.ui.chess.parsePgnGame
 import mdv.chess.app.ui.chess.pvToSanText
 import mdv.chess.app.ui.components.ChessBoard
+import mdv.chess.app.ui.components.blockHorizontalDrags
 import mdv.chess.app.ui.components.EvalGraph
 import mdv.chess.app.ui.components.Mono
 import mdv.chess.app.ui.components.Panel
@@ -313,7 +314,7 @@ fun AnalyzeSection(
             pieceSet = PieceSets[prefs.pieceSet.coerceIn(PieceSets.indices)],
             showArrow = prefs.showArrow,
             onSquare = {},
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).blockHorizontalDrags(),
         )
 
         Row(

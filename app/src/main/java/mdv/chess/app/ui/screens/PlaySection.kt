@@ -81,6 +81,7 @@ import mdv.chess.app.ui.chess.sansForMoves
 import mdv.chess.app.ui.rememberHaptics
 import mdv.chess.app.ui.rememberMdvSounds
 import mdv.chess.app.ui.components.ChessBoard
+import mdv.chess.app.ui.components.blockHorizontalDrags
 import mdv.chess.app.ui.components.Mono
 import mdv.chess.app.ui.components.Panel
 import mdv.chess.app.ui.components.PillSelector
@@ -678,7 +679,7 @@ fun PlaySection(
                 showArrow = prefs.showArrow,
                 rotatePieces = prefs.rotatePieces && !(twoPlayers && prefs.autoFlip),
                 onSquare = ::onSquare,
-                modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(8.dp),
+                modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(8.dp).blockHorizontalDrags(),
             )
             Row(
                 Modifier.align(Alignment.TopEnd).padding(8.dp),
@@ -782,7 +783,7 @@ fun PlaySection(
             showArrow = prefs.showArrow,
             rotatePieces = prefs.rotatePieces && !(twoPlayers && prefs.autoFlip),
             onSquare = ::onSquare,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).blockHorizontalDrags(),
         )
 
         Row(
