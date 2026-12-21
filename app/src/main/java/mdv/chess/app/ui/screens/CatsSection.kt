@@ -72,7 +72,12 @@ fun CatEmotion.uiColor(): Color = when (this) {
  * el ánimo se persiste en Room (tablas CHARACTERS).
  */
 @Composable
-fun CatsSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifier) {
+fun CatsSection(
+    prefs: AppPrefs,
+    stats: StatsStore,
+    modifier: Modifier = Modifier,
+    scrollable: Boolean = true,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val repository = remember { CatStateRepository(LocalData.database(context).characterDao()) }
@@ -126,7 +131,7 @@ fun CatsSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifie
     Column(
         modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
             .padding(bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
