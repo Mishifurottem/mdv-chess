@@ -62,13 +62,14 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import mdv.chess.app.data.AppPrefs
 import mdv.chess.app.data.GameLibrary
+import mdv.chess.app.data.LibraryItem
 import mdv.chess.app.data.StatsStore
 import mdv.chess.app.data.db.LegacyMigration
 import mdv.chess.app.engine.EngineManager
 import mdv.chess.app.ui.components.PanoramaIndicator
 import mdv.chess.app.ui.components.TacticalBackdrop
+import mdv.chess.app.ui.components.BotanicalPageDecor
 import mdv.chess.app.ui.components.IdleNeighborPrefetchStrategy
-import mdv.chess.app.ui.components.LeafFlourish
 import mdv.chess.app.ui.components.rememberBoundedFlingBehavior
 import mdv.chess.app.ui.screens.AnalysisSeed
 import mdv.chess.app.ui.screens.AnalyzeSection
@@ -91,6 +92,16 @@ import kotlinx.coroutines.withContext
 /** Páginas virtuales de la cinta infinita (se mapean al módulo real). */
 private const val VIRTUAL_PAGES = 50_000
 
+/** Nombres y orden de los módulos de la cinta. */
+private val SECTION_NAMES = listOf("Inicio", "Jugar", "Analizar", "Entrenar", "Biblioteca")
+
+/** Modo oscuro efectivo según la preferencia del tema. */
+private fun customDarkFor(themeMode: Int, systemDark: Boolean): Boolean = when (themeMode) {
+    1 -> false
+    2, 3 -> true
+    else -> systemDark
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,6 +118,8 @@ class MainActivity : ComponentActivity() {
             var statsState by remember { mutableStateOf<StatsStore?>(null) }
             var libraryState by remember { mutableStateOf<GameLibrary?>(null) }
             var engineState by remember { mutableStateOf<EngineManager?>(null) }
+            // Sección que se precompone en segundo plano durante la carga.
+            var warmupIndex by remember { mutableIntStateOf(-1) }
 
             LaunchedEffect(bootKey) {
                 val bootPool = android.media.SoundPool.Builder().setMaxStreams(2).build()
@@ -137,28 +150,21 @@ class MainActivity : ComponentActivity() {
 
                     runCatching { loopPlayer.start() }
 
-                    // La carga real ya terminó: 3 pasos de 350 ms solo para el feedback visual.
-                    val steps = listOf(
-                        350L to "Inicializando sistema...",
-                        350L to "Cargando datos locales",
-                        350L to "Preparando tablero y motor",
-                    )
-                    var elapsed = 0L
-                    val total = steps.sumOf { it.first }
-                    for ((ms, label) in steps) {
-                        bootLabel = label
-                        val stepStart = elapsed
-                        val stepEnd = (elapsed + ms).coerceAtMost(total)
-                        val frames = ((stepEnd - stepStart) / 80L).toInt().coerceAtLeast(1)
-                        for (i in 1..frames) {
-                            val tnow = stepStart + (stepEnd - stepStart) * i / frames
-                            bootProgress = (tnow.toFloat() / total.toFloat()).coerceIn(0f, 1f)
-                            kotlinx.coroutines.delay(80L)
-                        }
-                        elapsed = stepEnd
-                    }
+                    // La carga real ya terminó. Mientras se ve esta pantalla se
+                    // precompone cada sección y se deja asentar (~2 s cada una):
+                    // así el primer gesto tras el arranque no paga composición
+                    // en frío ni cargas diferidas.
                     val p = loaded.prefs; val s = loaded.stats; val l = loaded.library; val e = loaded.engine
                     prefsState = p; statsState = s; libraryState = l; engineState = e
+                    bootStatus = "BOOTING"
+                    val total = SECTION_NAMES.size
+                    for (i in SECTION_NAMES.indices) {
+                        warmupIndex = i
+                        bootLabel = "Preparando ${SECTION_NAMES[i]}..."
+                        bootProgress = ((i + 0.5f) / total).coerceIn(0f, 1f)
+                        kotlinx.coroutines.delay(2000L)
+                    }
+                    warmupIndex = -1
                     bootProgress = 1f
                     bootStatus = "READY"
                     runCatching { if (loopPlayer.isPlaying) loopPlayer.stop() }
@@ -188,36 +194,54 @@ class MainActivity : ComponentActivity() {
                 label = "boot"
             ) { loading ->
                 if (loading) {
-                    BootScreen(
-                        progress = bootProgress,
-                        currentLabel = bootLabel,
-                        status = bootStatus,
-                        error = bootError,
-                        animate = prefs?.bootAnimations ?: true,
-                        onRetry = {
-                            bootError = null
-                            bootProgress = 0f
-                            bootLabel = "Inicializando"
-                            bootStatus = "BOOTING"
-                            bootDone = false
-                            prefsState = null; statsState = null; libraryState = null; engineState = null
-                            bootKey++
-                        },
-                    )
+                    Box(Modifier.fillMaxSize()) {
+                        // Calentamiento invisible: se compone cada sección una vez
+                        // bajo la pantalla de carga para que el primer gesto no
+                        // pague la composición en frío.
+                        if (warmupIndex >= 0 && prefs != null && stats != null && library != null && engine != null) {
+                            MdvTheme(
+                                globalThemeId = GlobalThemeId.fromKey(prefs.globalThemeKey),
+                                customDark = customDarkFor(prefs.themeMode, isSystemInDarkTheme()),
+                                customGothic = prefs.themeMode == 3,
+                            ) {
+                                Box(Modifier.fillMaxSize().graphicsLayer { alpha = 0f }) {
+                                    SectionPage(
+                                        index = warmupIndex,
+                                        prefs = prefs,
+                                        stats = stats,
+                                        library = library,
+                                        engineManager = engine,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                }
+                            }
+                        }
+                        BootScreen(
+                            progress = bootProgress,
+                            currentLabel = bootLabel,
+                            status = bootStatus,
+                            error = bootError,
+                            animate = prefs?.bootAnimations ?: true,
+                            onRetry = {
+                                bootError = null
+                                bootProgress = 0f
+                                bootLabel = "Inicializando"
+                                bootStatus = "BOOTING"
+                                bootDone = false
+                                warmupIndex = -1
+                                prefsState = null; statsState = null; libraryState = null; engineState = null
+                                bootKey++
+                            },
+                        )
+                    }
                 } else {
                     val p = prefs ?: return@AnimatedContent
                     val s = stats ?: return@AnimatedContent
                     val l = library ?: return@AnimatedContent
                     val e = engine ?: return@AnimatedContent
-                    val globalTheme = GlobalThemeId.fromKey(p.globalThemeKey)
-                    val customDark = when (p.themeMode) {
-                        1 -> false
-                        2, 3 -> true
-                        else -> isSystemInDarkTheme()
-                    }
                     MdvTheme(
-                        globalThemeId = globalTheme,
-                        customDark = customDark,
+                        globalThemeId = GlobalThemeId.fromKey(p.globalThemeKey),
+                        customDark = customDarkFor(p.themeMode, isSystemInDarkTheme()),
                         customGothic = p.themeMode == 3,
                     ) {
                         AppRoot(p, s, l, e)
@@ -231,7 +255,7 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, engineManager: EngineManager) {
-    val sections = listOf("Inicio", "Jugar", "Analizar", "Entrenar", "Biblioteca")
+    val sections = SECTION_NAMES
     // Cinta infinita: páginas virtuales mapeadas al módulo real con floorMod.
     val virtualPages = VIRTUAL_PAGES
     val startPage = (virtualPages / 2 / sections.size) * sections.size
@@ -323,69 +347,47 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
             ) {
                 items(count = virtualPages) { page ->
                     Box(Modifier.fillParentMaxSize()) {
-                        when (realIndex(page)) {
-                    0 -> HomeSection(
-                        prefs = prefs,
-                        stats = stats,
-                        engineManager = engineManager,
-                        libraryItems = remember { library.list() },
-                        onNavigate = { navigate(it) },
-                        onContinue = {
-                            continueRequest++
-                            navigate(1)
-                        },
-                        onOpenItem = { item ->
-                            analysisSeed = AnalysisSeed(item.type, item.content)
-                            navigate(2)
-                        },
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    1 -> PlaySection(
-                        prefs = prefs,
-                        stats = stats,
-                        library = library,
-                        engineManager = engineManager,
-                        continueGame = continueRequest > 0,
-                        onContinueConsumed = { continueRequest = (continueRequest - 1).coerceAtLeast(0) },
-                        seedFen = playSeed,
-                        onSeedConsumed = { playSeed = null },
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    2 -> AnalyzeSection(
-                        prefs = prefs,
-                        library = library,
-                        engineManager = engineManager,
-                        seed = analysisSeed,
-                        onSeedConsumed = { analysisSeed = null },
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    3 -> TrainSection(prefs = prefs, stats = stats, modifier = Modifier.fillMaxSize())
-                    4 -> LibrarySection(
-                        prefs = prefs,
-                        library = library,
-                        onOpenInAnalyze = { seed ->
-                            analysisSeed = seed
-                            navigate(2)
-                        },
-                        onPlayFen = { fen ->
-                            playSeed = fen
-                            navigate(1)
-                        },
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    else -> LibrarySection(
-                        prefs = prefs,
-                        library = library,
-                        onOpenInAnalyze = { seed ->
-                            analysisSeed = seed
-                            navigate(2)
-                        },
-                        onPlayFen = { fen ->
-                            playSeed = fen
-                            navigate(1)
-                        },
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                        BotanicalPageDecor(
+                            page = page,
+                            section = realIndex(page),
+                            stripState = stripState,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        // Capa propia para el contenido del módulo: al deslizar solo
+                        // cambia su posición, así que su display list se reutiliza
+                        // en vez de re-registrarse en cada frame.
+                        Box(Modifier.fillMaxSize().graphicsLayer { }) {
+                            SectionPage(
+                                index = realIndex(page),
+                                prefs = prefs,
+                                stats = stats,
+                                library = library,
+                                engineManager = engineManager,
+                                modifier = Modifier.fillMaxSize(),
+                                continueGame = continueRequest > 0,
+                                onContinueConsumed = { continueRequest = (continueRequest - 1).coerceAtLeast(0) },
+                                seedFen = playSeed,
+                                onSeedConsumed = { playSeed = null },
+                                analysisSeed = analysisSeed,
+                                onAnalysisSeedConsumed = { analysisSeed = null },
+                                onNavigate = { navigate(it) },
+                                onContinue = {
+                                    continueRequest++
+                                    navigate(1)
+                                },
+                                onOpenItem = { item ->
+                                    analysisSeed = AnalysisSeed(item.type, item.content)
+                                    navigate(2)
+                                },
+                                onOpenSeedInAnalyze = { seed ->
+                                    analysisSeed = seed
+                                    navigate(2)
+                                },
+                                onPlayFen = { fen ->
+                                    playSeed = fen
+                                    navigate(1)
+                                },
+                            )
                         }
                     }
                 }
@@ -400,12 +402,6 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                     .padding(vertical = 6.dp),
             )
         }
-        LeafFlourish(
-            page = focusedPage,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = 4.dp, bottom = 36.dp),
-        )
         if (showSettings) {
             SettingsDialog(
                 prefs = prefs,
@@ -428,6 +424,71 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                 settingsBounds = settingsBounds,
             )
         }
+    }
+}
+
+/**
+ * Contenido de un módulo de la cinta. Se reutiliza igual para navegar y para la
+ * precomposición de arranque (esta última con callbacks vacíos).
+ */
+@Composable
+private fun SectionPage(
+    index: Int,
+    prefs: AppPrefs,
+    stats: StatsStore,
+    library: GameLibrary,
+    engineManager: EngineManager,
+    modifier: Modifier = Modifier,
+    continueGame: Boolean = false,
+    onContinueConsumed: () -> Unit = {},
+    seedFen: String? = null,
+    onSeedConsumed: () -> Unit = {},
+    analysisSeed: AnalysisSeed? = null,
+    onAnalysisSeedConsumed: () -> Unit = {},
+    onNavigate: (Int) -> Unit = {},
+    onContinue: () -> Unit = {},
+    onOpenItem: (LibraryItem) -> Unit = {},
+    onOpenSeedInAnalyze: (AnalysisSeed) -> Unit = {},
+    onPlayFen: (String) -> Unit = {},
+) {
+    when (index) {
+        0 -> HomeSection(
+            prefs = prefs,
+            stats = stats,
+            engineManager = engineManager,
+            libraryItems = remember { library.list() },
+            onNavigate = onNavigate,
+            onContinue = onContinue,
+            onOpenItem = onOpenItem,
+            modifier = modifier,
+        )
+        1 -> PlaySection(
+            prefs = prefs,
+            stats = stats,
+            library = library,
+            engineManager = engineManager,
+            continueGame = continueGame,
+            onContinueConsumed = onContinueConsumed,
+            seedFen = seedFen,
+            onSeedConsumed = onSeedConsumed,
+            modifier = modifier,
+        )
+        2 -> AnalyzeSection(
+            prefs = prefs,
+            library = library,
+            engineManager = engineManager,
+            seed = analysisSeed,
+            onSeedConsumed = onAnalysisSeedConsumed,
+            modifier = modifier,
+        )
+        3 -> TrainSection(prefs = prefs, stats = stats, modifier = modifier)
+        else -> LibrarySection(
+            prefs = prefs,
+            library = library,
+            onOpenInAnalyze = onOpenSeedInAnalyze,
+            onPlayFen = onPlayFen,
+            modifier = modifier,
+        )
     }
 }
 

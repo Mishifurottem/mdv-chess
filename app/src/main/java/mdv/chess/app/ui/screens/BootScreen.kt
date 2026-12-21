@@ -14,27 +14,41 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.floor
+import kotlin.math.sin
 
+/**
+ * Pantalla de carga con el estilo Botánico: papel cálido, tinta verde y un
+ * brote que crece en pasos de stop-motion con el progreso. Se muestra antes del
+ * tema global, así que lleva su propia paleta.
+ */
 @Composable
 fun BootScreen(
     progress: Float,
@@ -44,158 +58,159 @@ fun BootScreen(
     animate: Boolean,
     onRetry: () -> Unit = {},
 ) {
-    val bg = Color(0xFF050505)
-    val panel = Color(0xFF0D0D0D)
-    val line = Color(0xFF2A2A2A)
-    val white = Color(0xFFF2F2F2)
-    val gray = Color(0xFF9A9A9A)
-    val dim = Color(0xFF666666)
+    val paper = Color(0xFFF5F3EA)
+    val panel = Color(0xFFFCFAF3)
+    val ink = Color(0xFF2A2E27)
+    val leaf = Color(0xFF3F6B46)
+    val lime = Color(0xFF7D9B5C)
+    val soft = Color(0xFF6B7264)
+    val line = Color(0xFFC9CCB6)
     val mono = FontFamily.Monospace
 
-    val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
-    val messages = remember(hour) {
-        val picks = when (hour) {
-            in 5..11 -> listOf(
-                "Buenos días. El tablero ya está listo.",
-                "Una jugada tranquila para empezar el día."
-            )
-            in 12..18 -> listOf(
-                "Buena tarde. Tu próxima jugada te espera.",
-                "Sin red. Sin ruido. Solo ajedrez."
-            )
-            else -> listOf(
-                "Buenas noches. Silencio, tablero y enfoque.",
-                "La paciencia también es táctica."
-            )
-        }
-        picks
-    }
-    val message = if (progress < 0.55f) messages[0] else messages[1]
     val animated = remember { Animatable(0f) }
     LaunchedEffect(progress, animate) {
         if (animate) animated.animateTo(progress.coerceIn(0f, 1f), tween(220, easing = LinearEasing))
         else animated.snapTo(progress.coerceIn(0f, 1f))
     }
     val pct = (animated.value * 100).toInt().coerceIn(0, 100)
+    // Stop-motion: las plantas avanzan en pasos discretos, no en cada frame.
+    val stepped = floor(animated.value * 12f) / 12f
 
     Box(
         Modifier
             .fillMaxSize()
-            .background(bg)
+            .background(paper)
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(24.dp)
+            .padding(24.dp),
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            val step = 28.dp.toPx()
-            var x = 0f
-            while (x < size.width) {
-                drawLine(Color(0xFF101010), Offset(x, 0f), Offset(x, size.height), strokeWidth = 1f)
-                x += step
-            }
-            var y = 0f
-            while (y < size.height) {
-                drawLine(Color(0xFF101010), Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
-                y += step
-            }
+            drawBootGarden(stepped, leaf, lime)
         }
 
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
             Column {
-                Text("MDV SOFTWARE // SYSTEM INITIALIZATION", color = dim, fontSize = 10.sp, fontFamily = mono, letterSpacing = 1.5.sp)
+                Text(
+                    "MDV SOFTWARE · BROTE LOCAL",
+                    color = soft,
+                    fontSize = 10.sp,
+                    fontFamily = mono,
+                    letterSpacing = 1.5.sp,
+                )
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).clip(RoundedCornerShape(2.dp)).background(if (error == null) white else Color(0xFFB0B0B0)))
+                    Box(
+                        Modifier
+                            .size(9.dp)
+                            .clip(CircleShape)
+                            .background(if (error == null) leaf else Color(0xFFB3263B)),
+                    )
                     Spacer(Modifier.size(8.dp))
-                    Text("MDV // CHESS", color = white, fontSize = 14.sp, fontFamily = mono, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp)
+                    Text(
+                        "MDV // CHESS",
+                        color = ink,
+                        fontSize = 14.sp,
+                        fontFamily = mono,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 2.sp,
+                    )
                 }
             }
 
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    Modifier
-                        .size(120.dp)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(panel)
-                        .border(1.dp, line, RoundedCornerShape(18.dp)),
-                    contentAlignment = Alignment.Center,
-                ) { Text("♞", color = white, fontSize = 56.sp) }
-                Spacer(Modifier.height(20.dp))
-                Text("MDV CHESS", color = white, fontSize = 28.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp, textAlign = TextAlign.Center)
+                BootSeed(progress = stepped, leaf = leaf, lime = lime, paper = paper, line = line)
+                Spacer(Modifier.height(22.dp))
+                Text("MDV CHESS", color = ink, fontSize = 28.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
                 Spacer(Modifier.height(6.dp))
-                Text("MISHIFU · PRIVACY FIRST", color = gray, fontSize = 10.sp, fontFamily = mono, letterSpacing = 2.sp, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(20.dp))
-
-                val box1 = ((progress - 0.05f) / 0.20f).coerceIn(0f, 1f)
-                val box2 = ((progress - 0.35f) / 0.20f).coerceIn(0f, 1f)
-                val box3 = ((progress - 0.68f) / 0.20f).coerceIn(0f, 1f)
-
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    BootInfoBox(
-                        modifier = Modifier.weight(1f),
-                        title = "SISTEMA",
-                        value = if (pct >= 20) "LOCAL" else "INICIO",
-                        alpha = box1,
-                        panel = panel, line = line, white = white, dim = dim, mono = mono
-                    )
-                    BootInfoBox(
-                        modifier = Modifier.weight(1f),
-                        title = "CARGA",
-                        value = "$pct%",
-                        alpha = box2,
-                        panel = panel, line = line, white = white, dim = dim, mono = mono
-                    )
-                    BootInfoBox(
-                        modifier = Modifier.weight(1f),
-                        title = "ESTADO",
-                        value = if (pct >= 95) "LISTO" else "ACTIVO",
-                        alpha = box3,
-                        panel = panel, line = line, white = white, dim = dim, mono = mono
-                    )
-                }
-
-                Spacer(Modifier.height(14.dp))
-
+                Text(
+                    "MISHIFU · PRIVACY FIRST",
+                    color = soft,
+                    fontSize = 10.sp,
+                    fontFamily = mono,
+                    letterSpacing = 2.sp,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(18.dp))
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .background(panel)
-                        .border(1.dp, line, RoundedCornerShape(12.dp))
-                        .padding(14.dp)
+                        .border(1.dp, line.copy(alpha = 0.8f), RoundedCornerShape(14.dp))
+                        .padding(14.dp),
                 ) {
-                    BootLine("CORE", "LOCAL / KOTLIN", mono, dim, gray)
-                    BootLine("STORAGE", if (pct >= 40) "READY" else "CHECKING", mono, dim, gray)
-                    BootLine("ENGINE", "ON DEMAND", mono, dim, gray)
-                    BootLine("NETWORK", "DISABLED", mono, dim, gray)
-                    BootLine("STATUS", if (error != null) "ERROR" else status, mono, dim, if (error != null) white else gray)
+                    BootLine("SEMILLERO", "LOCAL / KOTLIN", mono, soft, ink)
+                    BootLine("SUELO", if (pct >= 40) "LISTO" else "PREPARANDO", mono, soft, ink)
+                    BootLine("MOTOR", "BAJO DEMANDA", mono, soft, ink)
+                    BootLine("RED", "DESACTIVADA", mono, soft, ink)
+                    BootLine("ESTADO", if (error != null) "ERROR" else status, mono, soft, if (error != null) Color(0xFFB3263B) else leaf)
                 }
-
-                Spacer(Modifier.height(18.dp))
-                Text(message, color = gray, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }
 
             Column(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(currentLabel, color = dim, fontSize = 10.sp, fontFamily = mono, letterSpacing = 1.sp)
-                    Text("$pct%", color = white, fontSize = 10.sp, fontFamily = mono)
+                    Text(currentLabel, color = soft, fontSize = 10.sp, fontFamily = mono, letterSpacing = 1.sp)
+                    Text("$pct%", color = leaf, fontSize = 10.sp, fontFamily = mono)
                 }
                 Spacer(Modifier.height(8.dp))
-                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFF1A1A1A))) {
-                    Box(Modifier.fillMaxWidth(animated.value.coerceIn(0f, 1f)).height(6.dp).clip(RoundedCornerShape(3.dp)).background(white))
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(Color(0xFFE4E1D2)),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth(animated.value.coerceIn(0f, 1f))
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(leaf),
+                    )
                 }
                 if (error != null) {
                     Spacer(Modifier.height(10.dp))
-                    Text("ERROR: $error", color = Color(0xFFE0E0E0), fontSize = 10.sp, fontFamily = mono)
-                    Spacer(Modifier.height(8.dp))
-                    androidx.compose.material3.TextButton(onClick = onRetry) {
-                        Text("[ REINTENTAR ]", color = Color(0xFFF2F2F2), fontSize = 10.sp, fontFamily = mono)
+                    Text("ERROR: $error", color = Color(0xFFB3263B), fontSize = 10.sp, fontFamily = mono)
+                    Spacer(Modifier.height(4.dp))
+                    TextButton(onClick = onRetry) {
+                        Text("[ REINTENTAR ]", color = leaf, fontSize = 10.sp, fontFamily = mono)
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Text("local-first · sin red · sin telemetría", color = dim, fontSize = 9.sp, fontFamily = mono, letterSpacing = 1.sp)
+                Text(
+                    "local-first · sin red · sin telemetría",
+                    color = soft,
+                    fontSize = 9.sp,
+                    fontFamily = mono,
+                    letterSpacing = 1.sp,
+                )
             }
         }
+    }
+}
+
+/** Semilla que abre hojas alrededor a medida que avanza la carga. */
+@Composable
+private fun BootSeed(progress: Float, leaf: Color, lime: Color, paper: Color, line: Color) {
+    Box(Modifier.size(132.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val c = Offset(size.width / 2f, size.height / 2f)
+            val r = size.width * 0.45f
+            drawCircle(paper, r, c)
+            drawCircle(line.copy(alpha = 0.9f), r, c, style = Stroke(width = 1.5f))
+            val total = 12
+            for (i in 1..total) {
+                if (i / total.toFloat() > progress) break
+                rotate(i * 360f / total, pivot = c) {
+                    drawOval(
+                        lime.copy(alpha = 0.55f),
+                        topLeft = Offset(c.x - r * 0.10f, c.y - r * 1.02f),
+                        size = Size(r * 0.20f, r * 0.34f),
+                    )
+                }
+            }
+        }
+        Text("♞", color = leaf, fontSize = 52.sp)
     }
 }
 
@@ -207,37 +222,57 @@ private fun BootLine(key: String, value: String, mono: FontFamily, keyColor: Col
     }
 }
 
+/** Jardín de fondo: helecho fijo arriba y enredadera que crece con el progreso. */
+private fun DrawScope.drawBootGarden(progress: Float, leaf: Color, lime: Color) {
+    val w = size.width
+    val h = size.height
 
-@Composable
-private fun BootInfoBox(
-    modifier: Modifier = Modifier,
-    title: String,
-    value: String,
-    alpha: Float,
-    panel: Color,
-    line: Color,
-    white: Color,
-    dim: Color,
-    mono: FontFamily,
-) {
-    val a = alpha.coerceIn(0f, 1f)
-    val offsetY = (1f - a) * 40f
-    Column(
-        modifier
-            .graphicsLayer {
-                this.alpha = 0.15f + 0.85f * a
-                translationY = offsetY
-                scaleX = 0.96f + 0.04f * a
-                scaleY = 0.96f + 0.04f * a
+    // Helecho en la esquina superior derecha.
+    val fernBase = Offset(w * 0.98f, h * 0.04f)
+    rotate(200f, pivot = fernBase) {
+        drawLine(lime.copy(alpha = 0.20f), fernBase, Offset(fernBase.x, fernBase.y - w * 0.30f), strokeWidth = 2f, cap = StrokeCap.Round)
+        for (i in 1..7) {
+            val t = i / 8f
+            val y = fernBase.y - w * 0.30f * t
+            val leaflet = w * 0.08f * (1f - t * 0.5f)
+            rotate(-30f, pivot = Offset(fernBase.x, y)) {
+                drawOval(lime.copy(alpha = 0.16f), topLeft = Offset(fernBase.x, y - leaflet * 0.18f), size = Size(leaflet, leaflet * 0.36f))
             }
-            .clip(RoundedCornerShape(10.dp))
-            .background(panel.copy(alpha = 0.6f + 0.4f * a))
-            .border(1.dp, line.copy(alpha = 0.4f + 0.6f * a), RoundedCornerShape(10.dp))
-            .padding(horizontal = 10.dp, vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(title, color = dim.copy(alpha = 0.4f + 0.6f * a), fontSize = 9.sp, fontFamily = mono, letterSpacing = 1.sp)
-        Spacer(Modifier.height(6.dp))
-        Text(value, color = white.copy(alpha = 0.25f + 0.75f * a), fontSize = 14.sp, fontFamily = mono, fontWeight = FontWeight.SemiBold)
+            rotate(30f, pivot = Offset(fernBase.x, y)) {
+                drawOval(lime.copy(alpha = 0.16f), topLeft = Offset(fernBase.x - leaflet, y - leaflet * 0.18f), size = Size(leaflet, leaflet * 0.36f))
+            }
+        }
+    }
+
+    // Enredadera que se enrosca con la carga, en el margen izquierdo (por
+    // encima del pie de texto) y sin longitud inicial.
+    val len = w * 0.34f * progress
+    val base = Offset(w * 0.04f, h * 0.90f)
+    if (len > 1f) {
+        val p1 = Offset(base.x + len * 0.35f, base.y - len * 0.20f)
+        val p2 = Offset(base.x - len * 0.05f, base.y - len * 0.60f)
+        val p3 = Offset(base.x + len * 0.40f, base.y - len)
+        var prev = base
+        val steps = 18
+        for (i in 1..steps) {
+            val t = i / steps.toFloat()
+            val u = 1f - t
+            val pt = Offset(
+                u * u * u * base.x + 3f * u * u * t * p1.x + 3f * u * t * t * p2.x + t * t * t * p3.x,
+                u * u * u * base.y + 3f * u * u * t * p1.y + 3f * u * t * t * p2.y + t * t * t * p3.y,
+            )
+            drawLine(leaf.copy(alpha = 0.20f), prev, pt, strokeWidth = 2f, cap = StrokeCap.Round)
+            prev = pt
+            if (i % 3 == 0) {
+                drawOval(leaf.copy(alpha = 0.16f), topLeft = Offset(pt.x - 6f, pt.y - 3f), size = Size(14f, 7f))
+            }
+        }
+    }
+
+    // Boil estático: pequeñas motas de polen deterministas.
+    for (i in 0..5) {
+        val x = w * (0.15f + 0.14f * i) + sin(i * 12.9898f) * 8f
+        val y = h * (0.55f + 0.08f * sin(i * 4.7f))
+        drawCircle(lime.copy(alpha = 0.10f), radius = 2.5f, center = Offset(x, y))
     }
 }

@@ -24,14 +24,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import mdv.chess.app.ui.theme.GlobalThemeId
-import mdv.chess.app.ui.theme.LocalGlobalThemeId
 import mdv.chess.app.ui.theme.MonoFamily
 
 /**
@@ -94,8 +92,7 @@ fun Mono(
 fun TacticalBackdrop(modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
     val dark = cs.background.luminance() < 0.4f
-    val botanical = LocalGlobalThemeId.current == GlobalThemeId.BOTANICAL
-    Canvas(modifier.fillMaxSize()) {
+    Canvas(modifier.fillMaxSize().graphicsLayer { }) {
         drawRect(cs.background)
         val w = size.width
         val h = size.height
@@ -147,48 +144,6 @@ fun TacticalBackdrop(modifier: Modifier = Modifier) {
         while (y < h) {
             drawLine(gridColor, Offset(0f, y), Offset(w, y), strokeWidth = 1f)
             y += step
-        }
-        // Hojas del tema Botánico: solo en los bordes y a baja opacidad para
-        // no competir con la legibilidad del texto.
-        if (botanical) {
-            drawBotanicalDecor(w, h, cs.primary, cs.secondary)
-        }
-    }
-}
-
-/** Ramas decorativas en las esquinas, pensadas como textura de fondo. */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBotanicalDecor(
-    w: Float,
-    h: Float,
-    green: Color,
-    lime: Color,
-) {
-    drawLeafSprig(Offset(w * 0.97f, h * 0.12f), len = w * 0.34f, angleDeg = 150f, color = green.copy(alpha = 0.10f))
-    drawLeafSprig(Offset(w * 0.03f, h * 0.86f), len = w * 0.40f, angleDeg = -15f, color = lime.copy(alpha = 0.12f))
-    drawLeafSprig(Offset(w * 0.92f, h * 0.80f), len = w * 0.24f, angleDeg = 120f, color = green.copy(alpha = 0.08f))
-}
-
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLeafSprig(
-    base: Offset,
-    len: Float,
-    angleDeg: Float,
-    color: Color,
-) {
-    rotate(angleDeg, pivot = base) {
-        drawLine(
-            color,
-            base,
-            Offset(base.x, base.y - len),
-            strokeWidth = (len * 0.018f).coerceAtLeast(1f),
-            cap = androidx.compose.ui.graphics.StrokeCap.Round,
-        )
-        val leaves = 6
-        for (i in 1..leaves) {
-            val t = i / (leaves + 1f)
-            val y = base.y - len * t
-            val leaf = len * 0.26f * (1f - t * 0.45f)
-            drawOval(color, topLeft = Offset(base.x - leaf, y - leaf * 0.30f), size = Size(leaf, leaf * 0.55f))
-            drawOval(color, topLeft = Offset(base.x, y - leaf * 0.22f), size = Size(leaf * 0.9f, leaf * 0.45f))
         }
     }
 }

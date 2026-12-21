@@ -73,6 +73,7 @@ fun ChessBoard(
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(10.dp)
     val context = LocalContext.current
+    val botanical = mdv.chess.app.ui.theme.LocalGlobalThemeId.current == mdv.chess.app.ui.theme.GlobalThemeId.BOTANICAL
     // Respeta "Escala de animación" del sistema (0 = sin animaciones).
     val animatorScale = remember(context) {
         android.provider.Settings.Global.getFloat(
@@ -476,5 +477,8 @@ fun ChessBoard(
             }
             drawPath(path, color)
         }
+
+        // Enredadera del tema Botánico: decoración de esquina sobre el tablero.
+        if (botanical) drawBoardVine(cs.primary)
     }
 }
