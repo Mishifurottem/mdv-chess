@@ -15,11 +15,13 @@ Leyenda: `PLANNED` · `IMPLEMENTED` · `VERIFIED` · `PARTIAL` · `BLOCKED` · `
 | 1 / 1 | Estabilización de motores | PARTIAL | Sin cambios destructivos; motores reales caracterizados en REPO_AUDIT |
 | 1 / 2 | `HybridEngineCoordinator` + árbitro WDL + cancelación | VERIFIED | `engine/hybrid/`: 2 hilos dedicados, presupuesto 60/40, extensión única (+35 %) probada, degradación limpia |
 | 1 / 3 | Benchmarks y tests de motor | VERIFIED | 17 tests de motor (4 clases), integración real y benchmark por presupuesto (200/800 ms) con salida en el informe de tests |
-| 2 | Room, `CoreReadOnlyPort`, `PatternAnalyzer`, sondas | PARTIAL | Room 2.7.1 + KSP2 integrados: 10 entidades CORE/CHARACTERS con índices y FKs, esquema v1 exportado, puerto de solo lectura, importación no destructiva e idempotente desde `.mdvlib` y `SharedPreferences`; 132 tests en verde (4 de BD real bajo Robolectric) y Kover 20.08 % de líneas. Personajes solo esquema: falta su lógica |
+| 2 | Room, `CoreReadOnlyPort`, `PatternAnalyzer`, sondas y respaldo SAF | PARTIAL | Room 2.7.1 + KSP2: 10 entidades CORE/CHARACTERS, esquema v2 con migración 1→2, puerto de solo lectura, importación heredada no destructiva, respaldo/restauración SAF transaccional (ZIP+JSON, checksums, límites anti zip-bomb/zip-slip, modos completo/selectivo, versión de esquema). 164 tests en verde (Robolectric con SQLite real). Personajes solo esquema: falta su lógica (Sprint 3) |
 | 3 | Personalidades, emociones, eventos, jefe secreto | PLANNED | Pendiente |
 | 4 | Multimedia, SAF, privacidad, cierre CI | PLANNED | Pendiente |
 
-**Gate Sprint 1:** CUMPLIDO con salvedades (2026-12-20): build verde, 105 tests, extensión táctica conectada, stress real y benchmark reproducible. Salvedad: Rusha no es interrumpible dentro de su búsqueda (se degrada y se descarta su resultado); WDL sin calibrar (`DEFAULT_TUNABLE`).
+**Gate Sprint 1:** CUMPLIDO con salvedades (2026-12-20): build verde, extensión táctica conectada, stress real y benchmark reproducible; las suites de motor (`HybridEngineTest`, `HybridEngineIntegrationTest`, `MdvSearchTest`, `UciProtocolTest`, `UciEngineClientTest`) siguen en verde en la ejecución actual. Las suites con nombres del plan (`ParallelSearchTest`, `EngineConcurrencyTest`, …) no existen como clases separadas: sus casos están cubiertos dentro de las clases reales (paralelismo, cancelación, fallback, presupuesto, normalización WDL, fusión de candidatos). Salvedad: Rusha no es interrumpible dentro de su búsqueda (se degrada y se descarta su resultado); WDL sin calibrar (`DEFAULT_TUNABLE`).
+
+**Nota de capturas:** las imágenes de `capturas/` son de `0.3.0-alpha`; falta regenerarlas con `v12-beta` (pendiente de cierre).
 
 ## Requisitos críticos
 
@@ -30,9 +32,21 @@ Leyenda: `PLANNED` · `IMPLEMENTED` · `VERIFIED` · `PARTIAL` · `BLOCKED` · `
 | HYB-03 | Árbitro táctico no circular | VERIFIED | Prioridad lexicográfica, WDL normalizado, mate dominante y evitación de mate en 1 probadas; calibración pendiente (`DEFAULT_TUNABLE`) |
 | PRIV-01 | Permisos/backup/16 KB sobre binario final | PARTIAL | APK actual sin `INTERNET` y `allowBackup=false`; 16 KB verificado en `.so` de AndroidX; AAB no existe |
 | PRIV-02 | Licencia verificable por recurso | PARTIAL | 7 gatos CC0/PDM registrados; WhatsApp y WAV `BLOCKED` |
-| DB-01 | Aislamiento CORE/CHARACTERS | PARTIAL | Una BD Room con separación lógica; CORE solo se lee por `CoreReadOnlyPort` y la escritura vive en `CoreImportDao` (INSERT IGNORE, sin update/delete). Falta conectar la UI |
+| DB-01 | Aislamiento CORE/CHARACTERS | PARTIAL | Una BD Room con separación lógica; CORE solo se lee por `CoreReadOnlyPort` (lista blanca verificada en `DatabaseIsolationTest`) y la escritura vive en `CoreImportDao`/`BackupRestoreDao` (sin update/delete fuera de la restauración). Falta conectar la UI |
 | DB-02 | Exclusión de sondas | VERIFIED | Esquema con `is_probe`, `has_probe` y `probe_triggered_at_ply`; las consultas base excluyen `is_probe = 1` y las de sonda son explícitas; reglas `ProbePolicy` y exclusión en BD real probadas |
-| DB-03 | Importación SAF transaccional | PLANNED | |
+| DB-03 | Importación SAF transaccional | VERIFIED | ZIP+JSON con checksums; límites anti zip-bomb/zip-slip; versión de esquema (igual/menor/mayor); restauración en una transacción con rollback; modos completo/selectivo; `SafBackupServiceTest`, `BackupArchiveTest`, `BackupCodecTest` |
+
+**Gate Sprint 2:** CUMPLIDO (2026-12-20). Equivalencia de nombres del plan con las suites reales:
+
+| Nombre del plan | Prueba real |
+|---|---|
+| `LearningIsolationTest`, `CatMemoryIsolationTest`, `CatResetIsolationTest` | `DatabaseIsolationTest` (puerto sin escrituras; `SET NULL` en CORE y `CASCADE` en satélites) |
+| `PatternConfidenceTest` | `LearningCoreTest` (niveles UNKNOWN/PROVISIONAL/CONFIRMED) |
+| `ProbeValidationTest` | `MdvDatabaseTest` (exclusión de sondas) + `LearningCoreTest` (`ProbePolicy`) |
+| `LearningPersistenceTest` | `MdvDatabaseTest` + `LegacyMigrationTest` |
+| `DatabaseMigrationTest` | caso v1→v2 dentro de `SafBackupServiceTest` (esquema antiguo desde `app/schemas/`, migrado en temporal) |
+| `DatabaseIntegrityTest` | `BackupCodecTest` (FK, unicidad, conteos) + `MdvDatabaseTest` |
+| `BackupRestoreTest` | `SafBackupServiceTest` (ida y vuelta, rollback, selectivo, versión futura, JSON corrupto) |
 
 ## Límites conocidos
 

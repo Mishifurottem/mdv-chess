@@ -65,9 +65,9 @@ Todo queda en el almacenamiento privado de la app
 ## Respaldo, exportación y continuidad
 
 - `allowBackup=false`: Android no respalda ni transfiere los datos de la app.
-- Exportación actual: por elemento de biblioteca (texto PGN/FEN) e importación de PGN/FEN o texto pegado. Ajustes y estadísticas **no** se exportan.
+- Exportación actual: por elemento de biblioteca (texto PGN/FEN) e importación de PGN/FEN o texto pegado. Respaldo de la base local (ZIP+JSON) desde Ajustes → Datos: completo o solo personajes. Ajustes y biblioteca de archivos **no** entran todavía en ese respaldo.
 - Riesgo: desinstalar, cambiar de firma de APK o cambiar de dispositivo borra biblioteca, estadísticas y ajustes.
-- Diseño recomendado (no implementado): un único archivo de respaldo versionado (JSON/ZIP) con ajustes + estadísticas + biblioteca, exportación/importación por el selector del sistema y cifrado opcional con contraseña. Nunca subida automática.
+- Diseño recomendado (parcial): respaldo único versionado de ajustes + estadísticas + biblioteca, por el selector del sistema y con cifrado opcional con contraseña. Implementado por ahora el de la BD Room; pendiente el de `SharedPreferences` y `library/`. Nunca subida automática.
 
 ## Qué NO se recolecta
 

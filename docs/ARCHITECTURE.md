@@ -59,6 +59,24 @@ esquema exportado en `app/schemas/`):
 - Todavía no está conectada al arranque ni a la UI: se integrará cuando sus
   pruebas de migración estén completas.
 
+### Respaldo SAF (ZIP + JSON)
+
+Implementado en `data/db/backup/`:
+
+- Contenedor ZIP con `manifest.json`, `database/*.json`, `characters/*.json` y
+  `checksums.sha256` (SHA-256 de cada entrada). Sin assets de solo lectura.
+- Modos `full` (CORE + CHARACTERS) y `characters` (solo personajes/memorias).
+  La restauración selectiva no borra personajes ni dispara `SET NULL` en CORE.
+- Defensa anti zip-slip (nombres de entrada en lista blanca fija; nunca se
+  escribe una entrada en disco por su nombre) y anti zip-bomb
+  (`SAF_MAX_ENTRIES`, `SAF_MAX_UNCOMPRESSED_MB`, `SAF_MAX_COMPRESSION_RATIO`).
+- `room_schema_version`: igual → restauración directa; menor → se migra en una
+  BD temporal desde el esquema exportado y solo después se aplica; mayor →
+  rechazo sin tocar la BD real.
+- La aplicación en la BD real es una única transacción con `ABORT`: cualquier
+  error revierte por completo (incluidos los borrados previos).
+- Entrada de usuario: Ajustes → Datos → Exportar/Importar respaldo (SAF).
+
 ## Integración no destructiva
 
 1. Añadir los subsistemas nuevos junto a `EngineManager` (que conserva el camino

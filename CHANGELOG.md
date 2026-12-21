@@ -17,6 +17,9 @@ Todos los cambios notables de MDV Chess. Formato basado en
 - Tarea `:app:sha256Release` para generar el `.sha256` del APK release.
 - Textos OFL reales de Orbitron, VT323, Cinzel y Fredoka en `assets/licenses/`.
 - Room 2.7.1 + KSP2: esquema CORE/CHARACTERS (10 entidades con índices y claves foráneas, v1 exportado en `app/schemas/`), `CoreReadOnlyPort` de solo lectura e importación idempotente y no destructiva de `.mdvlib` y `SharedPreferences`; pruebas de BD real en JVM con Robolectric (132 tests en total).
+- Migración única al arranque de los datos actuales a Room, en segundo plano y con respaldo local previo; la marca de completada solo se escribe tras importar bien.
+- Respaldo y restauración de la base local por el selector del sistema (SAF): ZIP+JSON con `checksums.sha256`, límites anti zip-bomb/zip-slip, modos completo/personajes, restauración transaccional con rollback y migración de respaldos antiguos en una BD temporal.
+- Esquema Room v2 con índices compuestos y migración `1→2` probada.
 
 ### Fixed
 

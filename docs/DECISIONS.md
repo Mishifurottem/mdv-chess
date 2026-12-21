@@ -86,3 +86,22 @@ smoke test ya pasó.
 ## D-011 · Invariantes de privacidad
 **ACEPTADA.** Sin `INTERNET`, telemetría, cuentas ni servidores. Cualquier
 cambio que los introduzca se rechaza.
+
+## D-012 · Respaldo SAF (ZIP + JSON)
+**ACEPTADA.** El respaldo de la BD local se exporta/importa por el selector del
+sistema (`ACTION_CREATE_DOCUMENT` / `ACTION_OPEN_DOCUMENT`), sin red.
+- Contenedor ZIP con `manifest.json`, `database/*.json`, `characters/*.json` y
+  `checksums.sha256`. Se excluyen assets de solo lectura.
+- Modos `full` y `characters`; la restauración selectiva no borra personajes
+  (un `DELETE` dispararía `SET NULL` en CORE): actualiza o inserta y reemplaza
+  solo los satélites de los personajes respaldados.
+- Entradas en lista blanca fija (anti zip-slip; nunca se extraen a disco por
+  nombre) y límites `SAF_MAX_ENTRIES=500`, `SAF_MAX_UNCOMPRESSED_MB=64`,
+  `SAF_MAX_COMPRESSION_RATIO=20` (anti zip-bomb), con corte durante la lectura.
+- `room_schema_version`: igual → restaurar; menor → crear el esquema antiguo
+  desde `app/schemas/` en una BD temporal, migrar allí con las migraciones Room
+  y solo después aplicar; mayor → rechazar sin abrir la BD real.
+- La aplicación es una única transacción con `ABORT`: los borrados previos
+  también se revierten si algo falla.
+- Motivo de JSON por tabla: auditable a mano, independiente del orden binario
+  de SQLite y restaurable por partes; los checksums detectan manipulación.
