@@ -33,11 +33,20 @@ import kotlin.math.sin
  * sentidos. El diseño de cada planta vive en [drawPlant]: es el punto de
  * extensión para cambiar formas y composición.
  */
-enum class PlantKind { MONSTERA, FERN, VINE, SUCCULENT, BONSAI }
+enum class PlantKind { MONSTERA, FERN, VINE, MOSS, SANSEVIERIA }
 
-/** Asignación estable módulo → planta (sin azar: nunca "se regenera"). */
-fun plantForSection(section: Int): PlantKind =
-    PlantKind.entries[Math.floorMod(section, PlantKind.entries.size)]
+/**
+ * Asignación estable módulo → planta protagonista (sin azar: nunca "se
+ * regenera"). Las cuatro familias de decoración (hiedra, helecho, musgo y
+ * sansevieria) acompañan el marco de todas las páginas.
+ */
+fun plantForSection(section: Int): PlantKind = when (Math.floorMod(section, 5)) {
+    0 -> PlantKind.MONSTERA
+    1 -> PlantKind.FERN
+    2 -> PlantKind.VINE
+    3 -> PlantKind.SANSEVIERIA
+    else -> PlantKind.MOSS
+}
 
 /**
  * Decoración botánica de una página de la cinta. Se dibuja detrás del contenido
@@ -106,7 +115,6 @@ private fun DrawScope.drawPlant(
     lime: Color,
     ink: Color,
 ) {
-    if (growth <= 0.02f) return
     val w = size.width
     val h = size.height
     val g = growth
@@ -115,27 +123,67 @@ private fun DrawScope.drawPlant(
     val kind = plantForSection(section)
     val corners = listOf(0.04f to 0.97f, 0.96f to 0.06f, 0.96f to 0.97f, 0.04f to 0.06f)
     val (mx, my) = corners[Math.floorMod(section, corners.size)]
-    val (sx, sy) = corners[Math.floorMod(section + 2, corners.size)]
 
     val main = Offset(w * mx, h * my)
-    val second = Offset(w * sx, h * sy)
+    val frameColor = green.copy(alpha = 0.15f)
+    val mossColor = lime.copy(alpha = 0.12f)
+
+    // Marco de la interfaz: siempre presente, no se borra al deslizar. La
+    // enredadera cruza de borde a borde con anclajes fijos, así que continúa
+    // de un módulo al siguiente.
+    val vineMid = drawConnectorVine(1f, section, w, h, frameColor)
+    drawIvyRun(
+        base = Offset(w * 0.012f, h * (0.15f + 0.03f * (section % 3))),
+        len = h * 0.26f,
+        growth = 1f,
+        downward = true,
+        color = frameColor,
+    )
+    drawIvyRun(
+        base = Offset(w * 0.988f, h * (0.58f + 0.04f * (section % 2))),
+        len = h * 0.21f,
+        growth = 1f,
+        downward = false,
+        color = frameColor,
+    )
+    drawMoss(Offset(w * 0.30f, h * 0.995f), w * 0.30f, 1f, mossColor)
+    drawMoss(Offset(w * 0.74f, h * 0.995f), w * 0.26f, 1f, mossColor)
+    drawLine(
+        mossColor.copy(alpha = mossColor.alpha * 0.8f),
+        Offset(w * 0.30f, h * 0.992f),
+        Offset(w * 0.74f, h * 0.992f),
+        strokeWidth = 1.5f,
+    )
+    // Colgantes desde el borde superior y tréboles sueltos.
+    drawHangingVine(Offset(w * 0.20f, 0f), h * 0.11f, frameColor)
+    drawHangingVine(Offset(w * 0.84f, 0f), h * 0.08f, frameColor)
+    drawClover(Offset(w * 0.08f, h * 0.92f), w * 0.022f, mossColor)
+    drawClover(Offset(w * 0.93f, h * 0.10f), w * 0.018f, mossColor)
+
+    if (g <= 0.02f) return
     val fade = 0.35f + 0.65f * g
     val leafColor = green.copy(alpha = 0.24f * fade)
-    val sprigColor = lime.copy(alpha = 0.18f * fade)
+
+    // Rama que conecta la enredadera con la planta protagonista del módulo.
+    if (vineMid != Offset.Unspecified) {
+        drawConnectingBranch(
+            from = vineMid,
+            to = main,
+            growth = ((g - 0.40f) / 0.60f).coerceIn(0f, 1f),
+            color = leafColor.copy(alpha = leafColor.alpha * 0.8f),
+        )
+    }
 
     rotate(boil, pivot = main) {
         when (kind) {
             PlantKind.MONSTERA -> drawMonstera(main, w * 0.20f, g, leafColor)
             PlantKind.FERN -> drawFern(main, w * 0.22f, g, leafColor)
-            PlantKind.VINE -> drawVine(main, w * 0.30f, h * 0.30f, g, leafColor)
-            PlantKind.SUCCULENT -> drawSucculent(main, w * 0.10f, g, leafColor)
-            PlantKind.BONSAI -> drawBonsai(main, w * 0.16f, g, leafColor)
+            PlantKind.VINE -> drawVine(main, w * 0.26f, h * 0.24f, g, leafColor)
+            PlantKind.MOSS -> drawMoss(main, w * 0.22f, g, leafColor)
+            PlantKind.SANSEVIERIA -> drawSansevieria(main, w * 0.15f, g, leafColor)
         }
     }
-    // La rama secundaria brota después de la principal.
-    if (g > 0.35f) {
-        drawSprig(second, w * 0.14f, (g - 0.35f) / 0.65f, if (my > 0.5f) -25f else 205f, sprigColor)
-    }
+
     // El gato acompaña la planta ya crecida, siempre menor que ella.
     if (g > 0.72f) {
         val catP = (g - 0.72f) / 0.28f
@@ -241,68 +289,162 @@ private fun cubicPoint(p0: Offset, p1: Offset, p2: Offset, p3: Offset, t: Float)
     )
 }
 
-/** Suculenta que abre sus anillos de hojas por etapas. */
-private fun DrawScope.drawSucculent(center: Offset, radius: Float, growth: Float, color: Color) {
-    if (radius < 1f || growth <= 0f) return
-    val rings = (growth * 3f).toInt().coerceIn(1, 3)
-    for (ring in 0 until rings) {
-        val r = radius * (1f - ring * 0.25f)
-        val petals = 6 + ring * 2
-        val ringGrowth = ((growth * 3f) - ring).coerceIn(0f, 1f)
-        for (i in 0 until petals) {
-            val angle = i * (360f / petals) + ring * 15f
-            rotate(angle, pivot = center) {
-                drawOval(
-                    color.copy(alpha = color.alpha * (0.75f + ring * 0.1f)),
-                    topLeft = Offset(center.x - r * 0.18f, center.y - r * ringGrowth),
-                    size = Size(r * 0.36f, r * ringGrowth),
-                )
-            }
+/**
+ * Enredadera transversal con anclajes fijos en los bordes de la página: como
+ * todos los módulos entran y salen a la misma altura, al deslizar la planta
+ * continúa de una sección a la siguiente. Devuelve un punto medio para enlazar
+ * la rama de la planta protagonista.
+ */
+private fun DrawScope.drawConnectorVine(
+    growth: Float,
+    section: Int,
+    w: Float,
+    h: Float,
+    color: Color,
+): Offset {
+    if (growth <= 0f) return Offset.Unspecified
+    val start = Offset(0f, h * 0.62f)
+    val end = Offset(w, h * 0.38f)
+    val c1 = Offset(w * 0.30f, h * (0.52f + 0.05f * sin(section * 2.1f)))
+    val c2 = Offset(w * 0.70f, h * (0.30f + 0.05f * sin(section * 1.7f)))
+    var prev = start
+    var mid = Offset.Unspecified
+    val steps = 28
+    for (i in 1..steps) {
+        val t = i / steps.toFloat()
+        if (t > growth) break
+        val pt = cubicPoint(start, c1, c2, end, t)
+        drawLine(color, prev, pt, strokeWidth = (w * 0.004f).coerceAtLeast(1f), cap = StrokeCap.Round)
+        prev = pt
+        if (i == steps / 2) mid = pt
+        if (i % 3 == 0) {
+            val side = if (i % 6 == 0) 1f else -1f
+            drawOval(
+                color.copy(alpha = color.alpha * 0.9f),
+                topLeft = Offset(pt.x - w * 0.009f, pt.y - w * 0.004f + side * w * 0.005f),
+                size = Size(w * 0.018f, w * 0.009f),
+            )
+        }
+    }
+    return mid
+}
+
+/** Rama curva que enlaza la enredadera con la planta del módulo. */
+private fun DrawScope.drawConnectingBranch(from: Offset, to: Offset, growth: Float, color: Color) {
+    if (growth <= 0f) return
+    val control = Offset((from.x + to.x) / 2f + 20f, (from.y + to.y) / 2f - 30f)
+    var prev = from
+    val steps = 14
+    for (i in 1..steps) {
+        val t = i / steps.toFloat()
+        if (t > growth) break
+        val u = 1f - t
+        val pt = Offset(
+            u * u * from.x + 2f * u * t * control.x + t * t * to.x,
+            u * u * from.y + 2f * u * t * control.y + t * t * to.y,
+        )
+        drawLine(color, prev, pt, strokeWidth = 1.5f, cap = StrokeCap.Round)
+        prev = pt
+        if (i % 4 == 0) {
+            drawOval(color, topLeft = Offset(pt.x - 5f, pt.y - 2f), size = Size(10f, 5f))
         }
     }
 }
 
-/** Bonsái que crece: tronco y copa se desarrollan con el progreso. */
-private fun DrawScope.drawBonsai(base: Offset, len: Float, growth: Float, color: Color) {
+/** Suculenta que abre sus anillos de hojas por etapas. */
+/**
+ * Musgo/liquen como textura de base: matas irregulares con contorno marcado
+ * (puntos más densos arriba) para que no se lea como una mancha.
+ */
+private fun DrawScope.drawMoss(base: Offset, width: Float, growth: Float, color: Color) {
+    if (width < 1f || growth <= 0f) return
+    val clumps = 10
+    for (i in 0 until clumps) {
+        val t = i / (clumps - 1f)
+        if (t > growth) break
+        val x = base.x - width / 2f + width * t
+        val r = width * 0.035f * (0.6f + 0.5f * sin(i * 7.3f))
+        drawOval(color, topLeft = Offset(x - r, base.y - r * 1.2f), size = Size(r * 2f, r * 1.2f))
+        drawCircle(color.copy(alpha = color.alpha * 1.4f), r * 0.45f, Offset(x + r * 0.4f, base.y - r * 1.5f))
+    }
+}
+
+/** Hiedra de hoja chica: tallo lateral con hojas alternas, tramo corto. */
+private fun DrawScope.drawIvyRun(base: Offset, len: Float, growth: Float, downward: Boolean, color: Color) {
     if (len < 1f || growth <= 0f) return
-    val trunkHeight = len * 0.95f * growth
-    val trunk = Path().apply {
-        moveTo(base.x, base.y)
-        cubicTo(
-            base.x - len * 0.10f, base.y - trunkHeight * 0.47f,
-            base.x + len * 0.25f, base.y - trunkHeight * 0.58f,
-            base.x + len * 0.18f, base.y - trunkHeight,
+    val dir = if (downward) 1f else -1f
+    val grown = len * growth
+    drawLine(color, base, Offset(base.x, base.y + dir * grown), strokeWidth = 1.5f)
+    val leaves = 8
+    for (i in 1..leaves) {
+        val t = i / (leaves + 1f)
+        if (t > growth) break
+        val y = base.y + dir * len * t
+        val side = if (i % 2 == 0) 1f else -1f
+        val leaf = len * 0.10f * (1f - t * 0.35f)
+        drawOval(
+            color,
+            topLeft = Offset(base.x + side * (leaf * 0.15f) - leaf * 0.5f, y - leaf * 0.30f),
+            size = Size(leaf, leaf * 0.55f),
         )
     }
-    drawPath(trunk, color, style = Stroke(width = (len * 0.06f).coerceAtLeast(1f), cap = StrokeCap.Round))
-    if (growth < 0.5f) return
-    val canopy = (growth - 0.5f) / 0.5f
-    drawOval(
-        color.copy(alpha = color.alpha * 0.85f),
-        topLeft = Offset(base.x - len * 0.22f, base.y - trunkHeight - len * 0.12f * canopy),
-        size = Size(len * 0.52f * canopy, len * 0.24f * canopy),
-    )
-    drawOval(
-        color.copy(alpha = color.alpha * 0.7f),
-        topLeft = Offset(base.x + len * 0.02f, base.y - len * 0.82f * growth - len * 0.09f * canopy),
-        size = Size(len * 0.38f * canopy, len * 0.18f * canopy),
-    )
 }
 
-/** Rama de hojas alternas; se revela hoja a hoja con [growth]. */
-private fun DrawScope.drawSprig(base: Offset, len: Float, growth: Float, angleDeg: Float, color: Color) {
-    if (len < 1f || growth <= 0f) return
-    rotate(angleDeg, pivot = base) {
-        drawLine(color, base, Offset(base.x, base.y - len * growth), strokeWidth = (len * 0.02f).coerceAtLeast(1f), cap = StrokeCap.Round)
-        val leaves = 5
-        for (i in 1..leaves) {
-            val t = i / (leaves + 1f)
-            if (t > growth) break
-            val y = base.y - len * t
-            val leaf = len * 0.28f * (1f - t * 0.4f)
-            drawOval(color, topLeft = Offset(base.x - leaf, y - leaf * 0.28f), size = Size(leaf, leaf * 0.5f))
-            drawOval(color, topLeft = Offset(base.x, y - leaf * 0.2f), size = Size(leaf * 0.9f, leaf * 0.42f))
+/** Liana corta colgando del borde superior. */
+private fun DrawScope.drawHangingVine(base: Offset, len: Float, color: Color) {
+    if (len < 1f) return
+    val end = Offset(base.x + len * 0.18f, base.y + len)
+    val stem = Path().apply {
+        moveTo(base.x, base.y)
+        quadraticBezierTo(base.x - len * 0.22f, base.y + len * 0.55f, end.x, end.y)
+    }
+    drawPath(stem, color, style = Stroke(width = 1.5f))
+    for (i in 1..4) {
+        val t = i / 5f
+        val u = 1f - t
+        val x = u * u * base.x + 2f * u * t * (base.x - len * 0.22f) + t * t * end.x
+        val y = u * u * base.y + 2f * u * t * (base.y + len * 0.55f) + t * t * end.y
+        val leaf = len * 0.16f
+        drawOval(color, topLeft = Offset(x - leaf * 0.5f, y - leaf * 0.2f), size = Size(leaf, leaf * 0.42f))
+    }
+}
+
+/** Trébol de tres hojas. */
+private fun DrawScope.drawClover(center: Offset, r: Float, color: Color) {
+    if (r < 1f) return
+    drawLine(color, Offset(center.x, center.y + r * 0.2f), Offset(center.x, center.y + r * 1.1f), strokeWidth = 1f)
+    for (i in 0..2) {
+        rotate(i * 120f, pivot = center) {
+            drawOval(color, topLeft = Offset(center.x - r * 0.45f, center.y - r), size = Size(r * 0.9f, r * 0.95f))
         }
+    }
+}
+
+/** Sansevieria: pocas hojas verticales, geometría mínima y punta afilada. */
+private fun DrawScope.drawSansevieria(base: Offset, len: Float, growth: Float, color: Color) {
+    if (len < 1f || growth <= 0f) return
+    val blades = listOf(0.95f to -1.2f, 0.70f to 0.8f, 0.82f to -0.3f, 0.55f to 1.4f)
+    blades.forEachIndexed { i, (factor, lean) ->
+        val bladeLen = len * factor * growth
+        if (bladeLen < 2f) return@forEachIndexed
+        val halfWidth = len * 0.035f
+        val rootX = base.x + (i - 1.5f) * halfWidth * 1.6f
+        val tip = Offset(rootX + lean * bladeLen * 0.16f, base.y - bladeLen)
+        val blade = Path().apply {
+            moveTo(rootX - halfWidth, base.y)
+            cubicTo(
+                rootX - halfWidth * 1.2f, base.y - bladeLen * 0.55f,
+                tip.x - halfWidth * 0.5f, tip.y + bladeLen * 0.20f,
+                tip.x, tip.y,
+            )
+            cubicTo(
+                tip.x + halfWidth * 0.5f, tip.y + bladeLen * 0.20f,
+                rootX + halfWidth * 1.2f, base.y - bladeLen * 0.55f,
+                rootX + halfWidth, base.y,
+            )
+            close()
+        }
+        drawPath(blade, color.copy(alpha = color.alpha * (0.75f + 0.1f * i)))
     }
 }
 
