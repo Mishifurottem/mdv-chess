@@ -58,6 +58,11 @@ Leyenda: `PLANNED` · `IMPLEMENTED` · `VERIFIED` · `PARTIAL` · `BLOCKED` · `
 | Cat Event Director (3 compuertas) | VERIFIED | `CatEventDirectorTest`: máx. 2/semana, máx. 2 en cola, progreso, variedad, sin campos de compra |
 | Jefe secreto | VERIFIED | `SecretBossTest`: nunca en primera sesión, umbrales, ya derrotado, fuera del roster |
 | Persistencia CHARACTERS | VERIFIED | `CatStateRepositoryTest`: siembra idempotente, perillas, ánimo, memoria y CORE intacto |
+| Auto-auditoría del motor | VERIFIED | `SearchAuditTest`: saltos anómalos entre profundidades y cambio de mate a partir de las iteraciones reales que ya emite `MdvSearch` |
+| Agrupación de puntos ciegos | VERIFIED | `BlindSpotClustererTest`: similitud Jaccard, umbral único, familias con id estable |
+| Patrones del jugador | VERIFIED | `PlayerPatternsTest`: aperturas repetidas, motivos de error, respuesta a amenazas con `PatternAnalyzer` |
+| Ajuste de gatos por patrones | VERIFIED | `CatPatternAdapterTest`: solo lectura, acotado y respetando el suelo táctico |
+| Roster visual (rectángulos + humor) | IMPLEMENTED | `CatsSection`: 11 tarjetas con color por emoción y persistencia del ánimo; comprobado en Z2464N (Rulo pasó de Feliz a Emocionado al tocar) |
 | Integración en partida y pantallas | PLANNED | Pendiente (la orden prohíbe cambios de interfaz) |
 
 ## Límites conocidos

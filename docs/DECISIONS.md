@@ -130,6 +130,21 @@ CHARACTERS; sin cambios de interfaz en esta orden.
   (`SECRET_BOSS_MIN_SESSIONS=2`) y requiere 25 partidas válidas, racha 5 y
   ACPL ≤ 45. No forma parte del roster visible.
 
+## D-013b · Auto-auditoría, agrupación difusa y patrones del jugador
+**ACEPTADA.** Todo el procesamiento es local y puro Kotlin:
+- La auditoría consume las iteraciones que el motor **ya** emite
+  (`SearchInfo`: profundidad, score/mate, mejor jugada); no cambia la búsqueda.
+  Un salto ≥ `AUDIT_MIN_DELTA_CP` entre profundidades consecutivas o un cambio
+  de mate es una anomalía (señal de efecto horizonte).
+- Las anomalías se agrupan por similitud de Jaccard de rasgos discretizados
+  (profundidad, magnitud del salto, dirección, cambio de jugada, fase). Sin
+  clasificación manual: un umbral
+  (`BLIND_SPOT_SIMILARITY_THRESHOLD`) decide familia nueva o variante.
+- Los patrones del jugador (aperturas repetidas, motivos de error y respuesta a
+  amenazas) reutilizan `PatternAnalyzer` para la confianza.
+- Los gatos los consumen en solo lectura (`CatPatternAdapter` recibe una
+  instantánea inmutable y devuelve ajustes acotados); nunca escriben CORE.
+
 ## D-014 · Privacidad centralizada y multimedia degradada
 **ACEPTADA.**
 - `PrivacyController` es la única fuente del estado de privacidad (red,
