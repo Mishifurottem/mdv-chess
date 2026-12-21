@@ -71,6 +71,13 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **Resultado:** APROBAR CON CAMBIOS. Fase 0 autorizada para corregir 3 defectos medios y 7 bajos del prototipo; el plan de caracterización se recorta y se revisa de nuevo antes de codificar.
 - **Evidencia:** `QA_PLAN_CARACTER.md`.
 
+### F10 · Fase 0: correcciones base autorizadas por QA
+
+#### F10.1 · Lógica determinista del presupuesto y enlaces (Ingeniería Compose)
+- **Plan:** corregir el mapeo invertido de `preblurSidePx`, el desborde de `staggerDelayMs` y la rama muerta de `CamadaPatternLink`; actualizar los tests afectados.
+- **Hecho:** el bucket alto ahora produce un bitmap más pequeño (más blur); el stagger usa `Long` y se corta en 350 ms también con `Int.MAX_VALUE`; se eliminó la condición imposible `opportunities == 0` dentro de un guard `> 0`.
+- **Evidencia:** tests de la camada en verde; suite completa 330 tests, 0 fallos, 1 saltado; `assembleDebug` y `assembleRelease` en verde.
+
 ## Cierre
 
 - [x] Suite completa en verde.

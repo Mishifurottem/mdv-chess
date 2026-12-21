@@ -136,7 +136,9 @@ object CamadaMotion {
     }
 
     fun staggerDelayMs(index: Int): Int =
-        (index.coerceAtLeast(0) * STAGGER_STEP_MS).coerceAtMost(STAGGER_CAP_MS)
+        (index.coerceAtLeast(0).toLong() * STAGGER_STEP_MS)
+            .coerceAtMost(STAGGER_CAP_MS.toLong())
+            .toInt()
 
     /**
      * Bucket 1..buckets del blur del teaser. Más partidas dentro del ciclo =
@@ -157,8 +159,11 @@ object CamadaMotion {
 
     /** Lado del bitmap preblureado: menos lado = más blur al escalar. */
     fun preblurSidePx(bucket: Int, buckets: Int = 4): Int {
+        require(buckets >= 1) { "buckets debe ser >= 1" }
         val clamped = bucket.coerceIn(1, buckets)
-        return 32 + 16 * clamped
+        // Bucket 1 = más cerca = más detalle; bucket alto = más lejos = bitmap
+        // más pequeño (y por tanto más difuminado al escalar).
+        return 32 + 16 * (buckets - clamped + 1)
     }
 
     fun ambientSpecs(seed: Int, count: Int): List<ParticleSpec> {

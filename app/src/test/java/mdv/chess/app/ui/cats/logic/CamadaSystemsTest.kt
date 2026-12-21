@@ -2,6 +2,7 @@ package mdv.chess.app.ui.cats.logic
 
 import mdv.chess.app.ui.cats.model.CamadaBlurMode
 import mdv.chess.app.ui.cats.model.CamadaPerformanceTier
+import mdv.chess.app.ui.cats.model.CamadaStage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertThrows
@@ -96,7 +97,14 @@ class CamadaSystemsTest {
         assertEquals(0, CamadaMotion.staggerDelayMs(0))
         assertEquals(70, CamadaMotion.staggerDelayMs(1))
         assertEquals(CamadaMotion.STAGGER_CAP_MS, CamadaMotion.staggerDelayMs(10))
+        assertEquals(CamadaMotion.STAGGER_CAP_MS, CamadaMotion.staggerDelayMs(Int.MAX_VALUE))
         assertEquals(0, CamadaMotion.staggerDelayMs(-3))
+    }
+
+    @Test
+    fun `la silueta del teaser es mas tenue que la revelada`() {
+        assertEquals(0.24f, CamadaStage.TEASED.silhouetteInk, 0.0001f)
+        assertEquals(1f, CamadaStage.REVEALED.silhouetteInk, 0.0001f)
     }
 
     @Test
@@ -109,8 +117,7 @@ class CamadaSystemsTest {
     }
 
     @Test
-    fun `el bitmap preblureado crece con el bucket`() {
-        assertTrue(CamadaMotion.preblurSidePx(1) < CamadaMotion.preblurSidePx(4))
+    fun `el bitmap preblureado se acota por arriba`() {
         assertEquals(CamadaMotion.preblurSidePx(4), CamadaMotion.preblurSidePx(9))
     }
 
@@ -162,10 +169,12 @@ class CamadaSystemsTest {
     }
 
     @Test
-    fun `el lado del preblur se acota`() {
-        assertEquals(48, CamadaMotion.preblurSidePx(0))
-        assertEquals(48, CamadaMotion.preblurSidePx(1))
-        assertEquals(96, CamadaMotion.preblurSidePx(99))
+    fun `el lado del preblur se acota y decrece con el blur`() {
+        assertEquals(96, CamadaMotion.preblurSidePx(1))
+        assertEquals(48, CamadaMotion.preblurSidePx(4))
+        assertEquals(96, CamadaMotion.preblurSidePx(0))
+        assertEquals(48, CamadaMotion.preblurSidePx(99))
+        assertTrue(CamadaMotion.preblurSidePx(1) > CamadaMotion.preblurSidePx(4))
     }
 
     @Test

@@ -67,11 +67,9 @@ object CamadaPatternLink {
         if (threats.opportunities > 0) {
             val weight = weightOf(PatternAnalyzer.confidence(threats.opportunities))
             if (weight > 0f) {
-                // Sin oportunidades el promedio es neutro; con muestras, la
-                // debilidad real modula cuánto importa la empatía del gato.
-                val rate = if (threats.opportunities == 0) 0.5f else {
-                    threats.answered.toFloat() / threats.opportunities
-                }
+                // Ya hay oportunidades (> 0): la tasa real modula cuánto pesa
+                // la empatía del gato. Sin muestras no se llega aquí.
+                val rate = threats.answered.toFloat() / threats.opportunities
                 val weakness = (1f - rate).coerceIn(0f, 1f)
                 val care = 0.5f + 0.5f * (cat.knobs.empathy / 100f)
                 evidence += Evidence(

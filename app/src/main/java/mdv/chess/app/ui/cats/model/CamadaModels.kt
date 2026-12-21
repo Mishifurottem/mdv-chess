@@ -18,6 +18,17 @@ enum class CamadaStage {
     ;
 
     val isVisible: Boolean get() = this != SEALED
+
+    /**
+     * Alpha de tinta de la silueta. El teaser se dibuja muy tenue (22 %); el
+     * contenedor sellado aplica además su propia opacidad global.
+     */
+    val silhouetteInk: Float
+        get() = when (this) {
+            SEALED -> 1f
+            TEASED -> 0.24f
+            REVEALED -> 1f
+        }
 }
 
 /** Capas de dibujo, en orden de pintado (de abajo hacia arriba). */
