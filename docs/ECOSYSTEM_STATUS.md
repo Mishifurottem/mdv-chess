@@ -65,6 +65,8 @@ Leyenda: `PLANNED` · `IMPLEMENTED` · `VERIFIED` · `PARTIAL` · `BLOCKED` · `
 | Roster visual (rectángulos + humor) | IMPLEMENTED | `CatsSection`: 11 tarjetas con color por emoción y persistencia del ánimo; comprobado en Z2464N (Rulo pasó de Feliz a Emocionado al tocar) |
 | Integración en partida | IMPLEMENTED | `PlaySection`: el gato rival rota por partidas, modula profundidad/tiempo (con MultiPV y riesgo de error), la auditoría corre en vivo y sus hallazgos se registran; el ánimo se actualiza al terminar. Comprobado en Z2464N: “Contra Rulo”, respuesta del bot (`1. e4 Nf6`) sin crashes. La pestaña Gatos muestra los puntos ciegos agrupados |
 
+**Experimento local con Stockfish (no empaquetado):** `CatLearningExperimentTest` (se salta si no hay Stockfish). Con 24 partidas y apertura repetida: apertura CONFIRMED, 4 motivos de error CONFIRMED, respuesta a amenazas 22 % (340 muestras) y los 11 gatos con +1 de profundidad y peso táctico ≥ suelo+10. Stockfish es un oráculo de desarrollo: no entra al repo ni al APK.
+
 ## Límites conocidos
 
 - Núcleo de reglas en JAR sin fuente.
