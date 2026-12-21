@@ -33,6 +33,7 @@ android {
         targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     dependenciesInfo {
@@ -103,6 +104,10 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation(libs.robolectric)
     testImplementation(libs.androidxTestCore)
+
+    androidTestImplementation(libs.androidxTestCore)
+    androidTestImplementation(libs.androidxTestExtJunit)
+    androidTestImplementation(libs.androidxTestRunner)
 }
 
 // Room (KSP): esquemas exportados y versionados para poder auditar migraciones.
@@ -117,6 +122,9 @@ android.sourceSets.getByName("test").assets.srcDir("$projectDir/schemas")
 
 // Y en la app para poder migrar en temporal respaldos de esquemas antiguos.
 android.sourceSets.getByName("main").assets.srcDir("$projectDir/schemas")
+
+// La suite instrumentada también migra respaldos v1 en el dispositivo.
+android.sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
 
 // SBOM (CycloneDX): inventario de lo que realmente entra en el APK.
 // Generar con: ./gradlew :app:cyclonedxDirectBom
