@@ -44,3 +44,27 @@ copian también a `docs/agent-lessons.md`.
 - **Causa:** en Kotlin el literal es `Long` si no cabe en `Int`.
 - **Corrección:** `.toInt()` explícito en la constante.
 - **Regla:** los hex de 32 bits con el bit alto encendido se escriben con `.toInt()`.
+
+## 2026-12-21 — Un helper puro en un archivo con estado estático de Compose no se puede testear en JVM
+- **Síntoma:** `ExceptionInInitializerError` al llamar `portraitScale` desde un test JVM.
+- **Causa:** `CatPortraitKt` inicializa `PatchEarPath = Path()`; `Path` en la JVM sin Robolectric no existe.
+- **Corrección:** mover la geometría pura a `CatPortraitGeometry.kt`, sin imports de Compose Graphics.
+- **Regla:** la lógica que se prueba en JVM vive en archivos sin inicialización de tipos Android/Compose.
+
+## 2026-12-21 — Un test puede fijar la dirección equivocada
+- **Síntoma:** el test afirmaba que `preblurSidePx` crecía con el bucket; un bucket alto significa más blur y debe dar un bitmap más pequeño.
+- **Causa:** el test se escribió desde la implementación, no desde la semántica.
+- **Corrección:** invertir el mapeo y el test; añadir la monotonía explícita.
+- **Regla:** los tests de una escala deben afirmar su significado (“más blur = menos resolución”), no solo el valor actual.
+
+## 2026-12-21 — `remember` sin clave hereda estado al cambiar el sujeto
+- **Síntoma:** el héroe podía mostrar el progreso del gato anterior.
+- **Causa:** `Animatable` recordado sin `revealKey`.
+- **Corrección:** `remember(revealKey)` y snap del ojo al iniciar.
+- **Regla:** si un composable representa un sujeto que puede cambiar, sus `Animatable` se recuerdan por identidad del sujeto.
+
+## 2026-12-21 — Una lista perezosa es una pausa de animaciones
+- **Síntoma:** las tarjetas fuera de pantalla seguían animándose en una `Column` con scroll.
+- **Causa:** todo el contenido permanece compuesto.
+- **Corrección:** `LazyColumn`: lo que sale de pantalla se libera y sus `LaunchedEffect` se cancelan.
+- **Regla:** para pausar loops fuera de pantalla, usar composición perezosa antes que cálculos de visibilidad manuales.
