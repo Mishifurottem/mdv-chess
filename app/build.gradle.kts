@@ -117,6 +117,13 @@ ksp {
     arg("room.generateKotlin", "true")
 }
 
+// Match de Elo opcional: ./gradlew :app:testDebugUnitTest -Pmdv.elo.match=1
+tasks.withType<Test>().configureEach {
+    systemProperty("mdv.elo.match", providers.gradleProperty("mdv.elo.match").getOrElse("0"))
+    systemProperty("mdv.elo.games", providers.gradleProperty("mdv.elo.games").getOrElse("30"))
+    systemProperty("mdv.elo.target", providers.gradleProperty("mdv.elo.target").getOrElse("1600"))
+}
+
 // Los esquemas Room también se publican como assets de test para pruebas de migración.
 android.sourceSets.getByName("test").assets.srcDir("$projectDir/schemas")
 
