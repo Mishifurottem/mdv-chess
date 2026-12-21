@@ -36,6 +36,10 @@ object EcosystemDefaults {
     const val SAF_MAX_UNCOMPRESSED_MB = 64
     const val SAF_MAX_COMPRESSION_RATIO = 20
 
+    // Auto-auditoría del motor (Sprint 3+)
+    const val AUDIT_MIN_DELTA_CP = 250
+    const val BLIND_SPOT_SIMILARITY_THRESHOLD = 0.55
+
     /** Reparto del presupuesto global entre los dos motores (suma 1.0). */
     const val MDV_BUDGET_SHARE = 0.6
 }
