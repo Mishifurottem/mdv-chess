@@ -69,6 +69,7 @@ import mdv.chess.app.engine.EngineManager
 import mdv.chess.app.ui.components.PanoramaIndicator
 import mdv.chess.app.ui.components.TacticalBackdrop
 import mdv.chess.app.ui.components.BotanicalPageDecor
+import mdv.chess.app.ui.components.BotanicalPageFrame
 import mdv.chess.app.ui.components.IdleNeighborPrefetchStrategy
 import mdv.chess.app.ui.components.rememberBoundedFlingBehavior
 import mdv.chess.app.ui.screens.AnalysisSeed
@@ -389,6 +390,10 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                                 },
                             )
                         }
+                        BotanicalPageFrame(
+                            section = realIndex(page),
+                            modifier = Modifier.fillMaxSize(),
+                        )
                     }
                 }
             }

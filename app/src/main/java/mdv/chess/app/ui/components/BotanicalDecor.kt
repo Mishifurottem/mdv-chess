@@ -10,14 +10,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import mdv.chess.app.ui.theme.GlobalThemeId
 import mdv.chess.app.ui.theme.LocalGlobalThemeId
 import kotlin.math.abs
@@ -90,6 +94,53 @@ fun BotanicalPageDecor(
 }
 
 /**
+ * Marco vegetal de la página: se dibuja delante del contenido pero recortado a
+ * los márgenes, así se ve en todos los módulos sin tapar texto ni botones, y
+ * viaja con la cinta.
+ */
+@Composable
+fun BotanicalPageFrame(section: Int, modifier: Modifier = Modifier) {
+    if (LocalGlobalThemeId.current != GlobalThemeId.BOTANICAL) return
+    val cs = MaterialTheme.colorScheme
+    Canvas(modifier.fillMaxSize()) {
+        val margin = 18.dp.toPx()
+        val frameClip = Path().apply {
+            fillType = PathFillType.EvenOdd
+            addRect(Rect(0f, 0f, size.width, size.height))
+            addRect(Rect(margin, margin, size.width - margin, size.height - margin))
+        }
+        clipPath(frameClip) {
+            drawInterfaceFrame(section, cs.primary, cs.secondary)
+        }
+    }
+}
+
+/** Vegetación del marco de la interfaz (márgenes), siempre presente. */
+private fun DrawScope.drawInterfaceFrame(section: Int, green: Color, lime: Color) {
+    val w = size.width
+    val h = size.height
+    val frameColor = green.copy(alpha = 0.15f)
+    val mossColor = lime.copy(alpha = 0.12f)
+
+    // Enredadera de borde a borde con anclajes fijos: continúa entre módulos.
+    drawConnectorVine(1f, section, w, h, frameColor)
+    drawIvyRun(Offset(w * 0.012f, h * (0.15f + 0.03f * (section % 3))), h * 0.26f, 1f, true, frameColor)
+    drawIvyRun(Offset(w * 0.988f, h * (0.58f + 0.04f * (section % 2))), h * 0.21f, 1f, false, frameColor)
+    drawMoss(Offset(w * 0.30f, h * 0.995f), w * 0.30f, 1f, mossColor)
+    drawMoss(Offset(w * 0.74f, h * 0.995f), w * 0.26f, 1f, mossColor)
+    drawLine(
+        mossColor.copy(alpha = mossColor.alpha * 0.8f),
+        Offset(w * 0.30f, h * 0.992f),
+        Offset(w * 0.74f, h * 0.992f),
+        strokeWidth = 1.5f,
+    )
+    drawHangingVine(Offset(w * 0.20f, 0f), h * 0.11f, frameColor)
+    drawHangingVine(Offset(w * 0.84f, 0f), h * 0.08f, frameColor)
+    drawClover(Offset(w * 0.08f, h * 0.92f), w * 0.022f, mossColor)
+    drawClover(Offset(w * 0.93f, h * 0.10f), w * 0.018f, mossColor)
+}
+
+/**
  * Progreso de crecimiento de la página según su cercanía al centro del visor:
  * 0 cuando entra por el borde, 1 cuando está centrada. Curva suave y simétrica,
  * así que avanzar y retroceder producen el mismo efecto en espejo.
@@ -125,54 +176,22 @@ private fun DrawScope.drawPlant(
     val (mx, my) = corners[Math.floorMod(section, corners.size)]
 
     val main = Offset(w * mx, h * my)
-    val frameColor = green.copy(alpha = 0.15f)
-    val mossColor = lime.copy(alpha = 0.12f)
-
-    // Marco de la interfaz: siempre presente, no se borra al deslizar. La
-    // enredadera cruza de borde a borde con anclajes fijos, así que continúa
-    // de un módulo al siguiente.
-    val vineMid = drawConnectorVine(1f, section, w, h, frameColor)
-    drawIvyRun(
-        base = Offset(w * 0.012f, h * (0.15f + 0.03f * (section % 3))),
-        len = h * 0.26f,
-        growth = 1f,
-        downward = true,
-        color = frameColor,
-    )
-    drawIvyRun(
-        base = Offset(w * 0.988f, h * (0.58f + 0.04f * (section % 2))),
-        len = h * 0.21f,
-        growth = 1f,
-        downward = false,
-        color = frameColor,
-    )
-    drawMoss(Offset(w * 0.30f, h * 0.995f), w * 0.30f, 1f, mossColor)
-    drawMoss(Offset(w * 0.74f, h * 0.995f), w * 0.26f, 1f, mossColor)
-    drawLine(
-        mossColor.copy(alpha = mossColor.alpha * 0.8f),
-        Offset(w * 0.30f, h * 0.992f),
-        Offset(w * 0.74f, h * 0.992f),
-        strokeWidth = 1.5f,
-    )
-    // Colgantes desde el borde superior y tréboles sueltos.
-    drawHangingVine(Offset(w * 0.20f, 0f), h * 0.11f, frameColor)
-    drawHangingVine(Offset(w * 0.84f, 0f), h * 0.08f, frameColor)
-    drawClover(Offset(w * 0.08f, h * 0.92f), w * 0.022f, mossColor)
-    drawClover(Offset(w * 0.93f, h * 0.10f), w * 0.018f, mossColor)
 
     if (g <= 0.02f) return
     val fade = 0.35f + 0.65f * g
     val leafColor = green.copy(alpha = 0.24f * fade)
 
-    // Rama que conecta la enredadera con la planta protagonista del módulo.
-    if (vineMid != Offset.Unspecified) {
-        drawConnectingBranch(
-            from = vineMid,
-            to = main,
-            growth = ((g - 0.40f) / 0.60f).coerceIn(0f, 1f),
-            color = leafColor.copy(alpha = leafColor.alpha * 0.8f),
-        )
-    }
+    // Rama que conecta la enredadera del marco con la planta protagonista.
+    val start = Offset(0f, h * 0.62f)
+    val end = Offset(w, h * 0.38f)
+    val (c1, c2) = connectorControl(section, w, h)
+    val vineMid = cubicPoint(start, c1, c2, end, 0.5f)
+    drawConnectingBranch(
+        from = vineMid,
+        to = main,
+        growth = ((g - 0.40f) / 0.60f).coerceIn(0f, 1f),
+        color = leafColor.copy(alpha = leafColor.alpha * 0.8f),
+    )
 
     rotate(boil, pivot = main) {
         when (kind) {
@@ -281,6 +300,11 @@ private fun DrawScope.drawVine(base: Offset, len: Float, height: Float, growth: 
     }
 }
 
+/** Puntos de control de la enredadera transversal (compartidos con la rama). */
+private fun connectorControl(section: Int, w: Float, h: Float): Pair<Offset, Offset> =
+    Offset(w * 0.30f, h * (0.52f + 0.05f * sin(section * 2.1f))) to
+        Offset(w * 0.70f, h * (0.30f + 0.05f * sin(section * 1.7f)))
+
 private fun cubicPoint(p0: Offset, p1: Offset, p2: Offset, p3: Offset, t: Float): Offset {
     val u = 1f - t
     return Offset(
@@ -305,8 +329,7 @@ private fun DrawScope.drawConnectorVine(
     if (growth <= 0f) return Offset.Unspecified
     val start = Offset(0f, h * 0.62f)
     val end = Offset(w, h * 0.38f)
-    val c1 = Offset(w * 0.30f, h * (0.52f + 0.05f * sin(section * 2.1f)))
-    val c2 = Offset(w * 0.70f, h * (0.30f + 0.05f * sin(section * 1.7f)))
+    val (c1, c2) = connectorControl(section, w, h)
     var prev = start
     var mid = Offset.Unspecified
     val steps = 28
