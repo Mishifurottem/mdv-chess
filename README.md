@@ -48,7 +48,9 @@ conexión. No declara el permiso `INTERNET`.
 - **Jugar** — contra el motor o dos jugadores, color, 13 niveles de dificultad, reloj personalizable (minutos + incremento), deshacer, tablas y promoción.
 - **Analizar** — importar PGN/FEN, navegar jugadas, evaluar con el motor, gráfico de evaluación y clasificación de jugadas.
 - **Entrenar** — puzzles offline recomendados según tus partidas y tu precisión; validación de mate forzado, pista y racha.
-- **Biblioteca** — partidas PGN y posiciones FEN persistentes, favoritos, importar/exportar/compartir y laboratorio de posiciones.
+- **Biblioteca** — partidas PGN y posiciones FEN persistentes, favoritos, importar/exportar/compartir, laboratorio de posiciones y colección de gatos.
+- **Gatos** (Biblioteca → Gatos) — la camada se presenta poco a poco: un gato nuevo cada pocas partidas, rival rotativo que se adapta a tu estilo y ánimo persistente.
+- **Interfaz** — cinta panorámica continua entre módulos, tema Botánico (Plant UI) con plantas que crecen y se retiran en pasos de stop-motion, y pantalla de carga que precompone la interfaz.
 - **Ajustes** — temas, conjuntos de piezas, 20 tableros, coordenadas, flecha, vibración, motor y datos.
 - **Motores** — MDV Engine (propio) y Rusha (ligero).
 - **Privacidad verificable** — sin cuentas, sin permiso `INTERNET`, sin tráfico en claro y sin telemetría.
@@ -192,7 +194,12 @@ no `INTERNET` permission, no telemetry.
 
 - **Play** against the engine or two players, 13 difficulty levels, custom clock.
 - **Analyze** PGN/FEN positions with engine evaluation.
-- **Train** with offline puzzles; **Library** for games and positions stored locally.
+- **Train** with offline puzzles; **Library** for games, positions and your cat
+  collection stored locally.
+- **Cats:** the roster is introduced gradually, with a rotating rival that
+  adapts to your play style.
+- **UI:** continuous panoramic ribbon between modules and a botanical "Plant UI"
+  theme with reversible stop-motion plant growth.
 - Engines: MDV Engine (own) and Rusha (lightweight).
 - **Requirements:** Android 8.0+ (API 26+).
 - **Download:** [GitHub Releases](https://github.com/Mishifurottem/mdv-chess/releases/tag/v12-beta).
