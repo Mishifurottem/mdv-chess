@@ -11,7 +11,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
@@ -28,10 +27,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerDefaults
-import androidx.compose.foundation.pager.PagerSnapDistance
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -229,7 +226,7 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
     // Cinta infinita: páginas virtuales mapeadas al módulo real con floorMod.
     val virtualPages = VIRTUAL_PAGES
     val startPage = (virtualPages / 2 / sections.size) * sections.size
-    val pagerState = rememberPagerState(initialPage = startPage) { virtualPages }
+    val stripState = rememberLazyListState(initialFirstVisibleItemIndex = startPage)
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
@@ -251,16 +248,25 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
 
     val sounds = rememberMdvSounds(prefs.sounds)
 
-    fun realIndex(page: Int = pagerState.currentPage): Int =
-        Math.floorMod(page, sections.size)
+    // El foco es el módulo más cercano al centro del visor: la UI se acomoda sola.
+    val focusedPage by remember(stripState) {
+        derivedStateOf {
+            val info = stripState.layoutInfo
+            val center = (info.viewportStartOffset + info.viewportEndOffset) / 2
+            info.visibleItemsInfo
+                .minByOrNull { kotlin.math.abs(it.offset + it.size / 2 - center) }
+                ?.index ?: stripState.firstVisibleItemIndex
+        }
+    }
+
+    fun realIndex(page: Int = focusedPage): Int = Math.floorMod(page, sections.size)
 
     fun navigate(index: Int) {
         sounds.uiTap()
-        // Ruta más corta en la cinta infinita.
-        val current = realIndex()
-        var delta = Math.floorMod(index - current, sections.size)
+        // Ruta más corta sobre la cinta infinita.
+        var delta = Math.floorMod(index - realIndex(), sections.size)
         if (delta > sections.size / 2) delta -= sections.size
-        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + delta) }
+        scope.launch { stripState.animateScrollToItem(focusedPage + delta) }
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -274,22 +280,19 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                 onSettings = { sounds.uiTap(); showSettings = true },
                 onSettingsBounds = { settingsBounds = it },
             )
-            HorizontalPager(
-                state = pagerState,
+            // Una sola cinta continua: sin snap, desplazamiento libre.
+            LazyRow(
+                state = stripState,
                 modifier = Modifier.weight(1f),
-                beyondViewportPageCount = 1,
-                flingBehavior = PagerDefaults.flingBehavior(
-                    state = pagerState,
-                    pagerSnapDistance = PagerSnapDistance.atMost(1),
-                    snapAnimationSpec = tween(durationMillis = 480, easing = FastOutSlowInEasing),
-                ),
-            ) { page ->
-                when (realIndex(page)) {
+            ) {
+                items(count = virtualPages) { page ->
+                    Box(Modifier.fillParentMaxSize()) {
+                        when (realIndex(page)) {
                     0 -> HomeSection(
                         prefs = prefs,
                         stats = stats,
                         engineManager = engineManager,
-                        libraryItems = remember(pagerState.settledPage) { library.list() },
+                        libraryItems = remember(stripState.firstVisibleItemIndex) { library.list() },
                         onNavigate = { navigate(it) },
                         onContinue = {
                             continueRequest++
@@ -299,7 +302,7 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                             analysisSeed = AnalysisSeed(item.type, item.content)
                             navigate(2)
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxSize(),
                     )
                     1 -> PlaySection(
                         prefs = prefs,
@@ -310,7 +313,7 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                         onContinueConsumed = { continueRequest = (continueRequest - 1).coerceAtLeast(0) },
                         seedFen = playSeed,
                         onSeedConsumed = { playSeed = null },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxSize(),
                     )
                     2 -> AnalyzeSection(
                         prefs = prefs,
@@ -318,9 +321,9 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                         engineManager = engineManager,
                         seed = analysisSeed,
                         onSeedConsumed = { analysisSeed = null },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxSize(),
                     )
-                    3 -> TrainSection(prefs = prefs, stats = stats, modifier = Modifier.weight(1f))
+                    3 -> TrainSection(prefs = prefs, stats = stats, modifier = Modifier.fillMaxSize())
                     4 -> LibrarySection(
                         prefs = prefs,
                         library = library,
@@ -332,7 +335,7 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                             playSeed = fen
                             navigate(1)
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxSize(),
                     )
                     else -> LibrarySection(
                         prefs = prefs,
@@ -345,8 +348,10 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                             playSeed = fen
                             navigate(1)
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxSize(),
                     )
+                        }
+                    }
                 }
             }
             PanoramaIndicator(
@@ -374,7 +379,7 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
         if (showOnboarding) {
             OnboardingFlow(
                 prefs = prefs,
-                onNavigateTo = { index -> scope.launch { pagerState.scrollToPage(index) } },
+                onNavigateTo = { index -> navigate(index) },
                 onOpenSettings = { showSettings = true },
                 onFinished = { },
                 tabBounds = tabBounds,
