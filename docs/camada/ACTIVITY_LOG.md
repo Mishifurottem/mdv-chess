@@ -66,6 +66,11 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **Decisión explícita:** sin host debug no hay verificación en dispositivo en esta fase; se verifica con tests JVM y compilación de previews.
 - **Estado:** pendiente de QA de plan.
 
+### F10 · QA del plan de caracterización (Orquestador + QA)
+- **Plan:** revisar el brief y el plan con dos QA independientes (plan e implementación) y consolidar.
+- **Resultado:** APROBAR CON CAMBIOS. Fase 0 autorizada para corregir 3 defectos medios y 7 bajos del prototipo; el plan de caracterización se recorta y se revisa de nuevo antes de codificar.
+- **Evidencia:** `QA_PLAN_CARACTER.md`.
+
 ## Cierre
 
 - [x] Suite completa en verde.
