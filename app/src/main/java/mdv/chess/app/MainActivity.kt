@@ -13,6 +13,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -34,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -42,6 +44,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,6 +66,7 @@ import mdv.chess.app.data.db.LegacyMigration
 import mdv.chess.app.engine.EngineManager
 import mdv.chess.app.ui.components.PanoramaIndicator
 import mdv.chess.app.ui.components.TacticalBackdrop
+import mdv.chess.app.ui.components.IdleNeighborPrefetchStrategy
 import mdv.chess.app.ui.components.rememberBoundedFlingBehavior
 import mdv.chess.app.ui.screens.AnalysisSeed
 import mdv.chess.app.ui.screens.AnalyzeSection
@@ -221,15 +225,30 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, engineManager: EngineManager) {
     val sections = listOf("Inicio", "Jugar", "Analizar", "Entrenar", "Biblioteca")
     // Cinta infinita: páginas virtuales mapeadas al módulo real con floorMod.
     val virtualPages = VIRTUAL_PAGES
     val startPage = (virtualPages / 2 / sections.size) * sections.size
-    val stripState = rememberLazyListState(initialFirstVisibleItemIndex = startPage)
+    val prefetchStrategy = remember { IdleNeighborPrefetchStrategy() }
+    val stripState = rememberLazyListState(
+        initialFirstVisibleItemIndex = startPage,
+        prefetchStrategy = prefetchStrategy,
+    )
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+
+    // Con la cinta quieta, deja compuestas las páginas contiguas: cuando el
+    // gesto empieza ya no hay que componer una sección entera en el primer frame.
+    LaunchedEffect(stripState) {
+        snapshotFlow { stripState.isScrollInProgress }
+            .collect { scrolling -> if (!scrolling) prefetchStrategy.prefetchNeighbors() }
+    }
+    DisposableEffect(prefetchStrategy) {
+        onDispose { prefetchStrategy.cancelAll() }
+    }
 
     // Migración única a Room, en segundo plano y con respaldo previo:
     // nunca bloquea el arranque ni la UI; si falla, se reintenta al abrir.
@@ -295,7 +314,7 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                         prefs = prefs,
                         stats = stats,
                         engineManager = engineManager,
-                        libraryItems = remember(stripState.firstVisibleItemIndex) { library.list() },
+                        libraryItems = remember { library.list() },
                         onNavigate = { navigate(it) },
                         onContinue = {
                             continueRequest++
