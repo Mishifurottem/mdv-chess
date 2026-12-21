@@ -68,6 +68,7 @@ import mdv.chess.app.ui.screens.AnalyzeSection
 import mdv.chess.app.ui.screens.HomeSection
 import mdv.chess.app.ui.screens.LibrarySection
 import mdv.chess.app.ui.screens.BootScreen
+import mdv.chess.app.ui.screens.CatsSection
 import mdv.chess.app.ui.screens.OnboardingFlow
 import mdv.chess.app.ui.screens.PlaySection
 import mdv.chess.app.ui.screens.SettingsDialog
@@ -219,7 +220,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, engineManager: EngineManager) {
-    val sections = listOf("Inicio", "Jugar", "Analizar", "Entrenar", "Biblioteca")
+    val sections = listOf("Inicio", "Jugar", "Analizar", "Entrenar", "Biblioteca", "Gatos")
     val pagerState = rememberPagerState { sections.size }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -313,7 +314,7 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                         modifier = pageModifier,
                     )
                     3 -> TrainSection(prefs = prefs, stats = stats, modifier = pageModifier)
-                    else -> LibrarySection(
+                    4 -> LibrarySection(
                         prefs = prefs,
                         library = library,
                         onOpenInAnalyze = { seed ->
@@ -326,6 +327,7 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                         },
                         modifier = pageModifier,
                     )
+                    else -> CatsSection(modifier = pageModifier)
                 }
             }
         }
