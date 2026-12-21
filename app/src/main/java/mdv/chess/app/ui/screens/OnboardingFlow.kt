@@ -104,7 +104,7 @@ private val tourStops = listOf(
     TourStop("Jugar", "Partidas locales contra MDV Engine o Rusha. ${BotLevels.MAX} niveles y reloj.", 1),
     TourStop("Entrenar", "Puzzles tácticos offline de la base local, con dificultad recomendada.", 3),
     TourStop("Analizar", "Evaluación en tiempo real, gráfico de ventaja e importación PGN/FEN.", 2),
-    TourStop("Biblioteca", "Tus partidas y laboratorio de posiciones guardados localmente.", 4),
+    TourStop("Biblioteca", "Tus partidas y posiciones guardadas localmente.", 4),
     TourStop("Ajustes", "Cambio rápido de identidad visual y configuración del motor.", 0),
 )
 

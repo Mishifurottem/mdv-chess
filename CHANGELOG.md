@@ -37,6 +37,10 @@ Todos los cambios notables de MDV Chess. Formato basado en
 - Autoguardado en la biblioteca de partidas abandonadas sin terminarlas (PGN abierto), también al salir de la pantalla.
 - Regresión de la captura al paso en el flujo de la UI: ya funcionaba; verificada en JVM y en dispositivo.
 
+### Changed
+
+- El Laboratorio de posiciones se oculta temporalmente (`UiFeatures.LABORATORY_ENABLED = false`) mientras se corrigen los errores detectados; su código y tests permanecen.
+
 ### Fixed
 
 - `CanonicalPosition.epd` rechaza tableros que no tienen 8 filas o un turno válido (antes aceptaba cuatro tokens cualesquiera como posición).

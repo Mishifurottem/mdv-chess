@@ -50,6 +50,7 @@ import mdv.chess.app.data.AppPrefs
 import mdv.chess.app.data.GameLibrary
 import mdv.chess.app.data.LibraryItem
 import mdv.chess.app.data.LibraryType
+import mdv.chess.app.ui.UiFeatures
 import mdv.chess.app.ui.chess.BoardPalettes
 import mdv.chess.app.ui.chess.PieceSets
 import mdv.chess.app.ui.chess.PositionEditor
@@ -118,11 +119,15 @@ fun LibrarySection(
         SectionHeader(
             kicker = "Biblioteca",
             title = "Biblioteca",
-            subtitle = "Partidas, posiciones y laboratorio · todo local",
+            subtitle = if (UiFeatures.LABORATORY_ENABLED) {
+                "Partidas, posiciones y laboratorio · todo local"
+            } else {
+                "Partidas y posiciones · todo local"
+            },
             modifier = Modifier.padding(horizontal = 20.dp),
         )
         PillSelector(
-            options = listOf("Partidas", "Posiciones", "Laboratorio"),
+            options = UiFeatures.libraryTabs(),
             selectedIndex = tab,
             onSelect = { tab = it },
             compact = true,
@@ -180,15 +185,19 @@ fun LibrarySection(
                     )
                 }
             }
-            else -> PositionLab(
-                prefs = prefs,
-                onAnalyze = onOpenInAnalyze,
-                onPlay = onPlayFen,
-                onSave = { fen ->
-                    library.importText(LibraryType.FEN, fen, "Estudio de posición")
-                    refresh()
-                },
-            )
+            else -> {
+                if (UiFeatures.LABORATORY_ENABLED) {
+                    PositionLab(
+                        prefs = prefs,
+                        onAnalyze = onOpenInAnalyze,
+                        onPlay = onPlayFen,
+                        onSave = { fen ->
+                            library.importText(LibraryType.FEN, fen, "Estudio de posición")
+                            refresh()
+                        },
+                    )
+                }
+            }
         }
     }
 

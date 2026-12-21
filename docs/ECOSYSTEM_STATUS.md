@@ -72,4 +72,5 @@ Leyenda: `PLANNED` · `IMPLEMENTED` · `VERIFIED` · `PARTIAL` · `BLOCKED` · `
 - Núcleo de reglas en JAR sin fuente.
 - Sin assets de gatos empaquetables (solo staging CC0).
 - Room ya tiene esquema e importación probada, pero todavía no está conectado al arranque ni a la UI; los personajes solo tienen esquema.
+- **Laboratorio de posiciones oculto temporalmente** (`UiFeatures.LABORATORY_ENABLED = false`): se detectaron errores en masa y se cerró su pestaña hasta corregirlo. El editor y sus tests siguen en el repo; reactivarlo es cambiar el interruptor a `true`.
 - Validación runtime de R8 solo con smoke test.
