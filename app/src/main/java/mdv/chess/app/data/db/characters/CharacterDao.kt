@@ -35,4 +35,17 @@ interface CharacterDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     fun insertCharacter(character: CharacterEntity): Long
+
+    // Escrituras limitadas a las tablas satélite del propio dominio CHARACTERS.
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun upsertMemory(row: CatMemoryEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun upsertPreference(row: CatPreferenceEntity): Long
+
+    @Query("SELECT * FROM cat_memory WHERE character_id = :characterId AND memory_key = :key")
+    fun memoryItem(characterId: String, key: String): CatMemoryEntity?
+
+    @Query("SELECT * FROM cat_preferences WHERE character_id = :characterId AND pref_key = :key")
+    fun preference(characterId: String, key: String): CatPreferenceEntity?
 }
