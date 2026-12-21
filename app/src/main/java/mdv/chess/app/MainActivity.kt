@@ -63,6 +63,7 @@ import mdv.chess.app.data.db.LegacyMigration
 import mdv.chess.app.engine.EngineManager
 import mdv.chess.app.ui.components.PanoramaIndicator
 import mdv.chess.app.ui.components.TacticalBackdrop
+import mdv.chess.app.ui.components.rememberBoundedFlingBehavior
 import mdv.chess.app.ui.screens.AnalysisSeed
 import mdv.chess.app.ui.screens.AnalyzeSection
 import mdv.chess.app.ui.screens.HomeSection
@@ -280,9 +281,11 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                 onSettings = { sounds.uiTap(); showSettings = true },
                 onSettingsBounds = { settingsBounds = it },
             )
-            // Una sola cinta continua: sin snap, desplazamiento libre.
+            // Una sola cinta continua: sin snap y con fling acotado a ~1 módulo
+            // para que la composición de secciones pesadas no se quede atrás.
             LazyRow(
                 state = stripState,
+                flingBehavior = rememberBoundedFlingBehavior(stripState),
                 modifier = Modifier.weight(1f),
             ) {
                 items(count = virtualPages) { page ->
