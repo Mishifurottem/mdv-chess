@@ -22,6 +22,17 @@ object MdvSearch {
     /** Tope de la extensión de jaque (evita jaques perpetuos). */
     private const val MAX_EXTENSION_PLY = 32
 
+    /**
+     * Parámetros de búsqueda ajustables. Los valores por defecto son los
+     * adoptados tras medir; el banco de ajuste puede probar otras combinaciones
+     * sin recompilar (`EngineTuningExperimentTest`).
+     */
+    data class SearchTuning(
+        val aspirationDelta: Int = ASPIRATION_DELTA,
+        val checkExtension: Boolean = true,
+        val maxExtensionPly: Int = MAX_EXTENSION_PLY,
+    )
+
     private fun value(piece: Char): Int = when (piece.lowercaseChar()) {
         'p' -> 100
         'n' -> 320
@@ -132,13 +143,14 @@ object MdvSearch {
         limits: SearchLimits,
         onInfo: (SearchInfo) -> Unit,
         isCancelled: () -> Boolean,
+        tuning: SearchTuning = SearchTuning(),
     ): SearchInfo {
         var position = Position.INSTANCE.parse(fen)
         for (uci in moves) {
             val move = MoveGeneratorKt.legalMoves(position).firstOrNull { it.uci == uci } ?: break
             position = MoveGeneratorKt.makeMove(position, move)
         }
-        return Searcher(position, limits, onInfo, isCancelled).run()
+        return Searcher(position, limits, onInfo, isCancelled, tuning).run()
     }
 
     private data class TTEntry(val score: Int, val depth: Int, val flag: Int, val move: Move?)
@@ -148,6 +160,7 @@ object MdvSearch {
         private val limits: SearchLimits,
         private val onInfo: (SearchInfo) -> Unit,
         private val isCancelled: () -> Boolean,
+        private val tuning: SearchTuning,
     ) {
         private val started = System.currentTimeMillis()
         private var nodes = 0L
@@ -189,7 +202,7 @@ object MdvSearch {
                 val prevPv = bestPv
                 // Ventana de aspiración alrededor de la iteración anterior.
                 val aspire = depth >= 3 && limits.multiPv <= 1
-                val delta = ASPIRATION_DELTA
+                val delta = tuning.aspirationDelta
                 var info = searchRoot(
                     depth,
                     if (aspire) prevScore - delta else -INF,
@@ -329,7 +342,10 @@ object MdvSearch {
                 return if (MoveGeneratorKt.isInCheck(position)) -MATE + ply else 0
             }
             // Extensión de jaque: el horizonte no corta una línea en jaque.
-            val extension = if (MoveGeneratorKt.isInCheck(position) && ply < MAX_EXTENSION_PLY) 1 else 0
+            val extension = if (tuning.checkExtension &&
+                MoveGeneratorKt.isInCheck(position) &&
+                ply < tuning.maxExtensionPly
+            ) 1 else 0
             var best = -INF
             var localBestMove: Move? = null
             for (move in orderMoves(position, moves, ply, entry?.move)) {
