@@ -145,6 +145,18 @@ CHARACTERS; sin cambios de interfaz en esta orden.
 - Los gatos los consumen en solo lectura (`CatPatternAdapter` recibe una
   instantánea inmutable y devuelve ajustes acotados); nunca escriben CORE.
 
+## D-013c · Gatos en la partida
+**ACEPTADA.** La integración usa solo lo que ya existe:
+- Rival determinista por rotación del roster según partidas jugadas.
+- Sus perillas modulan los límites del nivel (profundidad y tiempo) y, con
+  MultiPV 3, el riesgo de error elige a veces una línea no óptima
+  (`CatMoveChooser`); siempre entre jugadas propuestas por el motor.
+- La auditoría de búsqueda corre en cada turno del bot; las anomalías se
+  agrupan en familias y se registran en memoria acotada y en `cat_memory`.
+- Al terminar la partida se actualiza el ánimo del rival en CHARACTERS; CORE
+  no se modifica desde la capa de personajes.
+- Si faltan datos del jugador, los patrones quedan neutros (nunca se inventan).
+
 ## D-014 · Privacidad centralizada y multimedia degradada
 **ACEPTADA.**
 - `PrivacyController` es la única fuente del estado de privacidad (red,

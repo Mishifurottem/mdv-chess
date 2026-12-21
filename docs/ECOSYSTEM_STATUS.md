@@ -63,7 +63,7 @@ Leyenda: `PLANNED` · `IMPLEMENTED` · `VERIFIED` · `PARTIAL` · `BLOCKED` · `
 | Patrones del jugador | VERIFIED | `PlayerPatternsTest`: aperturas repetidas, motivos de error, respuesta a amenazas con `PatternAnalyzer` |
 | Ajuste de gatos por patrones | VERIFIED | `CatPatternAdapterTest`: solo lectura, acotado y respetando el suelo táctico |
 | Roster visual (rectángulos + humor) | IMPLEMENTED | `CatsSection`: 11 tarjetas con color por emoción y persistencia del ánimo; comprobado en Z2464N (Rulo pasó de Feliz a Emocionado al tocar) |
-| Integración en partida y pantallas | PLANNED | Pendiente (la orden prohíbe cambios de interfaz) |
+| Integración en partida | IMPLEMENTED | `PlaySection`: el gato rival rota por partidas, modula profundidad/tiempo (con MultiPV y riesgo de error), la auditoría corre en vivo y sus hallazgos se registran; el ánimo se actualiza al terminar. Comprobado en Z2464N: “Contra Rulo”, respuesta del bot (`1. e4 Nf6`) sin crashes. La pestaña Gatos muestra los puntos ciegos agrupados |
 
 ## Límites conocidos
 
