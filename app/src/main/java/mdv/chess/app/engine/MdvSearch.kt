@@ -16,6 +16,9 @@ object MdvSearch {
     const val MATE = 30_000
     private const val INF = 1_000_000
 
+    /** Ancho inicial de la ventana de aspiración (cp). */
+    private const val ASPIRATION_DELTA = 50
+
     private fun value(piece: Char): Int = when (piece.lowercaseChar()) {
         'p' -> 100
         'n' -> 320
@@ -178,7 +181,25 @@ object MdvSearch {
             var last: SearchInfo? = null
             for (depth in 1..maxDepth) {
                 seldepth = 0
-                val info = searchRoot(depth)
+                val prevMove = bestMove
+                val prevScore = bestScore
+                val prevPv = bestPv
+                // Ventana de aspiración alrededor de la iteración anterior.
+                val aspire = depth >= 3 && limits.multiPv <= 1
+                val delta = ASPIRATION_DELTA
+                var info = searchRoot(
+                    depth,
+                    if (aspire) prevScore - delta else -INF,
+                    if (aspire) prevScore + delta else INF,
+                )
+                if (!aborted && aspire && (bestScore <= prevScore - delta || bestScore >= prevScore + delta)) {
+                    info = searchRoot(depth, -INF, INF)
+                    if (aborted) {
+                        bestMove = prevMove
+                        bestScore = prevScore
+                        bestPv = prevPv
+                    }
+                }
                 if (aborted) break
                 last = info
                 onInfo(info)
@@ -202,13 +223,13 @@ object MdvSearch {
             return finalInfo
         }
 
-        private fun searchRoot(depth: Int): SearchInfo {
+        private fun searchRoot(depth: Int, alpha0: Int = -INF, beta0: Int = INF): SearchInfo {
             val previousBestMove = bestMove
             val previousBestScore = bestScore
             val previousBestPv = bestPv
             val moves = orderMoves(root, MoveGeneratorKt.legalMoves(root), 0, null)
-            var alpha = -INF
-            val beta = INF
+            var alpha = alpha0
+            val beta = beta0
             val scored = ArrayList<Triple<Move, Int, List<String>>>()
             for (move in moves) {
                 if (shouldAbort()) {

@@ -29,6 +29,7 @@ Todos los cambios notables de MDV Chess. Formato basado en
 - Patrones del jugador (aperturas repetidas, motivos de error, respuesta a amenazas) y ajuste de gatos en solo lectura.
 - Pestaña Gatos: roster visual provisional de rectángulos con color según el humor, persistido en Room y probado en dispositivo.
 - Partida contra el gato rival: rota por partidas, modula profundidad/tiempo y riesgo de error del bot (MultiPV), audita su propia búsqueda en vivo y registra los puntos ciegos agrupados; el ánimo del gato se actualiza al terminar.
+- Ventanas de aspiración en la búsqueda del motor MDV: −13 %, −48 % y −26 % de nodos a profundidad 5 en tres posiciones de referencia (misma calidad táctica).
 
 ### Fixed
 
