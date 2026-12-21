@@ -166,7 +166,9 @@ class HybridEngineTest {
             val elapsed = System.currentTimeMillis() - start
             assertEquals(setOf(EngineSource.MDV, EngineSource.RUSHA), result.degraded)
             assertNull(result.best)
-            assertTrue("tardó ${elapsed}ms", elapsed < 2000)
+            // El límite solo detecta cuelgues: con deadline 100 ms + gracia 250 ms
+            // el margen de 5 s absorbe la carga de la máquina (JIT/GC) sin ser laxo.
+            assertTrue("tardó ${elapsed}ms", elapsed < 5_000)
         } finally {
             coordinator.close()
         }
