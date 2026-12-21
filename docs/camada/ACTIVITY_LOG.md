@@ -1,0 +1,54 @@
+# Track de actividades · La camada
+
+Regla: cada entrada registra **rol, plan, resultado y evidencia**. Los datos
+sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
+
+## 2026-12-21
+
+### F0 · Contexto (Orquestador)
+- **Plan:** leer instrucciones del repo, lecciones, árbol de código, subsistema de gatos, capturas y licencias.
+- **Hecho:** leídos `AGENTS.md`, `docs/agent-lessons.md`, `AGENT_CONTEXT.md`, `MDV_CHESS_COMPLETO.md`, `CatModels`, `CatIntroDirector`, `CatPatternAdapter`, `CatRival`, `CatEventDirector`, `CatStateRepository`, `EmotionEngine`, `CatsSection`, `LibrarySection`, `LearningCore`, `PlayerPatterns`, `Theme` y `GlobalTheme`.
+- **Evidencia:** el roster tiene 11 gatos; `metCount(0) == 1` (Hyper); el ritmo actual es 1/3 y la rotación 4; `cats_manifest.json` no tiene imágenes; las 11 fotos de WhatsApp están `BLOCKED`.
+- **Captura actual:** se navegó por ADB a Biblioteca → Gatos y se capturó la pantalla (fuera del repo, `/tmp/opencode`). Muestra “La camada”, 1/11, Hyper “Emocionado · RIVAL ACTUAL”, teaser “???” y Auditoría.
+
+### F1 · Roles y plan (Orquestador)
+- **Plan:** definir roles, escribir `PLAN.md` y `DESIGN.md`, delegar la revisión a QA antes de codificar.
+- **Hecho:** `ROLES.md`, `PLAN.md`, `DESIGN.md`.
+- **Decisión:** no se crea un repo nuevo: ya existe uno local en la rama `feat/ecosystem-v4`; se commitea por unidad sin push y sin tocar los cambios ajenos sin commitear.
+
+### F1 · QA de plan (QA de plan · subagente)
+- **Plan:** revisar alcance, simplicidad, riesgos, criterios y licencias en solo lectura.
+- **Resultado:** APROBAR CON CAMBIOS. Hallazgos altos: fórmula 2/3 ambigua, `earned` vs `introduced`, estabilidad de rotación y falta de gate de release.
+- **Resolución:** ver `QA_PLAN_REVIEW.md`. Se adoptó fórmula única, separación de contadores, rotación anclada al slot, `assembleRelease` en criterios, presupuesto de partículas y caché de blur acotada.
+
+### F2 · Núcleo puro (Ingeniería Compose + QA)
+- **Plan:** implementar modelo, ritmo, puente de patrones, rendimiento y movimiento determinista; escribir tests antes de la UI.
+- **Hecho:** `CamadaModels.kt`, `CamadaRhythm.kt`, `CamadaPatternLink.kt`, `CamadaSystems.kt` y 3 suites.
+- **Evidencia:** 30 tests en verde (`:app:testDebugUnitTest --tests "mdv.chess.app.ui.cats.logic.*"`).
+- **Corrección:** un test esperaba mal el bucket de blur; se detectó que `coerceIn` no era la semántica correcta y se cambió a `floorMod`.
+
+### F3–F4 · Retrato y animaciones (Ingeniería Compose)
+- **Plan:** canvas único por tarjeta, capas conmutables, estado de animación leído solo en dibujo.
+- **Hecho:** `CatPortrait.kt` (paletas, paths 100×100, dibujo), `CamadaCards.kt` (reveal spring, respiración, parpadeo, partículas, teaser, blur nativo/preblureado/velo).
+- **Evidencia:** `:app:compileDebugKotlin` y `:app:assembleDebug` en verde.
+
+### F5 · Pantalla, previews y host (Ingeniería Compose)
+- **Plan:** pantalla autocontenida con controles; previews en debug; host de dispositivo solo debug.
+- **Hecho:** `CamadaPrototypeScreen.kt`, `CamadaPreviews.kt`, host debug con extras `games/introduced/tier/sdk/reduced`.
+- **Evidencia en dispositivo:** capturas con blur nativo (API 36, tier HIGH) y con fallback preblureado (tier LOW, API 26 simulada, `ambiental=0 · burst=6 · tarjetas animadas=1`).
+
+### F5 · Corrección de regresión (QA + Orquestador)
+- **Síntoma:** `PrivacyManifestTest` falló: esperaba solo `MainActivity` y el host debug añadía `CamadaPrototypeActivity` al manifiesto fusionado.
+- **Causa:** el host se declaró en `src/debug/AndroidManifest.xml`; el test audita el manifiesto debug real.
+- **Corrección:** se retiró el host después de usarlo (el prototipo queda en previews). No se modificó el test de privacidad. Snippet para reponerlo: `<activity android:name=".CamadaPrototypeActivity" android:exported="true"/>` en `src/debug/AndroidManifest.xml` y `adb shell am start -n mdv.chess.app/.CamadaPrototypeActivity --ei tier 1 --ei sdk 26 --ez reduced true`.
+- **Estado:** suite completa re-ejecutándose.
+
+### F6 · QA de implementación (QA de implementación · subagente)
+- **Plan:** revisar corrección, Compose, memoria, API 26, accesibilidad, privacidad, tests e integración.
+- **Estado:** en curso.
+
+## Pendiente
+
+- [ ] Suite completa en verde.
+- [ ] `:app:assembleRelease` y comprobación de que el host/previews no viajan.
+- [ ] QA de implementación y cierre.

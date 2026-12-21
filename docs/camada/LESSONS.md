@@ -1,0 +1,46 @@
+# Lecciones · La camada
+
+Registro de errores corregidos durante el prototipo. Las reglas generales se
+copian también a `docs/agent-lessons.md`.
+
+## 2026-12-21 — `uiautomator dump` no llega a idle con animaciones infinitas
+- **Síntoma:** `ERROR: could not get idle state` al intentar automatizar la pantalla del prototipo.
+- **Causa:** `rememberInfiniteTransition` (respiración) mantiene la UI en movimiento continuo; el servicio de accesibilidad espera un estado estable.
+- **Corrección:** se añadió un modo de movimiento reducido que detiene las animaciones y se usó para las capturas automatizadas.
+- **Regla:** toda pantalla animada debe ofrecer un estado estático (reduced motion o preview) para poder automatizarla.
+
+## 2026-12-21 — Un host debug en el manifest rompe el test de privacidad
+- **Síntoma:** `PrivacyManifestTest.los componentes son exactamente los esperados` falló con `[CamadaPrototypeActivity, MainActivity]`.
+- **Causa:** el test audita el manifest fusionado debug; la actividad de prototipo se declaró ahí.
+- **Corrección:** se retiró el host tras usarlo y se documentó cómo reponerlo; no se tocó el test.
+- **Regla:** antes de añadir componentes debug, comprobar qué test audita el manifest; no debilitar tests de privacidad para meter herramientas de desarrollo.
+
+## 2026-12-21 — `matchParentSize` no se importa
+- **Síntoma:** riesgo de `unresolved reference` al importar `androidx.compose.foundation.layout.matchParentSize`.
+- **Causa:** es un miembro de `BoxScope`, no una función de paquete.
+- **Corrección:** se quitó el import y se usó dentro del `Box`.
+- **Regla:** las extensiones miembro de un scope se usan dentro de él, sin import.
+
+## 2026-12-21 — Allocaciones escondidas dentro del dibujo
+- **Síntoma:** revisión de `drawMarkings`/partículas: `listOf(...)` y `Path()` dentro de funciones que corren cada frame.
+- **Causa:** código de dibujo escrito como si fuera de una sola ejecución.
+- **Corrección:** offsets, paths y strokes a nivel de archivo o memorizados; partículas recorridas por índice.
+- **Regla:** en `DrawScope`, nada de crear listas, paths, strokes ni objetos por frame; todo se memoriza.
+
+## 2026-12-21 — Leer el estado de animación en composición fuerza recomposición por frame
+- **Síntoma:** la tarjeta entera podía recomponerse con cada parpadeo o respiración.
+- **Causa:** `val x by animatable` o `breath` calculado durante la composición y pasado como `Float`.
+- **Corrección:** el aliento y el progreso se pasan como `State`/lambdas y se leen dentro de `graphicsLayer` o `Canvas`.
+- **Regla:** los valores animados se leen en la fase de dibujo, nunca en composición.
+
+## 2026-12-21 — Las coordenadas del dispositivo mienten si el layout se movió
+- **Síntoma:** taps por ADB sin efecto o sobre otro control tras cambiar el estado de la pantalla.
+- **Causa:** la captura anterior ya no reflejaba la posición actual; además el dump no era fresco.
+- **Corrección:** se añadieron extras de intent para fijar el estado (partidas, presentados, tier, SDK, movimiento reducido) en vez de encadenar taps.
+- **Regla:** para QA en dispositivo, preferir estados deterministas por intent/flag antes que taps sobre coordenadas.
+
+## 2026-12-21 — Literales hexadecimales mayores que `Int.MAX_VALUE`
+- **Síntoma:** error de tipo al usar `0x9E3779B9` como semilla `Int`.
+- **Causa:** en Kotlin el literal es `Long` si no cabe en `Int`.
+- **Corrección:** `.toInt()` explícito en la constante.
+- **Regla:** los hex de 32 bits con el bit alto encendido se escriben con `.toInt()`.
