@@ -1,0 +1,131 @@
+# Lecciones aprendidas
+
+Registro acumulativo de errores corregidos y reglas para no repetirlos.
+La regla de mantenimiento está en `AGENTS.md`. Añade entradas al final.
+
+## 2026-12-19 — Crash por llamar `isInCheck` sin reyes en el tablero
+- Síntoma: excepción `Position has no white king` al usar `ChessBoard` con una posición vacía.
+- Causa: `isInCheck` se ejecutaba sin validar que la posición tuviera ambos reyes.
+- Corrección: validación previa de la posición en `ChessBoard`.
+- Regla: nunca asumir que una `Position` es completa; validar antes de consultar jaque.
+
+## 2026-12-20 — Gradle falla con el Java del sistema
+- Síntoma: build roto con Gradle 8.11.1 usando el Java del sistema (25).
+- Causa: Gradle 8.11.1 no soporta esa versión de JVM.
+- Corrección: usar JDK 21 (`~/.jdks/jdk-21.0.13.1+2`) exportando `JAVA_HOME`.
+- Regla: fijar `JAVA_HOME` a un JDK 17-21 antes de invocar `./gradlew`.
+
+## 2026-12-20 — OOM al lanzar varias tareas Gradle
+- Síntoma: procesos Gradle muertos por falta de memoria (RAM 7.5 GB).
+- Causa: varias tareas/daemons en paralelo.
+- Corrección: ejecutar tareas de una en una y limitar el heap si hace falta.
+- Regla: en esta máquina, una tarea Gradle pesada a la vez.
+
+## 2026-12-20 — Versión de la UI hardcodeada
+- Síntoma: la app mostraba `0.3.0-alpha` aunque el build era otro.
+- Causa: texto de versión escrito a mano en la UI.
+- Corrección: usar `BuildConfig.VERSION_NAME`.
+- Regla: nunca hardcodear versión/nombre de build en la UI o docs generadas.
+
+## 2026-12-20 — KDoc con `/*` dentro deja un comentario sin cerrar
+- Síntoma: `Syntax error: Unclosed comment` en `LegacySnapshots.kt` y referencias no resueltas en cascada.
+- Causa: el texto `library/*.mdvlib` dentro de un KDoc abre un comentario anidado (Kotlin los permite).
+- Corrección: escribir `library/` + extensión `.mdvlib` sin la secuencia `/*`.
+- Regla: nunca escribir `/*` dentro de un comentario; revisar patrones de rutas con asterisco.
+
+## 2026-12-20 — `runInTransaction` resuelve a la sobrecarga `Runnable`
+- Síntoma: `Return type mismatch: expected LegacyImportResult, actual Unit`.
+- Causa: con un lambda cuyo último valor se espera como retorno, Kotlin eligió `runInTransaction(Runnable)`.
+- Corrección: capturar el resultado en una variable y devolverlo después del bloque.
+- Regla: con lambdas SAM ambiguas, tipar explícitamente o capturar el resultado.
+
+## 2026-12-20 — `android.test.mock.MockContext` no existe en el android.jar de tests
+- Síntoma: `Unresolved reference 'test'` al intentar usar `MockContext` en un test JVM.
+- Causa: esa API opcional ya no está en el SDK actual.
+- Corrección: usar Robolectric (`ApplicationProvider.getApplicationContext()`).
+- Regla: para APIs Android en tests JVM, Robolectric en vez de mocks del SDK.
+
+## 2026-12-20 — `pkill -f` mató mi propio shell
+- Síntoma: el comando terminó con `Killed by SIGTERM` sin ejecutar el resto.
+- Causa: el patrón `GradleDaemon` coincidía con la línea de comandos del propio shell que lo ejecutaba.
+- Corrección: usar `./gradlew --stop` o matar por PID (`jps`) en vez de `pkill -f`.
+- Regla: nunca usar `pkill -f` con un patrón que aparezca en el propio comando; preferir PID.
+
+## 2026-12-20 — Robolectric sin assets de la app
+- Síntoma: `FileNotFoundException: mdv.chess.app.data.db.MdvDatabase/1.json` en un test JVM, aunque el asset existía en `app/build/intermediates/assets`.
+- Causa: sin `testOptions.unitTests.includeAndroidResources = true`, Robolectric cae a los recursos del sistema operativo y no ve los assets fusionados.
+- Corrección: activar `isIncludeAndroidResources` en `app/build.gradle.kts`.
+- Regla: si un test Robolectric necesita assets/recursos del proyecto, activar `includeAndroidResources`.
+
+## 2026-12-20 — `connectedAndroidTest` desinstaló la app del dispositivo
+- Síntoma: tras ejecutar `:app:connectedDebugAndroidTest`, la app desapareció del teléfono de pruebas con todos sus datos.
+- Causa: Gradle/AGP desinstala los APK de app y test al terminar la tarea (comportamiento por defecto).
+- Corrección: reinstalar el APK y restaurar la copia de datos hecha con `run-as` + `adb exec-out tar`.
+- Regla: antes de correr tests instrumentados, copiar los datos del dispositivo; después, usar `-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true` para que no desinstale.
+
+## 2026-12-20 — Test de cancelación sensible al tiempo de la máquina
+- Síntoma: `HybridEngineTest.cancela por deadline y marca degradado` falló con "tardó 6073ms" (límite 2000 ms) sin ningún cambio en el motor.
+- Causa: el límite medía latencia de la máquina (JIT/GC/carga), no la corrección de la cancelación.
+- Corrección: límite a 5 s (sigue detectando cuelgues: deadline 100 ms + gracia 250 ms).
+- Regla: en tests de concurrencia, acotar generosamente el tiempo y no usarlo como criterio de rendimiento.
+
+
+## 2026-12-21 — Test nuevo no encontrado por el filtro de Gradle
+- Síntoma: `No tests found for given includes: [mdv.chess.app.ui.BoundedFlingBehaviorTest]` aunque el test acababa de compilar.
+- Causa: la clase declaraba `package mdv.chess.app.ui.components` pero el archivo estaba en `src/test/java/mdv/chess/app/ui/`; el nombre cualificado no coincidía con el filtro.
+- Corrección: mover el archivo a `ui/components/`.
+- Regla: que el paquete declarado coincida con el directorio y usar el FQN exacto en `--tests`.
+
+## 2026-12-21 — `splineBasedDecay` no está en `animation.core`
+- Síntoma: `Unresolved reference 'splineBasedDecay'` al importarlo de `androidx.compose.animation.core`.
+- Causa: esa API vive en el paquete `androidx.compose.animation` (módulo animation), no en `animation.core`.
+- Corrección: importar `androidx.compose.animation.splineBasedDecay`.
+- Regla: para animaciones de plataforma (spline), comprobar el módulo `animation` antes de asumir `animation.core`.
+
+## 2026-12-21 — `LazyListPrefetchStrategy` usa receptores de extensión
+- Síntoma: `Class ... is not abstract and does not implement abstract member 'onScroll'` y `'onScroll' overrides nothing` al implementar la interfaz con parámetros normales.
+- Causa: sus miembros son `fun LazyListPrefetchScope.onScroll(...)`: el ámbito es receptor de extensión, no un parámetro más.
+- Corrección: declarar `override fun LazyListPrefetchScope.onScroll(scrollDelta: Float, layoutInfo: LazyListLayoutInfo)`.
+- Regla: si `javap` enseña un primer parámetro repetido en todos los métodos de una interfaz de Compose, probar receptor de extensión antes de dar la firma por buena.
+
+## 2026-12-21 — La fluidez se mide en release, no en debug
+- Síntoma: micro-trabas constantes al deslizar lento con el build debug, aunque por frame el hilo de UI era ligero (p50 1,7 ms) y solo había esperas de vsync.
+- Causa: sobrecarga del build debug (sin optimizaciones y checks de Compose), no trabajo real de la app.
+- Corrección: medir con `assembleRelease` firmado con la clave de debug (misma firma, conserva datos del dispositivo); en release el gesto se sintió fluido.
+- Regla: validar rendimiento y sensación siempre en release; usar debug solo para desarrollo y tests.
+
+## 2026-12-21 — Falsos fallos de suite por daemons residuales
+- Síntoma: runs de la suite en segundo plano "fallaban" sin XML de tests y con `output.bin` vacío.
+- Causa: daemons de Kotlin/Gradle residuales de runs anteriores consumían la RAM (quedaba 1 GB libre) y el proceso moría antes de ejecutar tests.
+- Corrección: localizar daemons con `jps -l`, matarlos por PID y repetir la suite: en verde.
+- Regla: si la suite falla sin resultados de test, revisar RAM y daemons antes de sospechar de los tests.
+
+## 2026-12-21 — Crash por anidar dos scroll vertical
+- Síntoma: `IllegalStateException: Vertically scrollable component was measured with an infinity maximum height constraints` al abrir la pestaña Gatos.
+- Causa: `CatsSection` tenía su propio `verticalScroll` y se embebía dentro del `verticalScroll` de `LibrarySection`.
+- Corrección: parámetro `scrollable`; embebida no scrollea y delega en el contenedor padre.
+- Regla: un contenedor con scroll vertical no debe anidar otro; los hijos reciben `scrollable = false` o se usa una sola lista con items.
+
+## 2026-12-21 — `uiautomator dump` falla con animaciones infinitas
+- Síntoma: `ERROR: could not get idle state` al automatizar una pantalla Compose.
+- Causa: `rememberInfiniteTransition` mantiene la UI en movimiento y el servicio espera idle.
+- Corrección: modo de movimiento reducido/estático para las capturas.
+- Regla: toda pantalla animada debe poder congelarse para QA.
+
+## 2026-12-21 — Un host debug en el manifest rompe tests de privacidad
+- Síntoma: `PrivacyManifestTest` esperaba solo `MainActivity`.
+- Causa: la actividad de prototipo se declaró en `src/debug/AndroidManifest.xml`.
+- Corrección: retirar el host tras usarlo; no debilitar el test.
+- Regla: antes de añadir componentes debug, revisar qué test audita el manifest.
+
+## 2026-12-21 — Nada de allocaciones dentro del dibujo
+- Síntoma: `listOf(...)`/`Path()` dentro de funciones de `DrawScope`.
+- Causa: código de dibujo escrito como si corriera una sola vez.
+- Corrección: offsets, paths y strokes memorizados; partículas por índice.
+- Regla: en un frame de dibujo no se crean listas, paths ni objetos.
+
+## 2026-12-21 — Los estados animados se leen en dibujo, no en composición
+- Síntoma: riesgo de recomponer una tarjeta en cada parpadeo o respiración.
+- Causa: delegar el `State` a un `Float` durante la composición.
+- Corrección: pasar `State`/lambdas y leerlos dentro de `graphicsLayer`/`Canvas`.
+- Regla: una animación no debe invalidar composición si solo cambia el dibujo.
