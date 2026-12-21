@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "cats": [
+    { "id": "rulo", "image": null, "license": null },
+    { "id": "chismoso", "image": null, "license": null },
+    { "id": "noctis", "image": null, "license": null },
+    { "id": "cheto", "image": null, "license": null },
+    { "id": "tamal", "image": null, "license": null },
+    { "id": "rubico", "image": null, "license": null },
+    { "id": "tostada", "image": null, "license": null },
+    { "id": "copito", "image": null, "license": null },
+    { "id": "turbo", "image": null, "license": null },
+    { "id": "sardina", "image": null, "license": null },
+    { "id": "mopa", "image": null, "license": null }
+  ]
+}

@@ -26,6 +26,7 @@ AAPT2="$(find_tool aapt2 || true)"
 APKSIGNER="$(find_tool apksigner || true)"
 
 echo "APK: $APK"
+echo "Tamaño: $(wc -c < "$APK") bytes"
 sha256sum "$APK"
 
 if [ -n "$AAPT2" ]; then
@@ -51,4 +52,20 @@ if [ -n "$APKSIGNER" ]; then
     fi
 else
     echo "apksigner no encontrado; se omite la comprobación de firma." >&2
+fi
+
+# Alineación del APK (16 KB en Android 15+ para librerías nativas).
+ZIPALIGN="$(find_tool zipalign || true)"
+if [ -n "$ZIPALIGN" ]; then
+    echo
+    if "$ZIPALIGN" -c -P 16 -v 4 "$APK" >/dev/null 2>&1; then
+        echo "Alineación: OK (4 bytes, páginas de 16 KB)"
+    elif "$ZIPALIGN" -c -v 4 "$APK" >/dev/null 2>&1; then
+        echo "Alineación: OK a 4 bytes; 16 KB no comprobable (zipalign antiguo)." >&2
+    else
+        echo "ERROR: el APK no está alineado." >&2
+        exit 1
+    fi
+else
+    echo "zipalign no encontrado; se omite la comprobación de alineación." >&2
 fi
