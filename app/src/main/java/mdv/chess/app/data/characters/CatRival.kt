@@ -34,8 +34,7 @@ object CatRival {
      * Traduce lo que hoy existe a [PlayerPatterns] sin inventar datos:
      * las categorías flojas son los errores recurrentes y la precisión de
      * puzzles aproxima la respuesta a amenazas.
-     */
-    fun patterns(snapshot: PlayerSnapshot): PlayerPatterns {
+     */    fun patterns(snapshot: PlayerSnapshot): PlayerPatterns {
         val weak = snapshot.categoryAccuracy.filterValues { it < 50 }
         return PlayerPatterns(
             recurringErrors = weak.map { (category, accuracy) ->
@@ -45,6 +44,17 @@ object CatRival {
             threatResponse = ThreatResponse(snapshot.puzzlesAttempted, snapshot.puzzlesSolved),
         )
     }
+
+    /** Instantánea del jugador con lo que ya existe en la app, sin inventar datos. */
+    fun snapshot(stats: mdv.chess.app.data.StatsStore): PlayerSnapshot = PlayerSnapshot(
+        games = stats.gamesPlayed,
+        wins = stats.wins,
+        losses = stats.losses,
+        draws = stats.draws,
+        puzzlesAttempted = stats.puzzlesAttempted,
+        puzzlesSolved = stats.puzzlesSolved,
+        categoryAccuracy = stats.trainingProfile().categoryAccuracy.mapKeys { it.key.name },
+    )
 
     /** Modula los límites base (nivel de dificultad) con el estilo y los patrones. */
     fun limits(base: SearchLimits, cat: CatProfile, patterns: PlayerPatterns): SearchLimits {

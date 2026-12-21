@@ -490,6 +490,7 @@ private fun SectionPage(
         else -> LibrarySection(
             prefs = prefs,
             library = library,
+            stats = stats,
             onOpenInAnalyze = onOpenSeedInAnalyze,
             onPlayFen = onPlayFen,
             modifier = modifier,

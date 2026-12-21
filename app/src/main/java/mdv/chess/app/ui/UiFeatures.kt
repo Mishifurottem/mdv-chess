@@ -14,6 +14,6 @@ object UiFeatures {
 
     /** Pestañas de la Biblioteca según el interruptor. */
     fun libraryTabs(laboratoryEnabled: Boolean = LABORATORY_ENABLED): List<String> =
-        listOf("Partidas", "Posiciones") +
+        listOf("Partidas", "Posiciones", "Gatos") +
             if (laboratoryEnabled) listOf("Laboratorio") else emptyList()
 }

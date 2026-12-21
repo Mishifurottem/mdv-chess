@@ -10,13 +10,13 @@ class UiFeaturesTest {
     @Test
     fun `el laboratorio esta oculto temporalmente`() {
         assertFalse(UiFeatures.LABORATORY_ENABLED)
-        assertEquals(listOf("Partidas", "Posiciones"), UiFeatures.libraryTabs())
+        assertEquals(listOf("Partidas", "Posiciones", "Gatos"), UiFeatures.libraryTabs())
     }
 
     @Test
     fun `al reactivarlo vuelve la pestana`() {
         val tabs = UiFeatures.libraryTabs(laboratoryEnabled = true)
-        assertEquals(listOf("Partidas", "Posiciones", "Laboratorio"), tabs)
+        assertEquals(listOf("Partidas", "Posiciones", "Gatos", "Laboratorio"), tabs)
         assertTrue("Laboratorio" in tabs)
     }
 }

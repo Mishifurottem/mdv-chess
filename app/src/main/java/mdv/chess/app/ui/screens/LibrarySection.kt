@@ -50,6 +50,7 @@ import mdv.chess.app.data.AppPrefs
 import mdv.chess.app.data.GameLibrary
 import mdv.chess.app.data.LibraryItem
 import mdv.chess.app.data.LibraryType
+import mdv.chess.app.data.StatsStore
 import mdv.chess.app.ui.UiFeatures
 import mdv.chess.app.ui.chess.BoardPalettes
 import mdv.chess.app.ui.chess.PieceSets
@@ -73,6 +74,7 @@ import java.util.Locale
 fun LibrarySection(
     prefs: AppPrefs,
     library: GameLibrary,
+    stats: StatsStore,
     onOpenInAnalyze: (AnalysisSeed) -> Unit,
     onPlayFen: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -120,9 +122,9 @@ fun LibrarySection(
             kicker = "Biblioteca",
             title = "Biblioteca",
             subtitle = if (UiFeatures.LABORATORY_ENABLED) {
-                "Partidas, posiciones y laboratorio · todo local"
+                "Partidas, posiciones, gatos y laboratorio · todo local"
             } else {
-                "Partidas y posiciones · todo local"
+                "Partidas, posiciones y gatos · todo local"
             },
             modifier = Modifier.padding(horizontal = 20.dp),
         )
@@ -133,9 +135,10 @@ fun LibrarySection(
             compact = true,
         )
 
-        when (tab) {
-            0, 1 -> {
-                val type = if (tab == 0) LibraryType.PGN else LibraryType.FEN
+        when (UiFeatures.libraryTabs().getOrElse(tab) { "" }) {
+            "Partidas", "Posiciones" -> {
+                val pgnTab = tab == 0
+                val type = if (pgnTab) LibraryType.PGN else LibraryType.FEN
                 val filtered = items.filter { it.type == type }
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 20.dp),
@@ -185,6 +188,7 @@ fun LibrarySection(
                     )
                 }
             }
+            "Gatos" -> CatsSection(stats = stats)
             else -> {
                 if (UiFeatures.LABORATORY_ENABLED) {
                     PositionLab(

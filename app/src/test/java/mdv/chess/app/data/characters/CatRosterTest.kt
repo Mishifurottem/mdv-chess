@@ -63,7 +63,7 @@ class CatRosterTest {
 
     @Test
     fun `byId encuentra y devuelve null para desconocidos`() {
-        assertEquals("Noctis", CatRoster.byId("noctis")!!.name)
+        assertEquals("Chucho", CatRoster.byId("noctis")!!.name)
         assertEquals(null, CatRoster.byId("no-existe"))
     }
 }

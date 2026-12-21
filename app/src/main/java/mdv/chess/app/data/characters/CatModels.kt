@@ -85,7 +85,7 @@ object CatRoster {
 
     val RULO = CatProfile(
         id = "rulo",
-        name = "Rulo",
+        name = "Hyper",
         knobs = CatKnobs(aggression = 60, precision = 55, patience = 40, playfulness = 85, empathy = 70),
         tacticalFloor = 55,
         baseEmotion = CatEmotion.HAPPY,
@@ -95,7 +95,7 @@ object CatRoster {
 
     val CHISMOSO = CatProfile(
         id = "chismoso",
-        name = "Chismoso",
+        name = "Michis Moso",
         knobs = CatKnobs(aggression = 45, precision = 60, patience = 55, playfulness = 75, empathy = 80),
         tacticalFloor = 60,
         baseEmotion = CatEmotion.HAPPY,
@@ -105,7 +105,7 @@ object CatRoster {
 
     val NOCTIS = CatProfile(
         id = "noctis",
-        name = "Noctis",
+        name = "Chucho",
         knobs = CatKnobs(aggression = 50, precision = 85, patience = 80, playfulness = 35, empathy = 40),
         tacticalFloor = 80,
         baseEmotion = CatEmotion.FOCUSED,
@@ -125,7 +125,7 @@ object CatRoster {
 
     val TAMAL = CatProfile(
         id = "tamal",
-        name = "Tamal",
+        name = "Mr. Albóndiga",
         knobs = CatKnobs(aggression = 25, precision = 50, patience = 90, playfulness = 40, empathy = 60),
         tacticalFloor = 50,
         baseEmotion = CatEmotion.SLEEPY,
@@ -135,7 +135,7 @@ object CatRoster {
 
     val RUBICO = CatProfile(
         id = "rubico",
-        name = "Rúbico",
+        name = "Pi Signo",
         knobs = CatKnobs(aggression = 40, precision = 90, patience = 70, playfulness = 30, empathy = 50),
         tacticalFloor = 85,
         baseEmotion = CatEmotion.FOCUSED,
@@ -145,7 +145,7 @@ object CatRoster {
 
     val TOSTADA = CatProfile(
         id = "tostada",
-        name = "Tostada",
+        name = "Melocotón",
         knobs = CatKnobs(aggression = 30, precision = 45, patience = 85, playfulness = 55, empathy = 65),
         tacticalFloor = 45,
         baseEmotion = CatEmotion.SLEEPY,
@@ -155,7 +155,7 @@ object CatRoster {
 
     val COPITO = CatProfile(
         id = "copito",
-        name = "Copito",
+        name = "Nieves",
         knobs = CatKnobs(aggression = 35, precision = 55, patience = 60, playfulness = 65, empathy = 75),
         tacticalFloor = 55,
         baseEmotion = CatEmotion.CALM,
@@ -165,7 +165,7 @@ object CatRoster {
 
     val TURBO = CatProfile(
         id = "turbo",
-        name = "Turbo",
+        name = "Pin Pon",
         knobs = CatKnobs(aggression = 80, precision = 50, patience = 15, playfulness = 80, empathy = 35),
         tacticalFloor = 45,
         baseEmotion = CatEmotion.EXCITED,
@@ -175,7 +175,7 @@ object CatRoster {
 
     val SARDINA = CatProfile(
         id = "sardina",
-        name = "Sardina",
+        name = "El Babas",
         knobs = CatKnobs(aggression = 55, precision = 75, patience = 50, playfulness = 60, empathy = 50),
         tacticalFloor = 70,
         baseEmotion = CatEmotion.CALM,
@@ -185,7 +185,7 @@ object CatRoster {
 
     val MOPA = CatProfile(
         id = "mopa",
-        name = "Mopa",
+        name = "Copi",
         knobs = CatKnobs(aggression = 40, precision = 70, patience = 75, playfulness = 45, empathy = 55),
         tacticalFloor = 65,
         baseEmotion = CatEmotion.FOCUSED,

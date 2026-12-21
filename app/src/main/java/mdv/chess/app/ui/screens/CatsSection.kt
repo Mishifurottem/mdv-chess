@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,9 +40,12 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import mdv.chess.app.data.StatsStore
 import mdv.chess.app.data.characters.CatEmotion
 import mdv.chess.app.data.characters.CatEvent
+import mdv.chess.app.data.characters.CatIntroDirector
 import mdv.chess.app.data.characters.CatProfile
+import mdv.chess.app.data.characters.CatRival
 import mdv.chess.app.data.characters.CatRoster
 import mdv.chess.app.data.characters.CatStateRepository
 import mdv.chess.app.data.characters.EmotionEngine
@@ -60,18 +64,26 @@ fun CatEmotion.uiColor(): Color = when (this) {
 }
 
 /**
- * Roster visual provisional: cada gato es un rectángulo y su humor se pinta
- * de color. Tocar un gato simula un evento real del [EmotionEngine] y el
- * ánimo se persiste en Room (tablas CHARACTERS).
+ * La camada, al estilo colección: los gatos aparecen poco a poco. Se muestran
+ * solo los ya conocidos, el siguiente como silueta misteriosa y el rival
+ * actual destacado. Tocar un gato simula un evento real del [EmotionEngine] y
+ * el ánimo se persiste en Room (tablas CHARACTERS).
  */
 @Composable
-fun CatsSection(modifier: Modifier = Modifier) {
+fun CatsSection(stats: StatsStore, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val repository = remember { CatStateRepository(LocalData.database(context).characterDao()) }
     var moods by remember { mutableStateOf<Map<String, CatEmotion>>(emptyMap()) }
     var taps by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var busy by remember { mutableStateOf(false) }
+
+    val games = stats.gamesPlayed
+    val met = remember(games) { CatIntroDirector.metCats(games) }
+    val teaser = remember(games) { CatIntroDirector.nextTeaser(games) }
+    val featured = remember(games) {
+        CatIntroDirector.featured(games, CatRival.snapshot(stats))
+    }
 
     LaunchedEffect(Unit) {
         moods = withContext(Dispatchers.IO) {
@@ -115,10 +127,18 @@ fun CatsSection(modifier: Modifier = Modifier) {
         SectionHeader(
             kicker = "Gatos",
             title = "La camada",
-            subtitle = "Rectángulos provisionales · el ánimo se pinta de color · toca para simular un evento",
+            subtitle = "Conocidos ${met.size}/${CatRoster.all.size} · uno nuevo cada ${CatIntroDirector.GAMES_PER_INTRODUCTION} partidas · el rival rota cada ${CatIntroDirector.ROTATION_GAMES}",
             modifier = Modifier.padding(horizontal = 20.dp),
         )
-        CatRoster.all.chunked(2).forEach { pair ->
+        LinearProgressIndicator(
+            progress = { met.size / CatRoster.all.size.toFloat() },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .height(6.dp)
+                .clip(RoundedCornerShape(3.dp)),
+        )
+        met.chunked(2).forEach { pair ->
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -127,11 +147,21 @@ fun CatsSection(modifier: Modifier = Modifier) {
                     CatCard(
                         cat = cat,
                         emotion = moods[cat.id] ?: cat.baseEmotion,
+                        featured = cat.id == featured.id,
                         modifier = Modifier.weight(1f),
                         onClick = { simulate(cat) },
                     )
                 }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+        if (teaser != null) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                TeaserCard(modifier = Modifier.weight(1f))
+                Spacer(Modifier.weight(1f))
             }
         }
 
@@ -180,6 +210,7 @@ fun CatsSection(modifier: Modifier = Modifier) {
 private fun CatCard(
     cat: CatProfile,
     emotion: CatEmotion,
+    featured: Boolean = false,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -188,7 +219,7 @@ private fun CatCard(
         modifier
             .clip(RoundedCornerShape(14.dp))
             .background(color.copy(alpha = 0.16f))
-            .border(1.dp, color.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
+            .border(1.dp, if (featured) color else color.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -202,6 +233,40 @@ private fun CatCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(emotion.label, fontSize = 11.sp, color = color, fontWeight = FontWeight.Medium)
+        if (featured) {
+            Text(
+                "RIVAL ACTUAL",
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Bold,
+                color = color,
+                letterSpacing = 1.sp,
+            )
+        }
+    }
+}
+
+/** Gato aún no conocido: silueta con signos de interrogación. */
+@Composable
+private fun TeaserCard(modifier: Modifier = Modifier) {
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(
+        modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f))
+            .border(1.dp, color.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.fillMaxWidth().height(54.dp), contentAlignment = Alignment.Center) {
+            Text("?", color = color.copy(alpha = 0.6f), fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(6.dp))
+        Text("???", style = MaterialTheme.typography.titleSmall, color = color)
+        Text(
+            "Próximo encuentro",
+            style = MaterialTheme.typography.labelSmall,
+            color = color.copy(alpha = 0.8f),
+        )
     }
 }
 

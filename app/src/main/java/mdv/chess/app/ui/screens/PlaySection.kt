@@ -54,6 +54,7 @@ import mdv.chess.app.data.LibraryType
 import mdv.chess.app.data.StatsStore
 import mdv.chess.app.data.characters.CatEmotion
 import mdv.chess.app.data.characters.CatEvent
+import mdv.chess.app.data.characters.CatIntroDirector
 import mdv.chess.app.data.characters.CatMoveChooser
 import mdv.chess.app.data.characters.CatRival
 import mdv.chess.app.data.characters.CatRoster
@@ -165,6 +166,9 @@ fun PlaySection(
         playerWhite -> "bot|w"
         else -> "bot|b"
     }
+
+    /** Instantánea del jugador con lo que ya existe en la app (sin inventar datos). */
+    fun playerSnapshot(): PlayerSnapshot = CatRival.snapshot(stats)
 
     fun finish(reason: String, token: String, isMate: Boolean = false, isTimeOut: Boolean = false) {
         if (resultMessage != null) return
@@ -321,7 +325,7 @@ fun PlaySection(
         val restoredClock = restoreWhiteMs != null && restoreBlackMs != null
         clockEnabled = if (restoredClock) (whiteMs > 0L || blackMs > 0L || (restoreIncrementMs ?: 0L) > 0L) else clockEnabled
         clockRunning = if (restoredClock) (whiteMs > 0L && blackMs > 0L) && resultMessage == null else base > 0
-        rival = CatRival.pick(stats.gamesPlayed)
+        rival = CatIntroDirector.featured(stats.gamesPlayed, playerSnapshot())
         auditNote = null
         abandonSaved = false
         scope.launch(Dispatchers.IO) {
@@ -388,15 +392,7 @@ fun PlaySection(
         var lastInfo: SearchInfo? = null
         val audit = SearchAuditSession(phase = PhaseDetector.fromFen(position.fen()))
         try {
-            val snapshot = PlayerSnapshot(
-                games = stats.gamesPlayed,
-                wins = stats.wins,
-                losses = stats.losses,
-                draws = stats.draws,
-                puzzlesAttempted = stats.puzzlesAttempted,
-                puzzlesSolved = stats.puzzlesSolved,
-                categoryAccuracy = stats.trainingProfile().categoryAccuracy.mapKeys { it.key.name },
-            )
+            val snapshot = playerSnapshot()
             val limits = CatRival
                 .limits(BotLevels.limits(difficulty), rival, CatRival.patterns(snapshot))
                 .copy(multiPv = 3)
@@ -592,7 +588,7 @@ fun PlaySection(
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )
-                    val nextRival = CatRival.pick(stats.gamesPlayed)
+                    val nextRival = CatIntroDirector.featured(stats.gamesPlayed, playerSnapshot())
                     Spacer(Modifier.height(4.dp))
                     Text(
                         "Rival: ${nextRival.name} · ${nextRival.specialty}",

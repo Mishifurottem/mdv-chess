@@ -114,7 +114,7 @@ class CatStateRepositoryTest {
 
     @Test
     fun `un choque de nombre no siembra satelites huerfanos`() {
-        db.backupRestoreDao().insertCharacters(listOf(CharacterEntity("otro-id", "Rulo", 1L)))
+        db.backupRestoreDao().insertCharacters(listOf(CharacterEntity("otro-id", CatRoster.RULO.name, 1L)))
 
         val created = repo.ensureRoster()
 
