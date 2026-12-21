@@ -33,6 +33,9 @@ Todos los cambios notables de MDV Chess. Formato basado en
 - Extensión de jaque en la búsqueda del motor MDV: +1 solución táctica y mejor coincidencia con Stockfish máximo (70→72/75) con ~16 % más nodos en la posición táctica de referencia.
 - Banco de ajuste del motor: parámetros de búsqueda configurables (`SearchTuning`) y barrido medido con retroalimentación `¿funcionó?` para elegir configuración.
 - Corpus auto-enriquecedor de posiciones difíciles (`HardPositionCorpus`) y reaprendizaje medido (`SelfEnrichment`): MDV se mide contra posiciones donde fallan motores fuertes y la mejor configuración se elige por aciertos y nodos.
+- Match de Elo opcional (`-Pmdv.elo.match=1`): línea base medida de MDV de **≈1577 ±124 Elo** contra Stockfish limitado a 1600 (30 partidas, 100 ms/jugada, aperturas aleatorias y colores alternos).
+- Autoguardado en la biblioteca de partidas abandonadas sin terminarlas (PGN abierto), también al salir de la pantalla.
+- Regresión de la captura al paso en el flujo de la UI: ya funcionaba; verificada en JVM y en dispositivo.
 
 ### Fixed
 

@@ -24,6 +24,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -31,6 +32,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,6 +74,7 @@ import mdv.chess.app.ui.chess.BoardPalettes
 import mdv.chess.app.ui.chess.ChessGameStatus
 import mdv.chess.app.ui.chess.PieceSets
 import mdv.chess.app.ui.chess.buildPgn
+import mdv.chess.app.ui.chess.GameAutoSave
 import mdv.chess.app.ui.chess.isWhitePiece
 import mdv.chess.app.ui.chess.positionsAfter
 import mdv.chess.app.ui.chess.sansForMoves
@@ -141,6 +144,7 @@ fun PlaySection(
     var immersive by remember { mutableStateOf(false) }
     var resignOpen by remember { mutableStateOf(false) }
     var drawOpen by remember { mutableStateOf(false) }
+    var abandonSaved by remember { mutableStateOf(false) }
 
     // Gato rival de la partida y registro de auditoría en vivo.
     val scope = rememberCoroutineScope()
@@ -252,6 +256,27 @@ fun PlaySection(
         }
     }
 
+    /** Guarda en la biblioteca una partida abandonada sin terminarla. */
+    fun saveAbandoned() {
+        if (!GameAutoSave.shouldSave(started, sans.size, resultMessage != null, abandonSaved)) return
+        abandonSaved = true
+        runCatching {
+            library.save(
+                LibraryItem(
+                    type = LibraryType.PGN,
+                    title = GameAutoSave.title(sans.size),
+                    content = buildPgn(startFen, sans, "*"),
+                ),
+            )
+        }
+    }
+
+    // Al salir de la pantalla (pestaña, pager o activity) se guarda la partida.
+    val saveAbandonedLatest by rememberUpdatedState<() -> Unit> { saveAbandoned() }
+    DisposableEffect(Unit) {
+        onDispose { saveAbandonedLatest() }
+    }
+
     fun begin(
         fromFen: String? = null,
         fromUcis: List<String> = emptyList(),
@@ -297,6 +322,7 @@ fun PlaySection(
         clockRunning = if (restoredClock) (whiteMs > 0L && blackMs > 0L) && resultMessage == null else base > 0
         rival = CatRival.pick(stats.gamesPlayed)
         auditNote = null
+        abandonSaved = false
         scope.launch(Dispatchers.IO) {
             runCatching { catRepository.ensureRoster(listOf(rival)) }
         }
@@ -727,6 +753,7 @@ fun PlaySection(
                 contentPadding = PaddingValues(horizontal = 10.dp),
             ) { Text("⛶") }
             TextButton(onClick = {
+                saveAbandoned()
                 started = false
                 clockRunning = false
                 resultMessage = null
