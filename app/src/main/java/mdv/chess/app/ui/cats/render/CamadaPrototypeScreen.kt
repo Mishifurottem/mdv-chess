@@ -10,12 +10,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -36,7 +35,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import mdv.chess.app.data.characters.CatEmotion
 import mdv.chess.app.data.characters.CatRival
 import mdv.chess.app.data.characters.CatRoster
 import mdv.chess.app.data.characters.PlayerSnapshot
@@ -48,6 +46,8 @@ import mdv.chess.app.ui.cats.model.CamadaPerformanceTier
 import mdv.chess.app.ui.components.Mono
 import mdv.chess.app.ui.components.PillSelector
 import mdv.chess.app.ui.components.SectionHeader
+
+private const val DemoMaxGames = 999
 
 private val TierOptions: List<CamadaPerformanceTier?> = listOf(
     null,
@@ -62,6 +62,9 @@ private val TierOptions: List<CamadaPerformanceTier?> = listOf(
  * Es autocontenida y no toca la navegación de producción: sirve para ver todas
  * las capas juntas, cambiar el ritmo y el tier, y comparar estados. No lee datos
  * reales del jugador: la instantánea es sintética por defecto.
+ *
+ * Usa [LazyColumn] para que las tarjetas fuera de pantalla se liberen: sus
+ * animaciones infinitas se cancelan al salir de composición.
  */
 @Composable
 fun CamadaPrototypeScreen(
@@ -74,7 +77,7 @@ fun CamadaPrototypeScreen(
     config: CamadaConfig = CamadaConfig.Default,
     showControls: Boolean = true,
 ) {
-    var games by remember { mutableIntStateOf(initialGames.coerceAtLeast(0)) }
+    var games by remember { mutableIntStateOf(initialGames.coerceIn(0, DemoMaxGames)) }
     var introduced by remember { mutableIntStateOf(initialIntroduced.coerceAtLeast(0)) }
     var replay by remember { mutableIntStateOf(0) }
     var reducedMotion by remember { mutableStateOf(initialReducedMotion) }
@@ -99,6 +102,7 @@ fun CamadaPrototypeScreen(
     val featured = remember(games, config) {
         CamadaRhythm.featured(games, CatRoster.all, config)
     }
+    val featuredIsKnown = CatRoster.all.indexOf(featured) < progress.introduced
 
     // Instantánea sintética: el prototipo nunca lee estadísticas reales.
     val snapshot = remember {
@@ -116,144 +120,168 @@ fun CamadaPrototypeScreen(
         CamadaPatternLink.rank(patterns, CatRoster.all).associateBy { it.catId }
     }
 
-    Column(
-        modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 24.dp),
+    val arriving = CatRoster.all.getOrNull(progress.introduced)
+    val gridCats = CatRoster.all.withIndex().filterNot {
+        progress.pending > 0 && it.index == progress.introduced
+    }
+    val rows = gridCats.chunked(2)
+
+    // Un único presupuesto para héroe, grilla y teaser, en orden de aparición.
+    val animatedIds = remember(
+        progress.introduced,
+        progress.pending,
+        progress.complete,
+        budget.animatedCards,
+    ) {
+        val ordered = ArrayList<String>(CatRoster.all.size + 1)
+        if (progress.pending > 0) arriving?.let { ordered.add(it.id) }
+        CatRoster.all.take(progress.introduced).forEach { ordered.add(it.id) }
+        if (progress.pending == 0 && !progress.complete) arriving?.let { ordered.add(it.id) }
+        ordered.distinct().take(budget.animatedCards).toSet()
+    }
+
+    LazyColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        SectionHeader(
-            kicker = "Gatos · prototipo",
-            title = "La camada",
-            subtitle = "Revelación por capas · ritmo objetivo ${config.catsPerCycle} gatos cada ${config.gamesPerCycle} partidas · rival cada ${config.rivalRotationGames}",
-            modifier = Modifier.padding(horizontal = 20.dp),
-        )
+        item {
+            SectionHeader(
+                kicker = "Gatos · prototipo",
+                title = "La camada",
+                subtitle = "Revelación por capas · ritmo objetivo ${config.catsPerCycle} gatos cada ${config.gamesPerCycle} partidas · rival cada ${config.rivalRotationGames}",
+                modifier = Modifier.padding(horizontal = 20.dp),
+            )
+        }
 
         if (showControls) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f))
-                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                StepperRow(
-                    label = "Partidas jugadas",
-                    value = games,
-                    onMinus = { games = (games - 1).coerceAtLeast(0) },
-                    onPlus = { games++ },
-                )
-                StepperRow(
-                    label = "Gatos presentados",
-                    value = progress.introduced,
-                    onMinus = { introduced = (progress.introduced - 1).coerceAtLeast(0) },
-                    onPlus = { introduced = (progress.introduced + 1).coerceAtMost(progress.earned) },
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (progress.pending > 0) {
-                        Button(
-                            onClick = { introduced = progress.introduced + 1 },
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text(
-                                if (progress.pending > 1) {
-                                    "Conocer · quedan ${progress.pending - 1}"
-                                } else {
-                                    "Conocer"
-                                },
-                            )
+            item {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f))
+                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    StepperRow(
+                        label = "Partidas jugadas",
+                        value = games,
+                        onMinus = { games = (games - 1).coerceAtLeast(0) },
+                        onPlus = { games = (games + 1).coerceAtMost(DemoMaxGames) },
+                    )
+                    StepperRow(
+                        label = "Gatos presentados",
+                        value = progress.introduced,
+                        onMinus = { introduced = (progress.introduced - 1).coerceAtLeast(0) },
+                        onPlus = { introduced = (progress.introduced + 1).coerceAtMost(progress.earned) },
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (progress.pending > 0) {
+                            Button(
+                                onClick = { introduced = progress.introduced + 1 },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(
+                                    if (progress.pending > 1) {
+                                        "Conocer · quedan ${progress.pending - 1}"
+                                    } else {
+                                        "Conocer"
+                                    },
+                                )
+                            }
                         }
+                        OutlinedButton(
+                            onClick = { replay++ },
+                            modifier = Modifier.weight(1f),
+                        ) { Text("Repetir revelación") }
                     }
-                    OutlinedButton(
-                        onClick = { replay++ },
-                        modifier = Modifier.weight(1f),
-                    ) { Text("Repetir revelación") }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Movimiento reducido", style = MaterialTheme.typography.bodySmall)
-                    Spacer(Modifier.weight(1f))
-                    Switch(checked = reducedMotion, onCheckedChange = { reducedMotion = it })
-                }
-                if (systemAnimationsOff) {
-                    Text(
-                        "El sistema tiene las animaciones desactivadas: se respeta igual.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Movimiento reducido", style = MaterialTheme.typography.bodySmall)
+                        Spacer(Modifier.weight(1f))
+                        Switch(checked = reducedMotion, onCheckedChange = { reducedMotion = it })
+                    }
+                    if (systemAnimationsOff) {
+                        Text(
+                            "El sistema tiene las animaciones desactivadas: se respeta igual.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text("Presupuesto de animación", style = MaterialTheme.typography.labelSmall)
+                    PillSelector(
+                        options = listOf("Auto", "Baja", "Media", "Alta"),
+                        selectedIndex = TierOptions.indexOf(selectedTier),
+                        onSelect = { selectedTier = TierOptions[it] },
+                        compact = true,
+                        contentPadding = PaddingValues(0.dp),
                     )
                 }
-                Text("Presupuesto de animación", style = MaterialTheme.typography.labelSmall)
-                PillSelector(
-                    options = listOf("Auto", "Baja", "Media", "Alta"),
-                    selectedIndex = TierOptions.indexOf(selectedTier),
-                    onSelect = { selectedTier = TierOptions[it] },
-                    compact = true,
-                    contentPadding = PaddingValues(0.dp),
-                )
             }
         }
 
-        Column(Modifier.padding(horizontal = 20.dp)) {
-            Text(
-                "Conocidos ${progress.introduced}/${CatRoster.all.size}" +
-                    when {
-                        progress.gamesToNextUnlock != null -> " · próximo en ${progress.gamesToNextUnlock} partida(s)"
-                        progress.pending > 0 -> " · todos ganados, quedan ${progress.pending} por conocer"
-                        else -> " · camada completa"
-                    },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                "Rival actual: ${featured.name} · tier ${budget.tier} · blur ${budget.blurMode}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Mono(
-                "ambiental=${budget.ambientParticles} · burst=${budget.burstParticles} · tarjetas animadas=${budget.animatedCards}",
-                size = 10.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
-        val arriving = CatRoster.all.getOrNull(progress.introduced)
-        if (progress.pending > 0 && arriving != null) {
-            Column(
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+        item {
+            Column(Modifier.padding(horizontal = 20.dp)) {
                 Text(
-                    "NUEVO EN LA CAMADA",
-                    fontSize = 10.sp,
-                    letterSpacing = 2.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    "Conocidos ${progress.introduced}/${CatRoster.all.size}" +
+                        when {
+                            progress.pending > 0 ->
+                                " · quedan ${progress.pending} por conocer" +
+                                    (progress.gamesToNextUnlock?.let { " · próximo en $it partida(s)" } ?: "")
+                            progress.gamesToNextUnlock != null ->
+                                " · próximo en ${progress.gamesToNextUnlock} partida(s)"
+                            else -> " · camada completa"
+                        },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Box(Modifier.fillMaxWidth(0.72f)) {
-                    CatRevealCard(
-                        cat = arriving,
-                        emotion = arriving.baseEmotion,
-                        spotlight = spotlights.getValue(arriving.id),
-                        budget = budget,
-                        featured = arriving.id == featured.id,
-                        reducedMotion = effectiveReducedMotion,
-                        animate = !effectiveReducedMotion,
-                        revealKey = replay + progress.introduced,
-                        modifier = Modifier.fillMaxWidth(),
+                Text(
+                    "Rival actual: ${if (featuredIsKnown) featured.name else "???"} · tier ${budget.tier} · blur ${budget.blurMode}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Mono(
+                    "ambiental=${budget.ambientParticles} · burst=${budget.burstParticles} · tarjetas animadas=${budget.animatedCards}",
+                    size = 10.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        if (progress.pending > 0 && arriving != null) {
+            item {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        "NUEVO EN LA CAMADA",
+                        fontSize = 10.sp,
+                        letterSpacing = 2.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
                     )
+                    Box(Modifier.fillMaxWidth(0.72f)) {
+                        CatRevealCard(
+                            cat = arriving,
+                            emotion = arriving.baseEmotion,
+                            spotlight = spotlights.getValue(arriving.id),
+                            budget = budget,
+                            featured = arriving.id == featured.id,
+                            reducedMotion = effectiveReducedMotion,
+                            animate = !effectiveReducedMotion && arriving.id in animatedIds,
+                            revealKey = replay + progress.introduced,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             }
         }
 
-        // El gato que llega se muestra en el héroe: no se duplica en la grilla.
-        val gridCats = CatRoster.all.withIndex().filterNot {
-            progress.pending > 0 && it.index == progress.introduced
-        }
-        gridCats.chunked(2).forEach { pair ->
+        items(rows) { pair ->
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -270,7 +298,7 @@ fun CamadaPrototypeScreen(
                             budget = budget,
                             featured = cat.id == featured.id,
                             reducedMotion = effectiveReducedMotion,
-                            animate = !effectiveReducedMotion && index < budget.animatedCards,
+                            animate = !effectiveReducedMotion && cat.id in animatedIds,
                             revealKey = replay,
                             staggerIndex = index,
                             modifier = cardModifier,
@@ -284,7 +312,7 @@ fun CamadaPrototypeScreen(
                             gamesIntoCycle = progress.gamesIntoCycle,
                             gamesPerCycle = config.gamesPerCycle,
                             reducedMotion = effectiveReducedMotion,
-                            animate = !effectiveReducedMotion,
+                            animate = !effectiveReducedMotion && cat.id in animatedIds,
                             modifier = cardModifier,
                         )
 
@@ -296,21 +324,25 @@ fun CamadaPrototypeScreen(
         }
 
         if (progress.allIntroduced) {
-            Text(
-                "Camada completa: los 11 gatos te acompañan.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 20.dp),
-            )
+            item {
+                Text(
+                    "Camada completa: los 11 gatos te acompañan.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                )
+            }
         }
 
-        Text(
-            "Prototipo aislado · no modifica la pestaña Gatos real · sin datos del jugador",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-        )
+        item {
+            Text(
+                "Prototipo aislado · no modifica la pestaña Gatos real · sin datos del jugador",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+            )
+        }
     }
 }
 

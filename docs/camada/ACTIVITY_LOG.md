@@ -83,6 +83,11 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **Hecho:** geometría pura movida a `CatPortraitGeometry.kt` (testeable sin Android); teaser al 24 % de tinta; héroe sin estado heredado del gato anterior.
 - **Evidencia:** `CatPortraitGeometryTest` en verde; suite completa 330 tests, 0 fallos, 1 saltado; debug y release en verde.
 
+#### F10.3 · Presupuesto único de animación y textos del prototipo (Ingeniería Compose)
+- **Plan:** un solo contador de tarjetas animadas para héroe, grilla y teaser; `LazyColumn` para liberar lo que sale de pantalla; priorizar pendientes en el resumen; ocultar el nombre del rival no presentado; acotar los contadores de la demo.
+- **Hecho:** `animatedIds` único en orden de aparición; lista perezosa; “Rival actual: ???” si está sellado; partidas acotadas a 0..999.
+- **Evidencia:** `assembleDebug` en verde; suite completa 330 tests, 0 fallos, 1 saltado; `assembleRelease` en verde.
+
 ## Cierre
 
 - [x] Suite completa en verde.
