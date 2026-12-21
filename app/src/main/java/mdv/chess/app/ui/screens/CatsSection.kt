@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import mdv.chess.app.data.AppPrefs
 import mdv.chess.app.data.StatsStore
 import mdv.chess.app.data.characters.CatEmotion
 import mdv.chess.app.data.characters.CatEvent
@@ -70,7 +72,7 @@ fun CatEmotion.uiColor(): Color = when (this) {
  * el ánimo se persiste en Room (tablas CHARACTERS).
  */
 @Composable
-fun CatsSection(stats: StatsStore, modifier: Modifier = Modifier) {
+fun CatsSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val repository = remember { CatStateRepository(LocalData.database(context).characterDao()) }
@@ -79,7 +81,11 @@ fun CatsSection(stats: StatsStore, modifier: Modifier = Modifier) {
     var busy by remember { mutableStateOf(false) }
 
     val games = stats.gamesPlayed
-    val met = remember(games) { CatIntroDirector.metCats(games) }
+    val metCount = CatIntroDirector.metCount(games)
+    val introduced = prefs.catsIntroduced.coerceAtMost(metCount)
+    val visible = remember(games, introduced) { CatIntroDirector.introducedCats(games, introduced) }
+    val pending = remember(games, introduced) { CatIntroDirector.pendingIntroductions(games, introduced) }
+    val arriving = remember(games, introduced) { CatIntroDirector.metCats(games).getOrNull(introduced) }
     val teaser = remember(games) { CatIntroDirector.nextTeaser(games) }
     val featured = remember(games) {
         CatIntroDirector.featured(games, CatRival.snapshot(stats))
@@ -127,18 +133,26 @@ fun CatsSection(stats: StatsStore, modifier: Modifier = Modifier) {
         SectionHeader(
             kicker = "Gatos",
             title = "La camada",
-            subtitle = "Conocidos ${met.size}/${CatRoster.all.size} · uno nuevo cada ${CatIntroDirector.GAMES_PER_INTRODUCTION} partidas · el rival rota cada ${CatIntroDirector.ROTATION_GAMES}",
+            subtitle = "Conocidos ${introduced}/${CatRoster.all.size} · uno nuevo cada ${CatIntroDirector.GAMES_PER_INTRODUCTION} partidas · el rival rota cada ${CatIntroDirector.ROTATION_GAMES}",
             modifier = Modifier.padding(horizontal = 20.dp),
         )
+        if (pending > 0 && arriving != null) {
+            CatArrivalCard(
+                cat = arriving,
+                emotion = moods[arriving.id] ?: arriving.baseEmotion,
+                pending = pending,
+                onMeet = { prefs.updateCatsIntroduced(introduced + 1) },
+            )
+        }
         LinearProgressIndicator(
-            progress = { met.size / CatRoster.all.size.toFloat() },
+            progress = { introduced / CatRoster.all.size.toFloat() },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
                 .height(6.dp)
                 .clip(RoundedCornerShape(3.dp)),
         )
-        met.chunked(2).forEach { pair ->
+        visible.chunked(2).forEach { pair ->
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -155,7 +169,7 @@ fun CatsSection(stats: StatsStore, modifier: Modifier = Modifier) {
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
-        if (teaser != null) {
+        if (teaser != null && pending == 0) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -245,8 +259,7 @@ private fun CatCard(
     }
 }
 
-/** Gato aún no conocido: silueta con signos de interrogación. */
-@Composable
+/** Gato aún no conocido: silueta con signos de interrogación. */@Composable
 private fun TeaserCard(modifier: Modifier = Modifier) {
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     Column(
@@ -267,6 +280,55 @@ private fun TeaserCard(modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.labelSmall,
             color = color.copy(alpha = 0.8f),
         )
+    }
+}
+
+/**
+ * Momento de ingreso del gato nuevo: se presenta antes de quedarse en la
+ * colección. El texto es el hueco donde luego entrarán los diálogos.
+ */
+@Composable
+private fun CatArrivalCard(
+    cat: CatProfile,
+    emotion: CatEmotion,
+    pending: Int,
+    onMeet: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val color = emotion.uiColor()
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(color.copy(alpha = 0.12f))
+            .border(1.dp, color.copy(alpha = 0.65f), RoundedCornerShape(18.dp))
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            "NUEVO EN LA CAMADA",
+            fontSize = 10.sp,
+            letterSpacing = 2.sp,
+            fontWeight = FontWeight.Bold,
+            color = color,
+        )
+        Spacer(Modifier.height(10.dp))
+        CatRectangle(color = color)
+        Spacer(Modifier.height(8.dp))
+        Text(cat.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+        Text(cat.specialty, style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            cat.description,
+            style = MaterialTheme.typography.bodySmall,
+            color = cs.onSurface,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
+        Spacer(Modifier.height(14.dp))
+        Button(onClick = onMeet) {
+            Text(if (pending > 1) "Conocer · quedan ${pending - 1}" else "Conocer")
+        }
     }
 }
 

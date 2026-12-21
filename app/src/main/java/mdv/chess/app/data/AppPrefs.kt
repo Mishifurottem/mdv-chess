@@ -159,6 +159,18 @@ class AppPrefs private constructor(context: Context) {
         prefs.edit().putBoolean("onboarding_done", value).apply()
     }
 
+    /**
+     * Gatos ya presentados con el flujo de ingreso. La colección muestra solo
+     * hasta este número: el resto se presenta de uno en uno.
+     */
+    var catsIntroduced by mutableIntStateOf(prefs.getInt("cats_introduced", 0))
+        private set
+
+    fun updateCatsIntroduced(value: Int) {
+        catsIntroduced = value.coerceAtLeast(0)
+        prefs.edit().putInt("cats_introduced", catsIntroduced).apply()
+    }
+
     fun updateWelcomeEnabled(value: Boolean) {
         prefs.edit().putBoolean("welcome_enabled", value).apply()
         welcomeEnabled = value

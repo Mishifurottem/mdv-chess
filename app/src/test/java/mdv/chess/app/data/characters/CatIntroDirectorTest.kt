@@ -66,6 +66,22 @@ class CatIntroDirectorTest {
     }
 
     @Test
+    fun `los gatos se presentan de uno en uno`() {
+        val roster = CatRoster.all
+        val games = CatIntroDirector.GAMES_PER_INTRODUCTION * 3
+        assertEquals(4, CatIntroDirector.pendingIntroductions(games, introduced = 0, roster = roster))
+        assertEquals(3, CatIntroDirector.pendingIntroductions(games, introduced = 1, roster = roster))
+        assertEquals(2, CatIntroDirector.introducedCats(games, introduced = 2, roster).size)
+    }
+
+    @Test
+    fun `nunca se presentan mas gatos de los conocidos`() {
+        val roster = CatRoster.all
+        assertEquals(0, CatIntroDirector.pendingIntroductions(0, introduced = 5, roster = roster))
+        assertEquals(1, CatIntroDirector.introducedCats(0, introduced = 5, roster).size)
+    }
+
+    @Test
     fun `misma entrada misma salida`() {
         val roster = CatRoster.all
         val a = CatIntroDirector.featured(7, snapshot(4), roster)

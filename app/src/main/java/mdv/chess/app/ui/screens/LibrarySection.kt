@@ -188,7 +188,7 @@ fun LibrarySection(
                     )
                 }
             }
-            "Gatos" -> CatsSection(stats = stats)
+            "Gatos" -> CatsSection(prefs = prefs, stats = stats)
             else -> {
                 if (UiFeatures.LABORATORY_ENABLED) {
                     PositionLab(

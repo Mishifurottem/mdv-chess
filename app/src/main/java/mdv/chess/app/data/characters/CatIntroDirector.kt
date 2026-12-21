@@ -26,6 +26,14 @@ object CatIntroDirector {
     fun metCats(gamesPlayed: Int, roster: List<CatProfile> = CatRoster.all): List<CatProfile> =
         roster.take(metCount(gamesPlayed, roster.size))
 
+    /** Gatos que ya se ganaron pero aún no se han presentado. */
+    fun pendingIntroductions(gamesPlayed: Int, introduced: Int, roster: List<CatProfile> = CatRoster.all): Int =
+        (metCount(gamesPlayed, roster.size) - introduced).coerceAtLeast(0)
+
+    /** Gatos que ya forman parte de la colección visible. */
+    fun introducedCats(gamesPlayed: Int, introduced: Int, roster: List<CatProfile> = CatRoster.all): List<CatProfile> =
+        roster.take(metCount(gamesPlayed, roster.size).coerceAtMost(introduced.coerceAtLeast(0)))
+
     /** Siguiente gato por conocer, mostrado como silueta misteriosa. */
     fun nextTeaser(gamesPlayed: Int, roster: List<CatProfile> = CatRoster.all): CatProfile? =
         roster.getOrNull(metCount(gamesPlayed, roster.size))
