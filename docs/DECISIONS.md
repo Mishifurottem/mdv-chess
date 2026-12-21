@@ -77,7 +77,12 @@ actuales se importarían sin borrar `SharedPreferences` ni `library/*.mdvlib`.
 `CONFIDENCE_CONFIRMED_MIN_SAMPLES=20`, `PROBE_MAX_PER_GAME=1`,
 `PROBE_MIN_GAME_COOLDOWN=3`, `SECRET_BOSS_MIN_VALID_GAMES=25`,
 `SECRET_BOSS_MIN_STREAK=5`, `SECRET_BOSS_MAX_ACPL=45`, `SAF_MAX_ENTRIES=500`,
-`SAF_MAX_UNCOMPRESSED_MB=64`, `SAF_MAX_COMPRESSION_RATIO=20`.
+`SAF_MAX_UNCOMPRESSED_MB=64`, `SAF_MAX_COMPRESSION_RATIO=20`,
+`CAT_ARRIVAL_MAX_PER_WEEK=2`, `CAT_ARRIVAL_MAX_QUEUE=2`,
+`CAT_ARRIVAL_MIN_NEW_GAMES=3`, `CAT_EMOTION_EXCITED_STREAK=3`,
+`CAT_EMOTION_FRUSTRATED_STREAK=5`, `CAT_EMOTION_DECAY_MINUTES=10`,
+`CAT_SLEEPY_IDLE_MINUTES=30`, `CAT_LONG_SESSION_MINUTES=90`,
+`SECRET_BOSS_MIN_SESSIONS=2`.
 
 ## D-010 · R8
 **ACEPTADA.** Sigue opt-in hasta probar una partida completa en dispositivo; el
@@ -105,3 +110,22 @@ sistema (`ACTION_CREATE_DOCUMENT` / `ACTION_OPEN_DOCUMENT`), sin red.
   también se revierten si algo falla.
 - Motivo de JSON por tabla: auditable a mano, independiente del orden binario
   de SQLite y restaurable por partes; los checksums detectan manipulación.
+
+## D-013 · Ecosistema felino (Sprint 3)
+**ACEPTADA.** Núcleo puro en `data/characters/`, persistido en las tablas
+CHARACTERS; sin cambios de interfaz en esta orden.
+- 11 gatos base con id estable en minúsculas (`rulo`, `chismoso`, `noctis`,
+  `cheto`, `tamal`, `rubico`, `tostada`, `copito`, `turbo`, `sardina`, `mopa`).
+- 5 perillas (0..100): agresividad, precisión, paciencia, juguetonería y
+  empatía. Modulan profundidad, tiempo, riesgo de error y sesgo agresivo.
+- `tactical_floor` explícito por gato: la precisión efectiva es
+  `max(perilla, suelo)`, así que la personalidad nunca puede producir un error
+  táctico grosero.
+- 6 emociones (`CALM`, `HAPPY`, `EXCITED`, `FRUSTRATED`, `SLEEPY`, `FOCUSED`) con
+  una máquina de estados determinista por eventos y decaimiento temporal.
+- Cat Event Director: 3 compuertas (`PROGRESS`, `VARIETY`, `COOLDOWN`), máx. 2
+  llegadas por ventana de 7 días y máx. 2 en cola. Ninguna compuerta usa dinero,
+  moneda ni compras (pay-to-win prohibido).
+- Jefe secreto `Bola de Pelos del Apocalipsis`: nunca en la primera sesión
+  (`SECRET_BOSS_MIN_SESSIONS=2`) y requiere 25 partidas válidas, racha 5 y
+  ACPL ≤ 45. No forma parte del roster visible.

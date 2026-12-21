@@ -77,6 +77,23 @@ Implementado en `data/db/backup/`:
   error revierte por completo (incluidos los borrados previos).
 - Entrada de usuario: Ajustes → Datos → Exportar/Importar respaldo (SAF).
 
+### Personajes (Sprint 3)
+
+Implementado en `data/characters/` sobre las tablas CHARACTERS:
+
+- 11 gatos base con 5 perillas de personalidad y `tactical_floor` explícito
+  (la precisión efectiva nunca baja del suelo).
+- 6 estados emocionales con máquina de estados determinista
+  (`EmotionEngine`) disparada por eventos de juego.
+- `CatEventDirector`: 3 compuertas sin pay-to-win, máximo 2 llegadas por
+  semana y 2 en cola.
+- Jefe secreto `Bola de Pelos del Apocalipsis`, fuera del roster y nunca en la
+  primera sesión.
+- `CatStateRepository` persiste perillas, ánimo y memoria en
+  `cat_preferences`/`cat_memory`; no tiene acceso a CORE.
+- La interfaz no cambia en este sprint: falta la integración visual y con la
+  partida.
+
 ## Integración no destructiva
 
 1. Añadir los subsistemas nuevos junto a `EngineManager` (que conserva el camino

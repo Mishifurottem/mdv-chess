@@ -20,6 +20,7 @@ Todos los cambios notables de MDV Chess. Formato basado en
 - Migración única al arranque de los datos actuales a Room, en segundo plano y con respaldo local previo; la marca de completada solo se escribe tras importar bien.
 - Respaldo y restauración de la base local por el selector del sistema (SAF): ZIP+JSON con `checksums.sha256`, límites anti zip-bomb/zip-slip, modos completo/personajes, restauración transaccional con rollback y migración de respaldos antiguos en una BD temporal.
 - Esquema Room v2 con índices compuestos y migración `1→2` probada.
+- Ecosistema felino (núcleo): 11 gatos con 5 perillas y suelo táctico, 6 emociones, Cat Event Director con 3 compuertas sin pay-to-win y jefe secreto; persistencia en las tablas CHARACTERS (194 tests en total).
 
 ### Fixed
 

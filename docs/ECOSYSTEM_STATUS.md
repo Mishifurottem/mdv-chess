@@ -16,8 +16,8 @@ Leyenda: `PLANNED` · `IMPLEMENTED` · `VERIFIED` · `PARTIAL` · `BLOCKED` · `
 | 1 / 2 | `HybridEngineCoordinator` + árbitro WDL + cancelación | VERIFIED | `engine/hybrid/`: 2 hilos dedicados, presupuesto 60/40, extensión única (+35 %) probada, degradación limpia |
 | 1 / 3 | Benchmarks y tests de motor | VERIFIED | 17 tests de motor (4 clases), integración real y benchmark por presupuesto (200/800 ms) con salida en el informe de tests |
 | 2 | Room, `CoreReadOnlyPort`, `PatternAnalyzer`, sondas y respaldo SAF | PARTIAL | Room 2.7.1 + KSP2: 10 entidades CORE/CHARACTERS, esquema v2 con migración 1→2, puerto de solo lectura, importación heredada no destructiva, respaldo/restauración SAF transaccional (ZIP+JSON, checksums, límites anti zip-bomb/zip-slip, modos completo/selectivo, versión de esquema). 164 tests en verde (Robolectric con SQLite real). Personajes solo esquema: falta su lógica (Sprint 3) |
-| 3 | Personalidades, emociones, eventos, jefe secreto | PLANNED | Pendiente |
-| 4 | Multimedia, SAF, privacidad, cierre CI | PLANNED | Pendiente |
+| 3 | Personalidades, emociones, eventos, jefe secreto | PARTIAL | Núcleo felino puro y persistencia en CHARACTERS: 11 gatos, 5 perillas, suelo táctico, 6 emociones, Cat Event Director (3 compuertas) y jefe secreto. Sin cambios de UI; falta la integración con la partida/pantallas |
+| 4 | Multimedia, SAF, privacidad, cierre CI | PLANNED | Respaldo SAF ya adelantado al Sprint 2; quedan multimedia degradada, privacidad y cierre |
 
 **Gate Sprint 1:** CUMPLIDO con salvedades (2026-12-20): build verde, extensión táctica conectada, stress real y benchmark reproducible; las suites de motor (`HybridEngineTest`, `HybridEngineIntegrationTest`, `MdvSearchTest`, `UciProtocolTest`, `UciEngineClientTest`) siguen en verde en la ejecución actual. Las suites con nombres del plan (`ParallelSearchTest`, `EngineConcurrencyTest`, …) no existen como clases separadas: sus casos están cubiertos dentro de las clases reales (paralelismo, cancelación, fallback, presupuesto, normalización WDL, fusión de candidatos). Salvedad: Rusha no es interrumpible dentro de su búsqueda (se degrada y se descarta su resultado); WDL sin calibrar (`DEFAULT_TUNABLE`).
 
@@ -47,6 +47,18 @@ Leyenda: `PLANNED` · `IMPLEMENTED` · `VERIFIED` · `PARTIAL` · `BLOCKED` · `
 | `DatabaseMigrationTest` | caso v1→v2 dentro de `SafBackupServiceTest` (esquema antiguo desde `app/schemas/`, migrado en temporal) |
 | `DatabaseIntegrityTest` | `BackupCodecTest` (FK, unicidad, conteos) + `MdvDatabaseTest` |
 | `BackupRestoreTest` | `SafBackupServiceTest` (ida y vuelta, rollback, selectivo, versión futura, JSON corrupto) |
+
+### Sprint 3 · núcleo felino (sin cambios de UI)
+
+| Pieza | Estado | Evidencia |
+|---|---|---|
+| 11 gatos base y 5 perillas | VERIFIED | `CatRosterTest`: ids/nombres únicos, perillas 0..100, estilo acotado |
+| `tactical_floor` explícito | VERIFIED | `CatRosterTest`: la precisión efectiva nunca baja del suelo ni con perillas a 0 |
+| 6 estados emocionales | VERIFIED | `EmotionEngineTest`: transiciones, rachas, decaimiento, determinismo |
+| Cat Event Director (3 compuertas) | VERIFIED | `CatEventDirectorTest`: máx. 2/semana, máx. 2 en cola, progreso, variedad, sin campos de compra |
+| Jefe secreto | VERIFIED | `SecretBossTest`: nunca en primera sesión, umbrales, ya derrotado, fuera del roster |
+| Persistencia CHARACTERS | VERIFIED | `CatStateRepositoryTest`: siembra idempotente, perillas, ánimo, memoria y CORE intacto |
+| Integración en partida y pantallas | PLANNED | Pendiente (la orden prohíbe cambios de interfaz) |
 
 ## Límites conocidos
 
