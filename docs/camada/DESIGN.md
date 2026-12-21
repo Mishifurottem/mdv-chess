@@ -44,6 +44,10 @@ Cada capa es una función de dibujo independiente y conmutable
 
 ## 4. Línea de tiempo del reveal
 
+> **Sustituida (2026-12-21):** la línea de tiempo canónica del reveal vive en
+> [`PLAN_CARACTER.md` §9](PLAN_CARACTER.md). Esta tabla se conserva como
+> referencia histórica del prototipo v1.
+
 | t (ms) | Capa | Qué pasa |
 |---|---|---|
 | 0 | SILHOUETTE | Aparece a escala 0,92; opacidad 0,65; luz de borde |

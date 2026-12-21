@@ -1,137 +1,156 @@
-# Plan de caracterización viva · La camada
+# Plan de caracterización viva · La camada (v2)
 
-**Estado:** propuesto · pendiente de QA de plan
+**Estado:** v2 · pendiente de QA
 **Autor:** sesión del prototipo (Ingeniería Compose + Diseño de experiencia)
-**Base:** `BRIEF_CARACTER.md` v0.1 (commit `0f041dd`)
+**Base:** `BRIEF_CARACTER.md` v0.1 + `QA_PLAN_CARACTER.md` (commit `523f3f3`)
 **Fecha:** 2026-12-21
-**Regla de esta fase:** no se toca código hasta que QA apruebe este plan.
+**Regla:** no se escribe código de caracterización hasta que QA apruebe este plan.
+**Nota:** la Fase 0 de correcciones base ya está aplicada y registrada en `ACTIVITY_LOG.md`; este documento no la repite.
 
 ## 1. Objetivo
 
-Convertir el prototipo de “retrato que se mueve” en **un personaje que habita la
-tarjeta**: rig articulado, drivers desfasados, motor de comportamientos con
-micro-eventos, personalidad por gato y un reveal con beats. Todo determinista,
-sin allocaciones por frame, sin dependencias nuevas, sin assets binarios y con
-presupuesto por tier.
+Convertir el prototipo en **un personaje que habita la tarjeta**: rig articulado,
+drivers desfasados, motor de comportamientos con reglas de composición,
+personalidad acotada y reveal con beats. Determinista, sin allocaciones por
+frame, sin dependencias nuevas, sin assets binarios y con presupuesto por tier.
 
-## 2. Diagnóstico y enfoque
+## 2. Cambios respecto de v1 (resumen de lo que pidió QA)
 
-Lo que hay hoy es una tarjeta con:
-
-- un retrato estático dibujado por capas;
-- una respiración que escala el conjunto;
-- un parpadeo y partículas.
-
-Lo que falta no es “más animación”, sino **lenguaje corporal**: que la cabeza
-ladee, la oreja escuche, la cola siga con retraso, la mirada cambie y el gato
-reaccione a su ánimo y a su afinidad. La propuesta es un rig mínimo y un
-director de comportamientos, no un motor de física.
-
-## 3. Lo que parece excesivo o poco valioso (opinión honesta)
-
-El brief es bueno, pero no todo rinde igual en una tarjeta de ~170 dp:
-
-| Propuesta del brief | Postura | Motivo |
+| Tema | v1 | v2 |
 |---|---|---|
-| Rig completo con **patas y amasado** | **Diferir** o solo tier HIGH | El retrato actual es un busto sin patas. Añadirlas es geometría nueva para un detalle que se ve a 110 dp. Primero cabeza, orejas, ojos, bigotes, cola y cuerpo. |
-| **PathMeasure** para el trazo de tinta | **Fase aislada con fallback** | Se puede hacer sin allocaciones (PathMeasure y Path destino memorizados), pero es lo más frágil del plan. Si falla, el reveal cae a rim fade. |
-| **Comparativa antes/después** como modo de pantalla | **Solo previews** | Un toggle permanente duplica ramas de estado por poco valor de producto. Dos previews con el mismo `previewTimeMs` comunican lo mismo. |
-| **Grano de papel + hojas delanteras + micro-parallax + sombra en oposición** | Partir por tier | Cuatro efectos de profundidad juntos en una tarjeta pequeña pueden costar más de lo que aportan. Grano y sombra en MID; parallax y hojas en HIGH. |
-| **11 personalidades con animaciones propias** | **Librería compartida + pesos** | No son 88 animaciones: 8 comportamientos compartidos con pesos, tempo y cooldowns por gato. Si cada gato necesitara un rig distinto, el alcance se multiplica y no hay assets finales aún. |
-| **Blur del teaser que “respira”** | **No por frame** | En `PREBLURRED` cada radio nuevo regenera el bitmap. Respira la silueta (pose, escala, opacidad) y, como mucho, se cuantiza el blur en 2 pasos lentos. En `NATIVE` se evalúa si el cambio de radio es barato. |
-| **≥ 6 micro-comportamientos** | De acuerdo | Se proponen 8 clases de evento. |
+| Comportamientos | 8 clases | **4 en v1** (oreja, cabeza, slow blink, coletazo); bostezo, lamido, estiramiento y amasado → P1 |
+| Personalidad | 11 perfiles | **4 arquetipos paramétricos** reutilizados por los 11 gatos |
+| Composición | eventos “en paralelo al idle” | Prioridad explícita y **máx. 1 micro-evento**; partes con dueño |
+| Timeline | tabla mezclada con el diseño | **Timeline canónico** que sustituye `DESIGN.md` §4, con solapes y partes |
+| Presupuesto | tabla parcial | Tarjetas animadas, eventos concurrentes, transforms y capas de profundidad, con test |
+| Gates | criterios de aceptación | Gates ejecutables (build, release, suite, producción intacta, reduced motion, API 26 declarada) |
 
-## 4. Arquitectura propuesta
+## 3. Lo que sigue pareciendo excesivo o poco valioso
 
-Se mantiene la frontera actual: **lógica pura testeable** en JVM y **render** en
-Compose. Lo nuevo va en un subpaquete `character/` para no inflar `logic/`.
+| Propuesta | Postura v2 | Motivo |
+|---|---|---|
+| Patas y amasado en v1 | **P1** | QA §3.3 lo decide así; el §2.3 del mismo documento lo listaba en v1. Se resuelve por la respuesta explícita: sin patas no hay amasado. |
+| `PathMeasure` para el trazo | Fase aislada con fallback | Se puede hacer sin allocaciones, pero es lo más frágil. Si no pasa QA visual, cae a rim fade. |
+| Comparativa antes/después como modo | Solo previews | QA lo confirma: sin toggle permanente. |
+| Profundidad completa en todos los tiers | Partida por tier | Grano y sombra en MID; pétalos y parallax en HIGH. |
+| 11 personalidades con animaciones propias | 4 arquetipos | QA exige máximo 4; los 11 gatos se asignan a esos perfiles. |
+| Blur del teaser respirando por frame | Pose, no radio | En `PREBLURRED` cada radio regenera bitmap; QA acepta animar la pose y cuantizar el radio solo en `NATIVE` si se mide que es barato. |
+| ≥ 6 micro-comportamientos en v1 | **No alcanzable en v1** | Con 4 clases y rig sin boca/patas no hay 6. El criterio pasa a: ≥ 3 eventos con peso > 0 por gato en v1; ≥ 6 en P1. Se dice en vez de inflarlo. |
+
+## 4. Arquitectura
+
+Se mantiene la frontera **lógica pura JVM** / **render Compose**. Lo nuevo va en
+`character/`.
 
 ```
 app/src/main/java/mdv/chess/app/ui/cats/
 ├── model/
-│   └── CamadaModels.kt              # se extiende: BehaviorKind, ParticleKind, RigPart
+│   └── CamadaModels.kt              # BehaviorKind, ParticleKind, RigPart…
 ├── character/
-│   ├── CatPersonality.kt            # 11 arquetipos: pesos, tempo, energía
-│   ├── CamadaDrivers.kt             # relojes puros: breath, blink, saccade, tail, ear, mood
-│   ├── CamadaBehavior.kt            # evento, envolvente, scheduler y evaluación por frame
-│   └── CamadaRevealTimeline.kt       # beats del reveal como funciones del tiempo
+│   ├── CatPersonality.kt            # 4 arquetipos + asignación de 11 gatos
+│   ├── CamadaDrivers.kt             # breath, blink, saccade, tail, ear, mood
+│   ├── CamadaBehavior.kt            # evento, envolvente, scheduler, composición
+│   └── CamadaRevealTimeline.kt       # beats canónicos
 └── render/
-    ├── CatRig.kt                    # pose escalar por parte + transformaciones acotadas
-    ├── CatPortrait.kt               # geometría separada: cabeza, orejas, ojos, bigotes, cola
-    ├── CatParticles.kt              # polvo, luciérnaga, pétalo, chispa + profundidad
-    ├── CamadaCards.kt               # orquesta rig, drivers, comportamientos y beats
+    ├── CatRigMath.kt                # pose escalar acotada por parte (puro)
+    ├── CatPortrait.kt               # geometría articulada y dibujo
+    ├── CatParticles.kt              # polvo, luciérnaga, chispa, pétalo
+    ├── CamadaCards.kt               # orquesta drivers, comportamientos y beats
     └── CamadaPrototypeScreen.kt     # scrubber temporal y controles de QA
 
-app/src/debug/java/mdv/chess/app/ui/cats/preview/CamadaPreviews.kt  # @Preview estáticos
-app/src/test/java/mdv/chess/app/ui/cats/character/                  # suites puras
+app/src/debug/java/mdv/chess/app/ui/cats/preview/CamadaPreviews.kt
+app/src/test/java/mdv/chess/app/ui/cats/character/   # suites puras
 ```
 
-### Regla de pureza
+### Pureza
 
-Las funciones de `character/` no importan Android ni Compose. Devuelven escalares
-o llenan buffers reutilizados; nunca crean objetos por frame.
+`character/` no importa Android ni Compose. Las funciones por frame llenan
+buffers reutilizados:
 
 ```kotlin
-// Por frame: cero allocaciones
 fun evaluate(plan: CamadaBehaviorPlan, timeMs: Long, out: FloatArray)
 ```
 
-`CatRigPose` **no** se crea por frame. El rig expone funciones escalares
-(`headTiltDeg(t, seed)`, `tailAngleDeg(t, seed, segment)`, …) y el dibujo las
-aplica con `withTransform`. Los tests las llaman por separado.
+`CatRigMath` devuelve escalares (`headTiltDeg`, `earAngleDeg`, `tailAngleDeg`,
+`pupilOffset`, …), no un objeto de pose por frame.
 
-## 5. Rig
+## 5. Rig v1
 
-| Parte | GDL | Rango (se clampa en lógica) | Pivote (100×100) |
+| Parte | GDL | Rango | Pivote |
 |---|---|---|---|
 | Cabeza | rotación + traslación | ±4°, ±1,2 u | (50, 48) |
 | Oreja izq/der | rotación | ±12° | base de cada oreja |
 | Ojo izq/der | párpado + pupila | párpado 0..1; pupila ±1,2 u; dilatación 0,8..1,15 | centro del ojo |
-| Bigotes | lag | ±1,5 u respecto de la cabeza | (41/59, 57) |
-| Cola | cadena de 4 segmentos | ±18° por segmento, acumulativo | raíz (78, 88) |
-| Cuerpo | escala + traslación | ±1,8 %; ±0,8 u | (50, 70) |
-| Patas (si entran) | escala Y | ±5 % | (38/62, 92) |
+| Bigotes | lag | ±1,5 u | (41/59, 57) |
+| Cola | cadena de 4 segmentos | ±18° por segmento, acumulativo | (78, 88) |
+| Cuerpo | escala + traslación | ±1,8 %, ±0,8 u | (50, 70) |
 
-- La geometría se separa: `headBase` (sin orejas), `earLeft`, `earRight`, `tail`
-  (4 segmentos o un path por segmento), `chest`, `pawLeft`, `pawRight`.
-- La silueta y el color comparten los mismos paths; solo cambia el paint.
-- Todos los valores se clamps en funciones puras con tests.
+**v1 = 6 partes articuladas.** Patas → P1 (requiere geometría nueva).
 
-## 6. Drivers
+- La geometría se separa: `headBase` sin orejas, `earLeft`, `earRight`, `tail`
+  por segmentos, `chest`.
+- La silueta y el color comparten paths.
+- Todo valor se clampa en funciones puras con tests.
 
-| Driver | Fórmula | Desfase |
-|---|---|---|
-| `breath` | Seno asimétrico: inhalar 40 % del periodo, exhalar 60 % | periodo 2,8–3,6 s + jitter por ciclo |
-| `blink` | Plan de intervalos 2,8–6,4 s, doble parpadeo 15 %, slow blink al revelar | fase por semilla |
-| `saccade` | Objetivo nuevo cada 2–5 s, interpolación corta | independiente por ojo |
-| `tail` | `sin(2π·t/periodo − segmento·λ)` con λ ≈ 0,55 rad | onda que viaja |
-| `ear` | Twitch ocasional del scheduler | por oreja |
-| `ambient` | Fase lenta única | — |
-| `reveal` | Timeline lineal 0..1 | — |
-| `mood` | Sesgo lento 0..1 desde `CatEmotion` (solo lectura) | por tarjeta |
+## 6. Drivers y reglas de composición
 
-- **Nunca dos partes en fase:** cada driver suma `hash(catId, parte) % rango`.
-- **Loops no metronómicos:** el periodo de cada ciclo se jitterea con
-  `hash(seed, ciclo)`.
-- Sin reloj de pared: todo es función de `timeMs`, lo que permite scrubber y
-  previews deterministas.
+### Semilla
 
-## 7. Motor de comportamientos
-
-### Modelo
-
-```kotlin
-enum class BehaviorKind { EAR_TWITCH, HEAD_TILT, SLOW_BLINK, TAIL_FLICK, YAWN, STRETCH, GROOM, KNEAD }
-
-data class BehaviorEvent(
-    val kind: BehaviorKind,
-    val startMs: Long,
-    val durationMs: Int,
-    val intensity: Float,
-)
-
-data class CamadaBehaviorPlan(val events: List<BehaviorEvent>)
 ```
+seed(parte, evento) = hash(catId, partIndex, eventIndex)
+```
+
+Nunca dos partes comparten fase. El periodo de cada ciclo se jitterea con
+`hash(seed, ciclo)` para que los loops no sean metronómicos.
+
+### Prioridad (de mayor a menor)
+
+```
+reveal > reacción > micro-evento (máx. 1) > idle
+```
+
+- **Reveal:** durante los beats, el rig sigue la timeline y no se mezclan
+  micro-eventos.
+- **Reacción:** al terminar el reveal, un gesto corto según afinidad (alta →
+  se yergue y mira; baja → se relaja y slow blink).
+- **Micro-evento:** uno como máximo. Tiene dueño de partes; otro evento no puede
+  empezar hasta que el anterior termine (se permite un gap de 0 ms, pero sin
+  solape).
+- **Idle:** respiración, cola y parpadeo corren siempre; si una parte está tomada
+  por un evento, el idle de esa parte se atenúa, no se suma.
+
+La mezcla es explícita: cada parte tiene un único dueño por frame y los pesos
+`idleWeight` / `eventWeight` se calculan con la envolvente. No hay suma ciega.
+
+### Drivers
+
+| Driver | Fórmula | Nota |
+|---|---|---|
+| `breath` | seno asimétrico: inhalar 40 %, exhalar 60 % | periodo 2,8–3,6 s + jitter |
+| `blink` | intervalos 2,8–6,4 s, doble 15 %, slow blink al revelar | fase por semilla |
+| `saccade` | objetivo cada 2–5 s | **fusionado en los ojos**: es su consumidor |
+| `tail` | `sin(2π·t/periodo − segmento·λ)` | λ ≈ 0,55 rad |
+| `ear` | twitch del scheduler | por oreja |
+| `ambient` | fase lenta única | — |
+| `reveal` | timeline 0..1 | — |
+| `mood` | sesgo lento desde `CatEmotion` (solo lectura) | — |
+
+## 7. Motor de comportamientos v1
+
+### Eventos v1 (rig real)
+
+| Clase | Partes | Duración | Pool |
+|---|---|---|---|
+| `EAR_TWITCH` | 1 oreja | 120–220 ms | siempre |
+| `HEAD_TILT` | cabeza + bigotes | 400–700 ms | siempre |
+| `SLOW_BLINK` | 2 ojos | 500–800 ms | siempre |
+| `TAIL_FLICK` | cola | 350–600 ms | siempre |
+
+**P1:** `YAWN`, `GROOM`, `STRETCH` (necesitan boca y patas) y `KNEAD` (patas).
+No se implementan en v1.
+
+Cada arquetipo debe dar peso > 0 a **≥ 3** de las 4 clases, y cada gato hereda su
+arquetipo. Test de esa invariante.
 
 ### Scheduler
 
@@ -145,41 +164,39 @@ fun plan(
 ): CamadaBehaviorPlan
 ```
 
-- Arranca tras un silencio inicial de 1,2–2,4 s.
-- Un evento a la vez como máximo (los drivers idle siguen en paralelo).
-- Ruleta determinista: `Random(hash(seed, índice))`.
-- Peso final = `pesoBase(kind) × personalidad[kind] × ánimo[kind] ×
-  antiRepetición(último)`; si el último se repite, su peso cae al 20 %.
-- Cooldown por clase (oreja 6–10 s, bostezo 20–35 s, estiramiento 25–40 s).
-- Duración con jitter dentro de un rango por clase.
-- El plan se corta en `horizonMs` (por defecto 120 s) y se regenera en bloques
-  del mismo horizonte si el usuario deja la tarjeta abierta más tiempo.
+- Silencio inicial 1,2–2,4 s.
+- Un evento a la vez; gap mínimo de 0,4–1,2 s.
+- Ruleta determinista `Random(hash(seed, índice))`.
+- Peso = `base × personalidad × ánimo × antiRepetición`.
+- Anti-repetición: el último baja al 20 %.
+- Cooldown por clase (oreja 6–10 s, blink 8–12 s, tilt 8–14 s, cola 5–9 s).
+- Horizonte por bloques de 120 s.
 
-### Envolventes
+### Envolvente
 
-- `attack` corto (80–160 ms), `hold` y `release` (140–260 ms).
-- `envelope(t)` = 0 fuera, rampa de entrada, meseta y salida suave
-  (`FastOutSlowIn` aproximada por polinomio, sin crear objetos).
-- Squash & stretch solo en eventos con `intensity > 0,6`; nunca en idle.
+`attack` 80–160 ms, `hold`, `release` 140–260 ms; polinómica sin objetos. Squash &
+stretch solo en eventos con intensidad > 0,6; nunca en idle.
 
-### Gating por tier
+### Composición: test
 
-| Tier | Comportamientos permitidos |
-|---|---|
-| LOW | Ninguno: solo drivers idle (respiración, cola, parpadeo) |
-| MID | Oreja, cabeza, slow blink, coletazo |
-| HIGH | Todos, incluidos bostezo, estiramiento, lamido y amasado |
+- Dos eventos no comparten partes en el mismo instante.
+- No hay solape entre eventos.
+- El reveal bloquea micro-eventos.
+- La reacción gana al micro-evento.
 
-Las clases se apagan por datos; el código queda intacto.
+## 8. Personalidad v1: 4 arquetipos
 
-## 8. Personalidad
-
-`CatPersonality` contiene:
+| Arquetipo | Rasgo | Asignación provisional |
+|---|---|---|
+| `ENERGETIC` | cola rápida, orejas inquietas | Hyper, Pin Pon, Copi |
+| `CURIOUS` | cabeza ladeada, mirada que busca | Michis Moso, Cheto, El Babas, Pi Signo |
+| `CALM` | slow blink, quietud | Chucho, Melocotón, Nieves |
+| `SLEEPY` | respiración amplia, poca cola | Mr. Albóndiga |
 
 ```kotlin
 data class CatPersonality(
     val id: String,
-    val archetype: String,
+    val archetype: PersonalityArchetype,
     val weights: Map<BehaviorKind, Float>, // 0,2..2,0
     val breathScale: Float,                // 0,8..1,3
     val tailSpeed: Float,                 // 0,7..1,4
@@ -188,141 +205,154 @@ data class CatPersonality(
 )
 ```
 
-Los 11 arquetipos del brief se registran en una tabla. No hay lógica por gato:
-solo datos. Los pesos se normalizan al planificar y se testean (rango, suma,
-todos los comportamientos alcanzables por al menos un gato).
+Los 4 perfiles son datos; los 11 gatos solo los referencian. Tests: 11 ids
+cubiertos, sin NaN, mismos pesos para el mismo `catId`, cada arquetipo usado,
+pesos normalizados.
 
-## 9. Reveal con beats
+## 9. Timeline canónico del reveal
 
-`CamadaRevealTimeline` evalúa por tiempo (ms):
+**Este timeline sustituye `DESIGN.md` §4.** Ordenado por inicio. Hay solapes a
+propósito.
 
-| t | Beat | Valor |
-|---|---|---|
-| 0–150 | Presencia | alpha 0,65; primer movimiento en puntas de bigotes |
-| 100–450 | Trazo | `ink` 0..1; las orejas entran 80 ms después |
-| 250–800 | Bloom | `bloom` 0..1 desde el pecho; el ojo se colorea a 700 |
-| 650–850 | Pop | squash 0,94 → stretch 1,06 → 1; cola con latigazo |
-| 800–1200 | Vida | primer slow blink a 1200; primer coletazo; burst desde el borde del bloom |
-| 600–900 | Chrome | nombre, ánimo y huellas de progreso |
+| Inicio–fin | Beat | Valor | Partes afectadas | Solape |
+|---|---|---|---|---|
+| 0–150 | Presencia | alpha 0,65; inhalación | bigotes (puntas), cuerpo | — |
+| 100–450 | Trazo | `ink` 0..1 | cabeza, orejas (entran +80 ms) | presencia |
+| 250–800 | Bloom | `bloom` 0..1 desde el pecho; ojo a 700 | pecho, cabeza, ojos | trazo |
+| 590–700 | Anticipación | inhala y se agacha 1–2 % | cuerpo, cola | bloom |
+| 700–820 | Pop | squash 0,94 → 1,06 → 1; latigazo de cola | cuerpo, cola | bloom |
+| 600–900 | Chrome | nombre, ánimo, huellas | texto (fuera del Canvas) | bloom |
+| 820–1200 | Vida | slow blink a 1200; coletazo; burst desde el borde | ojos, cola, partículas | pop |
 
-- Un solo reloj lineal de 0 a 1200 ms; los beats son funciones del tiempo.
-- `pop` usa overshoot de keyframes, no un spring por parte.
-- Movimiento reducido: fade de 180 ms y estado final.
+Preview estático obligatorio en el **punto medio** de cada beat:
+`75, 275, 525, 645, 760, 750, 1000` ms.
 
 ## 10. Teaser vivo
 
 - Silueta con respiración lenta (0,6×), oreja orientada y punta de cola curva.
-- Color filtrado en el borde: rim de `accent` con alpha proporcional a la
-  cercanía al desbloqueo (sin revelar la paleta completa).
-- Toque: pulso de escala y coletazo amortiguado (opcional, con `onTap`).
-- El radio de blur **no** se anima por frame en `PREBLURRED`; se anima la pose.
-  En `NATIVE` se decide midiendo, no por fe.
+- Color filtrado en el borde: alpha proporcional a la cercanía al desbloqueo.
+- Toque: pulso y coletazo amortiguado (parámetro `onTap`).
+- **El blur no respira por frame.** Se anima la pose; en `NATIVE` se cuantiza el
+  radio en pasos lentos solo si se mide que es barato.
 
 ## 11. Partículas con intención y profundidad
 
-`ParticleKind { DUST, FIREFLY, PETAL, SPARK }` con `depth` 0..1.
+`ParticleKind { DUST, FIREFLY, SPARK, PETAL }` + `depth` 0..1.
 
-- **Luciérnaga:** deriva hacia el aura del gato, pulso de alpha.
-- **Pétalo:** cae con viento lateral y se asienta.
-- **Chispa:** nace en el borde del bloom del reveal, sale y frena.
-- **Polvo:** lento, casi estático.
-- Profundidad: tamaño/alpha por `depth`; hojas de primer plano con deriva de
-  1–2 px; sombra que se mueve en oposición al cuerpo.
-- Specs precalculadas, un solo reloj animado, recorrido por índice.
+- Luciérnaga: deriva al aura; pétalo: viento y asentamiento; chispa: nace en el
+  borde del bloom; polvo: casi estático.
+- Profundidad: tamaño/alpha por `depth`; hojas delanteras 1–2 px; sombra en
+  oposición al cuerpo.
+- Specs precalculadas, un reloj, recorrido por índice.
 
-## 12. Presupuesto por tier
+## 12. Presupuesto medible por tier
 
-| Tier | Comportamientos | Ambientales | Burst | Profundidad |
-|---|---|---|---|---|
-| LOW | idle mínimo | 0 | 6 | ninguna |
-| MID | 4 clases | 3 | 8 | grano + sombra |
-| HIGH | 8 clases | 5 | 12 | pétalos + parallax |
+| Recurso | LOW | MID | HIGH |
+|---|---|---|---|
+| Tarjetas animadas | 1 | 2 | 4 |
+| Eventos concurrentes | 0 | 1 | 1 |
+| Clases de comportamiento (v1) | 0 | 4 | 4 |
+| Transforms máximos por tarjeta | 4 | 8 | 12 |
+| Capas de profundidad | 0 | 1 (grano+sombra) | 2 (+parallax) |
+| Ambientales | 0 | 3 | 5 |
+| Burst | 6 | 8 | 12 |
+| Blur | velo/preblur | nativo ≥ 31 | nativo |
 
-Además: máximo de transformaciones por tarjeta (≤ 10), un `Canvas` por
-tarjeta, y ningún `listOf`/`Path`/`Brush` dentro del dibujo.
+Test puro del presupuesto: la tabla se cumple, es monótona y el tier LOW no
+habilita eventos ni partículas ambientales. Criterio de jank: `gfxinfo` en
+release **o se declara no medido** (sin host debug no hay UI en dispositivo).
 
 ## 13. Accesibilidad
 
 - `effectiveReducedMotion = switch ∨ ajuste del sistema ∨ preview estático`.
-- Con movimiento reducido: fade de 180 ms, sin eventos, sin partículas, sin
-  parallax; el estado se lee por texto y forma.
-- `contentDescription` útil y área táctil de 48 dp si el teaser es tocable.
-- Contraste de textos ≥ 4,5:1; tamaños mínimos de 10 sp.
+- Test de movimiento reducido: **todos los drivers devuelven 0** y no se
+  programa ningún evento.
+- Estados congelados legibles: forma + texto + candado, nunca solo color.
+- Contraste ≥ 4,5:1; textos ≥ 10 sp; área táctil ≥ 48 dp si el teaser se toca.
 
-## 14. Tests (JVM, sin Android)
+## 14. Tests JVM
 
 | Suite | Casos |
 |---|---|
-| `CatPersonalityTest` | 11 gatos, pesos en rango, tempo en rango, todo comportamiento alcanzable, sin NaN |
-| `CamadaDriversTest` | determinismo; rango; desfase entre gatos; respiración asimétrica; jitter de periodo; fase de cola propaga; saccade cambia |
-| `CamadaBehaviorTest` | plan determinista; horizonte; cooldown; no repetición inmediata; un evento activo; gating por tier; ánimo cambia la distribución; envolvente 0/1/0 |
-| `CamadaRevealTimelineTest` | orden de beats; rangos; overshoot del pop; estado final estable; movimiento reducido |
-| `CatRigMathTest` | límites de cabeza/oreja/cola/patas; lag de bigotes; valores finitos con tiempo extremo y semilla 0 |
-| `CamadaTierTest` | presupuestos LOW/MID/HIGH; LOW sin eventos; MID subconjunto; HIGH completo |
+| `CatPersonalityTest` | 4 arquetipos, 11 asignaciones, sin NaN, determinismo, ≥ 3 eventos con peso > 0 por arquetipo |
+| `CamadaDriversTest` | determinismo; rangos; desfase entre gatos y partes; respiración asimétrica; jitter; cola propaga; sacada consume en ojos; **reduced motion = 0** |
+| `CamadaBehaviorTest` | plan determinista; horizonte; gap; cooldown; anti-repetición; 1 evento; sin solape; sin partes compartidas; gating por tier; ánimo cambia distribución; envolvente 0/1/0; prioridad reveal > reacción > evento |
+| `CamadaRevealTimelineTest` | orden por inicio; solapes declarados; rangos; overshoot del pop; anticipación antes del pop; estado final; reducido |
+| `CatRigMathTest` | límites de cabeza/orejas/ojos/bigotes/cola/cuerpo; valores finitos con tiempo extremo; semilla 0 |
+| `CamadaTierBudgetTest` | tabla completa, monotonía, LOW sin eventos/ambientales |
 
-Regla de test: nada tautológico (no comparar una función consigo misma); cada
-caso debe poder fallar si se cambia una constante.
+Nada tautológico: cada caso falla si se cambia una constante.
 
 ## 15. Previews
 
-1. `Character · scrubber` — t = 120, 350, 550, 700, 900, 1300 ms.
-2. `Character · revelado` — tarjeta con `previewTimeMs` fijo.
-3. `Character · personalidades` — 11 miniaturas con el arquetipo.
+1. `Character · scrubber` — t = 120, 350, 550, 645, 760, 900, 1300 ms.
+2. `Character · beat presencia / trazo / bloom / anticipación / pop / vida / chrome` — punto medio de cada beat.
+3. `Character · personalidades` — 4 arquetipos en 11 miniaturas.
 4. `Character · tiers` — LOW / MID / HIGH.
 5. `Character · movimiento reducido`.
 6. `Character · teaser vivo` — 3 cercanías.
 7. `Character · comparativa` — plano vs habitado, mismo tiempo.
-8. `Character · inspector` — eventos activos y pesos en una tabla.
+8. `Character · inspector` — eventos activos y pesos.
 9. `Character · fuente grande`.
 
-Todos con tiempo fijo y sin transiciones infinitas (en preview se fuerza el
-modo estático).
+Todos con tiempo fijo y sin transiciones infinitas. El scrubber vive **solo en la pantalla**, no como preview permanente de comparación.
 
 ## 16. Riesgos y mitigaciones
 
 | Riesgo | Mitigación |
 |---|---|
-| Explosión de alcance (11 gatos × 8 eventos × tiers) | Librería compartida + tabla de datos; fases con gate |
-| Coste por frame del rig articulado | ≤ 10 transforms, tier gating, sin allocaciones, medición en previews |
-| Refactor de geometría rompe el look actual | `rigEnabled = false` conserva el retrato actual; comparativa en preview |
-| `PathMeasure` con allocaciones o artefactos | Fase aislada, objetos memorizados, fallback a rim fade |
-| Blur “respirando” regenera bitmaps | Animar pose, no radio; cuantizar si hace falta |
-| Sin host debug no hay verificación en dispositivo | Se declara explícitamente: esta fase se verifica con tests JVM y compilación de previews, no en hardware |
-| Personalidades percibidas como iguales | Pesos y tempo diferenciados; aceptar que el arte final vendrá después |
-| “Sin allocaciones” no se prueba solo | Regla de revisión + tests de determinismo; QA revisa el código |
+| Matriz 11 gatos × 4 eventos × tiers | 4 arquetipos + librería compartida + tablas |
+| Coste por frame del rig | ≤ 12 transforms, tier gating, sin allocaciones |
+| Refactor rompe el look | `rigEnabled = false` conserva el retrato actual y permite comparativa |
+| `PathMeasure` con artefactos | Fase aislada, objetos memorizados, fallback a rim fade |
+| Blur regenerado | Animar pose, no radio |
+| Sin host debug | Se declara: verificación por tests JVM + previews compiladas, sin dispositivo |
+| Personalidades iguales | Pesos y tempo distintos; el arte final es otra fase |
+| “Sin allocaciones” no automatizable | Regla de revisión + determinismo + QA de código |
 
-## 17. Orden de commits (unidad por commit)
+## 17. Orden de commits
 
-1. `docs(camada): plan de caracterizacion viva`
-2. `feat(camada): personalidad y drivers deterministas del rig`
-3. `feat(camada): motor de comportamientos con envolventes y gating`
-4. `feat(camada): timeline de reveal por beats`
+1. `docs(camada): plan de caracterizacion v2 tras QA`
+2. `feat(camada): arquetipos y drivers deterministas`
+3. `feat(camada): motor de comportamientos con composicion y envolventes`
+4. `feat(camada): timeline canonico de reveal`
 5. `feat(camada): rig articulado de cabeza, orejas, ojos, bigotes y cola`
-6. `feat(camada): teaser vivo y particulas con intencion`
-7. `feat(camada): previews con scrubber e inspector de comportamiento`
+6. `feat(camada): teaser vivo y particulas con profundidad`
+7. `feat(camada): previews con scrubber e inspector`
 8. `docs(camada): QA de caracterizacion y lecciones`
 
-Cada commit compila y mantiene la suite verde. El host debug **no** se repone.
+Cada commit compila y mantiene la suite verde. El host debug no se repone.
 
-## 18. Criterios de aceptación
+## 18. Gates ejecutables
 
-- [ ] Rig ≥ 6 partes articuladas (cabeza, 2 orejas, 2 ojos, bigotes, cola,
-      cuerpo) y ≥ 3 drivers desfasados.
-- [ ] 8 clases de micro-comportamiento, con pesos por personalidad y ánimo.
-- [ ] Reveal con ≥ 5 beats distinguibles.
-- [ ] LOW sigue vivo: respiración + cola + parpadeo, sin partículas.
-- [ ] Determinismo total por `catId`; scheduler, envolventes y rig con tests puros.
-- [ ] Sin allocaciones por frame; sin dependencias nuevas; sin assets binarios.
-- [ ] Previews: scrubber, inspector y comparativa.
-- [ ] Producción intacta: `CatsSection`, `CatIntroDirector`, `CatRival`, Room y
-      `cats_manifest.json` sin cambios; ritmo de producción 1/3.
+- [ ] `:app:assembleDebug`
+- [ ] `:app:testDebugUnitTest` (suite completa)
+- [ ] `:app:assembleRelease`
+- [ ] `git diff --stat` vacío en archivos de producción (`CatsSection.kt`,
+      `CatIntroDirector.kt`, `CatRival.kt`, Room, `cats_manifest.json`)
+- [ ] Test de movimiento reducido: todos los drivers a 0 y sin eventos
+- [ ] API 26 probada **o declarada no hecha**
+- [ ] Scrubber solo en pantalla; sin toggle antes/después permanente
+- [ ] LOW “sigue vivo”: se cuenta respiración + cola + parpadeo como
+      comportamientos activos; los micro-eventos quedan apagados
+- [ ] Sin dependencias nuevas ni assets binarios
+- [ ] Rig ≥ 6 partes y ≥ 3 drivers desfasados
+- [ ] 4 clases de evento v1, cada arquetipo con ≥ 3 pesos > 0
+- [ ] Reveal con ≥ 5 beats distinguibles
+- [ ] Producción intacta y ritmo de producción 1/3
 
-## 19. Preguntas para QA / Product Owner
+## 19. Respuestas a las 5 preguntas
 
-1. ¿El prototipo debe abrir en ritmo 1/3 para espejar producción, o se mantiene
-   2/3 como demo del brief original?
-2. ¿Se acepta difuminar “respirando” solo la pose del teaser y no el radio?
-3. ¿Patas/amasado entran en esta fase o quedan para una segunda?
-4. ¿La comparativa antes/después basta como previews o se quiere un toggle?
-5. Sin host debug, ¿la evidencia visual de esta fase son previews compiladas y
-   capturas de tests, sin dispositivo? (La restricción lo impone.)
+| # | Pregunta | Respuesta QA/PO | Efecto en el plan |
+|---|---|---|---|
+| 1 | ¿Prototipo en 1/3 o 2/3? | El prototipo sigue en 2/3 como demo; producción queda en 1/3 | `CamadaConfig.Default` no se toca |
+| 2 | ¿Blur respirando solo en pose? | Sí; radio cuantizado solo en `NATIVE` si se mide barato | §10 |
+| 3 | ¿Patas/amasado en v1? | P1, no v1 | §5 y §7 |
+| 4 | ¿Comparativa como toggle? | Solo previews | §15 |
+| 5 | ¿Evidencia sin host debug? | Previews compiladas + tests JVM + build; dispositivo declarado no hecho | §18 |
+
+## 20. Preguntas nuevas
+
+Ninguna bloqueante. Si QA quiere, el punto 3 se puede reabrir porque el
+`QA_PLAN_CARACTER.md` §2.3 y §3.3 se contradicen sobre amasado; este plan sigue
+la respuesta explícita (§3.3): P1.

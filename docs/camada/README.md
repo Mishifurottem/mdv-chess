@@ -22,6 +22,12 @@ Sistema de revelación progresiva de los 11 gatos de MDV Chess/ZYVRAX
 7. [`LESSONS.md`](LESSONS.md) — errores corregidos y reglas.
 8. [`QA_REPORT.md`](QA_REPORT.md) — revisión de implementación y evidencia final.
 
+## Caracterización (fase siguiente)
+
+- [`BRIEF_CARACTER.md`](BRIEF_CARACTER.md) — brief creativo v0.1.
+- [`PLAN_CARACTER.md`](PLAN_CARACTER.md) — plan v2 por fases (pendiente de QA).
+- [`QA_PLAN_CARACTER.md`](QA_PLAN_CARACTER.md) — revisión del plan y Fase 0.
+
 ## Dónde está el código
 
 ```

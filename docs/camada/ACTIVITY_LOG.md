@@ -88,6 +88,12 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **Hecho:** `animatedIds` único en orden de aparición; lista perezosa; “Rival actual: ???” si está sellado; partidas acotadas a 0..999.
 - **Evidencia:** `assembleDebug` en verde; suite completa 330 tests, 0 fallos, 1 saltado; `assembleRelease` en verde.
 
+#### F10.4 · Plan de caracterización v2 tras QA (Ingeniería Compose + Diseño)
+- **Plan:** incorporar el bloque §2 de `QA_PLAN_CARACTER.md` y responder sus 5 preguntas (§3) sin escribir código de caracterización.
+- **Hecho:** composición por prioridad con máx. 1 micro-evento y semilla por parte; timeline canónico que sustituye `DESIGN.md` §4; 4 eventos v1 limitados al rig real; 4 arquetipos paramétricos; presupuesto medible; gates ejecutables; “LOW sigue vivo” definido como respiración + cola + parpadeo.
+- **Postura:** bostezo, lamido, estiramiento y amasado pasan a P1; la comparativa queda solo en previews; sin host debug la verificación en dispositivo se declara no hecha.
+- **Evidencia:** `PLAN_CARACTER.md` v2; `DESIGN.md` §4 marcado como sustituido.
+
 ## Cierre
 
 - [x] Suite completa en verde.
