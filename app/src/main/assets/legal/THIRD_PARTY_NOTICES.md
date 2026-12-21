@@ -1,6 +1,6 @@
-# Avisos de terceros · MDV Chess
+# Avisos de terceros · ZYVRAX
 
-MDV Chess se distribuye bajo **Apache-2.0** (`LICENSE`). Las dependencias y assets
+ZYVRAX se distribuye bajo **Apache-2.0** (`LICENSE`). Las dependencias y assets
 de terceros incluidos usan licencias permisivas/compatibles (Apache-2.0, SIL OFL 1.1,
 CC0 1.0 / dominio público) según evidencia en el repositorio. No se incluyen
 componentes propietarios ni de código cerrado en la distribución.
@@ -93,6 +93,6 @@ del entorno de build, no del APK ni del código fuente de la app.
 
 ## Licencia del proyecto
 
-El código propio de MDV Chess (incluido `app/libs/mdv-chess-core.jar` y el código
+El código propio de ZYVRAX (incluido `app/libs/mdv-chess-core.jar` y el código
 Kotlin de `app/src/main`) se distribuye bajo **Apache-2.0** (`LICENSE`). El texto
 completo de la licencia se empaqueta en el APK como `assets/legal/APACHE-2.0.txt`.

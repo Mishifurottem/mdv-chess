@@ -206,7 +206,7 @@ private fun WelcomeStep(onContinue: () -> Unit) {
             Spacer(Modifier.height(20.dp))
             Mono("SYSTEM // WELCOME", size = 11.sp, color = OnbColors.white)
             Spacer(Modifier.height(10.dp))
-            Text("Bienvenido a MDV Chess.", fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = OnbColors.white, textAlign = TextAlign.Center)
+            Text("Bienvenido a ZYVRAX.", fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = OnbColors.white, textAlign = TextAlign.Center)
             Spacer(Modifier.height(10.dp))
             Text("Un espacio tranquilo, privado y 100% tuyo para pensar cada jugada.", style = MaterialTheme.typography.bodyMedium, color = OnbColors.gray, textAlign = TextAlign.Center)
             Spacer(Modifier.height(16.dp))
@@ -547,11 +547,11 @@ private fun DoneStep(onStart: () -> Unit) {
                 .padding(28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Mono("MDV // CHESS", size = 12.sp, color = OnbColors.white)
+            Mono("ZYVRAX // CHESS", size = 12.sp, color = OnbColors.white)
             Spacer(Modifier.height(16.dp))
             Text("Todo listo.", fontSize = 30.sp, fontWeight = FontWeight.SemiBold, color = OnbColors.white, textAlign = TextAlign.Center)
             Spacer(Modifier.height(10.dp))
-            Text("Gracias por usar MDV Chess. El tablero es tuyo.", style = MaterialTheme.typography.bodyMedium, color = OnbColors.gray, textAlign = TextAlign.Center)
+            Text("Gracias por usar ZYVRAX. El tablero es tuyo.", style = MaterialTheme.typography.bodyMedium, color = OnbColors.gray, textAlign = TextAlign.Center)
             Spacer(Modifier.height(24.dp))
             ActionButton("[ EMPEZAR A JUGAR ]", primary = true, onClick = onStart)
         }

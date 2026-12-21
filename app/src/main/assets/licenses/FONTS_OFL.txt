@@ -1,4 +1,4 @@
-Fuentes incluidas en MDV Chess (SIL Open Font License 1.1)
+Fuentes incluidas en ZYVRAX (SIL Open Font License 1.1)
 
 - Inter (SIL OFL 1.1) - Rasmus Andersson / proyecto Inter
 - JetBrains Mono (SIL OFL 1.1) - JetBrains

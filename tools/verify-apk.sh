@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Verifica un APK de MDV Chess: hash, permisos (sin INTERNET) y firma si existe.
+# Verifica un APK de ZYVRAX: hash, permisos (sin INTERNET) y firma si existe.
 # Uso: tools/verify-apk.sh [ruta/al.apk]
 set -u
 

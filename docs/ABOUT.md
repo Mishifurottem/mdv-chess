@@ -1,26 +1,25 @@
-# Acerca de MDV
+# Acerca de ZYVRAX
 
 ## Identidad
 
 | Campo | Valor |
 |---|---|
-| Nombre | **MDV Software** |
-| Desarrollador | **Mishifu** |
+| Nombre | **Osis** |
+| Desarrollador | **ZYVRAX** |
 | Rol | Independent Software Developer |
 | Naturaleza | Proyecto independiente desarrollado individualmente |
 | Filosofía | Privacy First |
 | Lema | Independently Developed. Privacy First. |
 
-MDV Chess fue concebido y desarrollado por una sola persona: **Mishifu**.
-MDV Software es el nombre personal bajo el que se publican los proyectos; **no es
-una empresa, corporación ni estudio con empleados**, y no representa a ningún equipo
-de desarrollo.
+ZYVRAX fue concebido y desarrollado por una sola persona. **Osis** es el nombre
+del estudio independiente bajo el que se publican los proyectos; **no es una
+empresa ni un equipo con empleados**, y no representa a ningún equipo de desarrollo.
 
 ## El desarrollador
 
-Soy Mishifu, un desarrollador independiente **principiante**, en proceso de
-aprendizaje. MDV Chess es un proyecto individual que representa una etapa de
-aprendizaje y experimentación: construyo, pruebo y corrijo el software yo mismo.
+Soy ZYVRAX, un desarrollador independiente **principiante**, en proceso de
+aprendizaje. Este proyecto individual representa una etapa de aprendizaje y
+experimentación: construyo, pruebo y corrijo el software yo mismo.
 
 - Acepto **críticas constructivas**, sugerencias y reportes de errores.
 - Agradezco **contribuciones y colaboraciones externas**.

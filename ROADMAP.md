@@ -1,6 +1,6 @@
 # Roadmap
 
-Hoja de ruta pública de MDV Chess. Estados: **PLANNED** · **IN PROGRESS** ·
+Hoja de ruta pública de ZYVRAX. Estados: **PLANNED** · **IN PROGRESS** ·
 **IMPLEMENTED** · **VERIFIED** · **BLOCKED** · **DEFERRED**.
 
 `IMPLEMENTED` no significa `VERIFIED`: lo implementado puede no haber sido probado

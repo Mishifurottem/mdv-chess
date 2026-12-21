@@ -1,6 +1,6 @@
 ---
 name: Propuesta de mejora
-about: Idea o funcionalidad para MDV Chess
+about: Idea o funcionalidad para ZYVRAX
 title: "[feature] "
 labels: enhancement
 ---
@@ -17,5 +17,5 @@ Cómo te imaginas la solución.
 
 Otras ideas que hayas considerado.
 
-> MDV Chess funciona de forma local y sin cuentas; las propuestas que requieran
+> ZYVRAX funciona de forma local y sin cuentas; las propuestas que requieran
 > servidores o recopilar datos encajan mal con la filosofía del proyecto.

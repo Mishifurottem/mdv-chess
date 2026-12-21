@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Estado técnico real de MDV Chess `v12-beta` (`versionCode 12`, `versionName "v12-beta"`) a fecha 2026-12-19.
+Estado técnico real de ZYVRAX `v12-beta` (`versionCode 12`, `versionName "v12-beta"`) a fecha 2026-12-19.
 
 Notas de versionado:
 - `versionCode` Android: identificador entero de build (`12`).

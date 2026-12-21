@@ -91,7 +91,7 @@ fun BootScreen(
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
             Column {
                 Text(
-                    "MDV SOFTWARE · BROTE LOCAL",
+                    "OSIS · BROTE LOCAL",
                     color = soft,
                     fontSize = 10.sp,
                     fontFamily = mono,
@@ -107,7 +107,7 @@ fun BootScreen(
                     )
                     Spacer(Modifier.size(8.dp))
                     Text(
-                        "MDV // CHESS",
+                        "ZYVRAX // CHESS",
                         color = ink,
                         fontSize = 14.sp,
                         fontFamily = mono,
@@ -120,10 +120,10 @@ fun BootScreen(
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 BootSeed(progress = stepped, leaf = leaf, lime = lime, paper = paper, line = line)
                 Spacer(Modifier.height(22.dp))
-                Text("MDV CHESS", color = ink, fontSize = 28.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
+                Text("ZYVRAX", color = ink, fontSize = 28.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "MISHIFU · PRIVACY FIRST",
+                    "ZYVRAX · PRIVACY FIRST",
                     color = soft,
                     fontSize = 10.sp,
                     fontFamily = mono,

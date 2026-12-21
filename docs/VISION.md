@@ -1,4 +1,4 @@
-# Visión y camino de MDV Chess
+# Visión y camino de ZYVRAX
 
 **Fecha:** 2026-12-18 · **Base:** estado verificado en [STATUS.md](STATUS.md)
 
@@ -49,7 +49,7 @@ dependencias binarias desde fuente o repos Maven confiables
 permiso de Internet, con entrenamiento, análisis y biblioteca local.* Es el
 único cruce real entre "ajedrez serio" y "privacidad verificable".
 
-## 4. Dónde está MDV Chess hoy
+## 4. Dónde está ZYVRAX hoy
 
 **Fortalezas:** red sin `INTERNET` verificada en APK, `allowBackup=false`,
 SBOM CycloneDX, CI con tests (88), cobertura con umbral, build reproducible
@@ -75,7 +75,7 @@ IzzyOnDroid y GitHub Releases son el camino posible mientras tanto.
    (mayor multiplicador de alcance; F-Droid es mayoritariamente no hispanohablante).
 3. Release firmada desde CI con verificación de checksum y SBOM adjunto
    **[DECISIÓN: guardar keystore en secretos de CI]**.
-4. Ampliar `README` con "Por qué MDV Chess" y modelo de amenaza breve.
+4. Ampliar `README` con "Por qué ZYVRAX" y modelo de amenaza breve.
 5. Mantener el rumbo de tests: cubrir `GameLibrary`, `AppPrefs`, `PgnTools`
    y subir el umbral de cobertura cuando sea estable (objetivo 25 %).
 6. Devlog corto por feature en Discussions.

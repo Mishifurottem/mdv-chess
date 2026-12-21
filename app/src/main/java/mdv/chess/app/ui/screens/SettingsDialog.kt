@@ -351,19 +351,19 @@ fun SettingsDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(
                             painter = painterResource(R.drawable.ic_launcher_photo),
-                            contentDescription = "MDV Chess",
+                            contentDescription = "ZYVRAX",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(44.dp)
                                 .clip(RoundedCornerShape(10.dp)),
                         )
                         Column(Modifier.padding(start = 10.dp)) {
-                            Text("MDV Chess ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleSmall)
-                            Text("Mishifu", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                            Text("ZYVRAX ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleSmall)
+                            Text("Osis", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                         }
                     }
                     Text(
-                        "MDV Chess: Apache-2.0 · Fuentes (SIL OFL): Inter, JetBrains Mono, Orbitron, VT323, Cinzel, Fredoka.",
+                        "ZYVRAX: Apache-2.0 · Fuentes (SIL OFL): Inter, JetBrains Mono, Orbitron, VT323, Cinzel, Fredoka.",
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )

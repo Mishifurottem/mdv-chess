@@ -127,8 +127,8 @@ fun buildPgn(
     val start = runCatching { Position.INSTANCE.parse(startFen) }.getOrDefault(Position.INSTANCE.start())
     val date = SimpleDateFormat("yyyy.MM.dd", Locale.US).format(Date())
     val headers = linkedMapOf(
-        "Event" to "MDV Chess",
-        "Site" to "MDV Chess local",
+        "Event" to "ZYVRAX",
+        "Site" to "ZYVRAX local",
         "Date" to date,
         "Round" to "-",
         "White" to "Blancas",

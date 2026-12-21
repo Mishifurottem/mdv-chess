@@ -1,6 +1,6 @@
 <div align="center">
 
-# MDV Chess
+# ZYVRAX
 
 **Ajedrez para Android, 100 % local.**
 
@@ -19,7 +19,7 @@
   </a>
 </p>
 
-<img src="app/src/main/res/drawable-nodpi/ic_launcher_photo.jpg" alt="MDV Chess" width="120" style="border-radius: 24px; margin: 10px 0;" />
+<img src="app/src/main/res/drawable-nodpi/ic_launcher_photo.jpg" alt="ZYVRAX" width="120" style="border-radius: 24px; margin: 10px 0;" />
 
 </div>
 
@@ -39,7 +39,7 @@
 
 ## Qué es
 
-MDV Chess es una aplicación de ajedrez para Android que funciona de forma
+ZYVRAX es una aplicación de ajedrez para Android que funciona de forma
 completamente local: jugar, analizar, entrenar y guardar partidas sin cuentas ni
 conexión. No declara el permiso `INTERNET`.
 
@@ -65,43 +65,43 @@ conexión. No declara el permiso `INTERNET`.
   <tbody>
     <tr>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/01-inicio.jpeg" target="_blank"><img src="capturas/01-inicio.jpeg" alt="MDV Chess: pantalla de inicio" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Inicio</sub>
+        <a href="capturas/01-inicio.jpeg" target="_blank"><img src="capturas/01-inicio.jpeg" alt="ZYVRAX: pantalla de inicio" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Inicio</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/02-jugar.jpeg" target="_blank"><img src="capturas/02-jugar.jpeg" alt="MDV Chess: pantalla de juego" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Jugar</sub>
+        <a href="capturas/02-jugar.jpeg" target="_blank"><img src="capturas/02-jugar.jpeg" alt="ZYVRAX: pantalla de juego" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Jugar</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/03-analizar.jpeg" target="_blank"><img src="capturas/03-analizar.jpeg" alt="MDV Chess: pantalla de análisis" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Analizar</sub>
-      </td>
-    </tr>
-    <tr>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/04-entrenar.jpeg" target="_blank"><img src="capturas/04-entrenar.jpeg" alt="MDV Chess: pantalla de entrenamiento" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Entrenar</sub>
-      </td>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/05-biblioteca-1.jpeg" target="_blank"><img src="capturas/05-biblioteca-1.jpeg" alt="MDV Chess: análisis con gráfico de evaluación" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Análisis · evaluación</sub>
-      </td>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/06-ajustes.jpeg" target="_blank"><img src="capturas/06-ajustes.jpeg" alt="MDV Chess: ajustes" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Ajustes</sub>
+        <a href="capturas/03-analizar.jpeg" target="_blank"><img src="capturas/03-analizar.jpeg" alt="ZYVRAX: pantalla de análisis" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Analizar</sub>
       </td>
     </tr>
     <tr>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/07-puzzle.jpeg" target="_blank"><img src="capturas/07-puzzle.jpeg" alt="MDV Chess: puzzle en juego" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Puzzle en juego</sub>
+        <a href="capturas/04-entrenar.jpeg" target="_blank"><img src="capturas/04-entrenar.jpeg" alt="ZYVRAX: pantalla de entrenamiento" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Entrenar</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/08-biblioteca-2.jpeg" target="_blank"><img src="capturas/08-biblioteca-2.jpeg" alt="MDV Chess: biblioteca" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Biblioteca</sub>
+        <a href="capturas/05-biblioteca-1.jpeg" target="_blank"><img src="capturas/05-biblioteca-1.jpeg" alt="ZYVRAX: análisis con gráfico de evaluación" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Análisis · evaluación</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/09-menu-1.jpeg" target="_blank"><img src="capturas/09-menu-1.jpeg" alt="MDV Chess: estación de ajedrez" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Inicio · estación</sub>
+        <a href="capturas/06-ajustes.jpeg" target="_blank"><img src="capturas/06-ajustes.jpeg" alt="ZYVRAX: ajustes" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Ajustes</sub>
       </td>
     </tr>
     <tr>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/10-menu-2.jpeg" target="_blank"><img src="capturas/10-menu-2.jpeg" alt="MDV Chess: nueva partida" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Jugar · nueva partida</sub>
+        <a href="capturas/07-puzzle.jpeg" target="_blank"><img src="capturas/07-puzzle.jpeg" alt="ZYVRAX: puzzle en juego" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Puzzle en juego</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/11-final-partida.jpeg" target="_blank"><img src="capturas/11-final-partida.jpeg" alt="MDV Chess: final de partida" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Final de partida</sub>
+        <a href="capturas/08-biblioteca-2.jpeg" target="_blank"><img src="capturas/08-biblioteca-2.jpeg" alt="ZYVRAX: biblioteca" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Biblioteca</sub>
+      </td>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/09-menu-1.jpeg" target="_blank"><img src="capturas/09-menu-1.jpeg" alt="ZYVRAX: estación de ajedrez" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Inicio · estación</sub>
+      </td>
+    </tr>
+    <tr>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/10-menu-2.jpeg" target="_blank"><img src="capturas/10-menu-2.jpeg" alt="ZYVRAX: nueva partida" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Jugar · nueva partida</sub>
+      </td>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/11-final-partida.jpeg" target="_blank"><img src="capturas/11-final-partida.jpeg" alt="ZYVRAX: final de partida" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Final de partida</sub>
       </td>
     </tr>
   </tbody>
@@ -157,7 +157,7 @@ Si la verificación falla, no instales el archivo.
 
 ## Sobre el desarrollador
 
-Proyecto independiente de **Mishifu / MDV Software**: una sola persona, sin
+Proyecto independiente de **ZYVRAX / Osis**: una sola persona, sin
 empresa ni equipo, con filosofía *Privacy First*. Identidad, filosofía y forma
 de contacto completas en [docs/ABOUT.md](docs/ABOUT.md).
 
@@ -188,7 +188,7 @@ importación de puzzles y despliegue por ADB) están documentadas en
 
 ## English
 
-MDV Chess is a fully offline chess app for Android by Mishifu / MDV Software
+ZYVRAX is a fully offline chess app for Android by ZYVRAX / Osis
 (independent developer), released under Apache-2.0. Privacy-first: no account,
 no `INTERNET` permission, no telemetry.
 
@@ -225,5 +225,5 @@ Distribuido bajo la licencia [Apache-2.0](LICENSE). Los avisos de terceros está
 ---
 
 <div align="center">
-  <sub>Desarrollado por <strong>Mishifu</strong> · <strong>MDV Software</strong></sub>
+  <sub>Desarrollado por <strong>ZYVRAX</strong> · <strong>Osis</strong></sub>
 </div>

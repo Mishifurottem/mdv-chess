@@ -1,6 +1,6 @@
 # Seguridad
 
-MDV Chess es una app local (`mdv.chess.app`) que no declara el permiso
+ZYVRAX es una app local (`mdv.chess.app`) que no declara el permiso
 `INTERNET` y no procesa datos en servidores. Aun así, cualquier fallo de
 seguridad (por ejemplo, en el manejo de archivos PGN/FEN importados, en la
 biblioteca local o en el empaquetado del APK) se toma en serio.

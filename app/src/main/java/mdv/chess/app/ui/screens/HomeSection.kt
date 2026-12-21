@@ -66,7 +66,7 @@ fun HomeSection(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         SectionHeader(
-            kicker = "MDV Chess · ${BuildConfig.VERSION_NAME}",
+            kicker = "ZYVRAX · ${BuildConfig.VERSION_NAME}",
             title = "Estación de ajedrez",
             subtitle = "Juego · análisis · entrenamiento · biblioteca. Todo local.",
             modifier = Modifier.padding(horizontal = 20.dp),
@@ -166,7 +166,7 @@ fun HomeSection(
         }
 
         Text(
-            "Mishifu",
+            "ZYVRAX · Osis",
             style = MaterialTheme.typography.labelSmall,
             color = cs.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 20.dp),

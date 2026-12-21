@@ -1,7 +1,7 @@
 # Contribuir
 
-Gracias por querer ayudar con MDV Chess. El proyecto lo mantiene una sola persona,
-Mishifu, y las colaboraciones son voluntarias y bienvenidas.
+Gracias por querer ayudar con ZYVRAX. El proyecto lo mantiene una sola persona,
+ZYVRAX (Osis), y las colaboraciones son voluntarias y bienvenidas.
 
 ## Reportar un error
 
@@ -46,7 +46,7 @@ Revisaré los PRs cuando pueda; la respuesta puede tardar.
 
 ## Licencias
 
-MDV Chess se distribuye bajo **Apache-2.0** ([LICENSE](LICENSE)). Al contribuir,
+ZYVRAX se distribuye bajo **Apache-2.0** ([LICENSE](LICENSE)). Al contribuir,
 aceptas que tu aporte se distribuya bajo la misma licencia. Si añades código o
 recursos de terceros, indica su licencia y actualiza
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) si corresponde.
