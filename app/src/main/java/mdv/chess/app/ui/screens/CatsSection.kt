@@ -46,6 +46,7 @@ import mdv.chess.app.data.characters.CatRoster
 import mdv.chess.app.data.characters.CatStateRepository
 import mdv.chess.app.data.characters.EmotionEngine
 import mdv.chess.app.data.db.LocalData
+import mdv.chess.app.engine.audit.BlindSpotRegistry
 import mdv.chess.app.ui.components.SectionHeader
 
 /** Color de cada humor: provisional, a juego con el tema oscuro. */
@@ -131,6 +132,45 @@ fun CatsSection(modifier: Modifier = Modifier) {
                     )
                 }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+
+        SectionHeader(
+            kicker = "Auditoría",
+            title = "Puntos ciegos",
+            subtitle = "Detectados al jugar contra el bot · agrupados solos por familia",
+            modifier = Modifier.padding(horizontal = 20.dp),
+        )
+        val families = BlindSpotRegistry.families()
+        if (families.isEmpty()) {
+            Text(
+                "Aún no hay puntos ciegos registrados.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 20.dp),
+            )
+        } else {
+            families.take(8).forEach { family ->
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
+                        .padding(10.dp),
+                ) {
+                    Text(
+                        "Familia ${family.id.takeLast(8)} · ${family.members.size} variante(s)",
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    family.members.take(3).forEach { member ->
+                        Text(
+                            "d${member.anomaly.depth} · ${member.anomaly.deltaCp} cp · ${member.anomaly.kind.name.lowercase()}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
         }
     }

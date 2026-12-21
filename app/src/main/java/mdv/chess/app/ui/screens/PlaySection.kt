@@ -30,6 +30,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,15 +41,33 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import mdv.chess.app.data.AppPrefs
 import mdv.chess.app.data.GameLibrary
 import mdv.chess.app.data.GameOutcome
 import mdv.chess.app.data.LibraryItem
 import mdv.chess.app.data.LibraryType
 import mdv.chess.app.data.StatsStore
+import mdv.chess.app.data.characters.CatEmotion
+import mdv.chess.app.data.characters.CatEvent
+import mdv.chess.app.data.characters.CatMoveChooser
+import mdv.chess.app.data.characters.CatRival
+import mdv.chess.app.data.characters.CatRoster
+import mdv.chess.app.data.characters.CatStateRepository
+import mdv.chess.app.data.characters.EmotionEngine
+import mdv.chess.app.data.characters.PlayerSnapshot
+import mdv.chess.app.data.db.LocalData
+import mdv.chess.app.data.learning.CanonicalPosition
 import mdv.chess.app.engine.BotLevels
 import mdv.chess.app.engine.EngineManager
+import mdv.chess.app.engine.SearchInfo
 import mdv.chess.app.engine.SearchLimits
+import mdv.chess.app.engine.audit.BlindSpotRegistry
+import mdv.chess.app.engine.audit.PhaseDetector
+import mdv.chess.app.engine.audit.SearchAuditSession
+import mdv.chess.app.engine.audit.toBlindSpot
 import mdv.chess.app.ui.chess.BoardPalettes
 import mdv.chess.app.ui.chess.ChessGameStatus
 import mdv.chess.app.ui.chess.PieceSets
@@ -123,6 +142,12 @@ fun PlaySection(
     var resignOpen by remember { mutableStateOf(false) }
     var drawOpen by remember { mutableStateOf(false) }
 
+    // Gato rival de la partida y registro de auditoría en vivo.
+    val scope = rememberCoroutineScope()
+    val catRepository = remember { CatStateRepository(LocalData.database(context).characterDao()) }
+    var rival by remember { mutableStateOf(CatRoster.all.first()) }
+    var auditNote by remember { mutableStateOf<String?>(null) }
+
     // Relojes
     var whiteMs by remember { mutableLongStateOf(0L) }
     var blackMs by remember { mutableLongStateOf(0L) }
@@ -149,6 +174,14 @@ fun PlaySection(
                 else -> GameOutcome.LOSS
             }
             stats.recordGame(outcome)
+            val catEvent = when (outcome) {
+                GameOutcome.WIN -> CatEvent.GameLost(blunder = true) // el gato perdió
+                GameOutcome.LOSS -> CatEvent.GameWon(brilliant = true) // el gato ganó
+                GameOutcome.DRAW -> CatEvent.Idle(EmotionEngine.DECAY_MINUTES)
+            }
+            scope.launch(Dispatchers.IO) {
+                runCatching { catRepository.applyEvent(rival.id, catEvent) }
+            }
             when (outcome) {
                 GameOutcome.WIN -> sounds.win()
                 GameOutcome.DRAW, GameOutcome.LOSS -> if (!isTimeOut) sounds.drawLoss()
@@ -262,6 +295,11 @@ fun PlaySection(
         val restoredClock = restoreWhiteMs != null && restoreBlackMs != null
         clockEnabled = if (restoredClock) (whiteMs > 0L || blackMs > 0L || (restoreIncrementMs ?: 0L) > 0L) else clockEnabled
         clockRunning = if (restoredClock) (whiteMs > 0L && blackMs > 0L) && resultMessage == null else base > 0
+        rival = CatRival.pick(stats.gamesPlayed)
+        auditNote = null
+        scope.launch(Dispatchers.IO) {
+            runCatching { catRepository.ensureRoster(listOf(rival)) }
+        }
         started = true
     }
 
@@ -314,17 +352,45 @@ fun PlaySection(
         }
     }
 
-    // Turno del bot
+    // Turno del bot: el gato rival modula la búsqueda y la auditoría corre en vivo.
     LaunchedEffect(position, started, twoPlayers, resultMessage) {
         if (!started || twoPlayers || resultMessage != null) return@LaunchedEffect
         val botWhite = !playerWhite
         if (position.isWhiteTurn() != botWhite) return@LaunchedEffect
         thinking = true
-        var best: String? = null
+        var lastInfo: SearchInfo? = null
+        val audit = SearchAuditSession(phase = PhaseDetector.fromFen(position.fen()))
         try {
-            val limits = BotLevels.limits(difficulty)
+            val snapshot = PlayerSnapshot(
+                games = stats.gamesPlayed,
+                wins = stats.wins,
+                losses = stats.losses,
+                draws = stats.draws,
+                puzzlesAttempted = stats.puzzlesAttempted,
+                puzzlesSolved = stats.puzzlesSolved,
+                categoryAccuracy = stats.trainingProfile().categoryAccuracy.mapKeys { it.key.name },
+            )
+            val limits = CatRival
+                .limits(BotLevels.limits(difficulty), rival, CatRival.patterns(snapshot))
+                .copy(multiPv = 3)
             engineManager.search(position.fen(), emptyList(), limits).collect { info ->
-                info.bestMove?.let { best = it }
+                lastInfo = info
+                audit.onInfo(info).forEach { anomaly ->
+                    val spot = anomaly.toBlindSpot(CanonicalPosition.epd(position.fen()))
+                    if (BlindSpotRegistry.record(spot)) {
+                        val sign = if (anomaly.deltaCp >= 0) "+" else ""
+                        auditNote = "${rival.name} · d${anomaly.depth}: $sign${anomaly.deltaCp} cp"
+                        scope.launch(Dispatchers.IO) {
+                            runCatching {
+                                catRepository.remember(
+                                    rival.id,
+                                    "blind_spot:${spot.id}",
+                                    spot.features.joinToString(","),
+                                )
+                            }
+                        }
+                    }
+                }
             }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
@@ -333,9 +399,17 @@ fun PlaySection(
         } finally {
             thinking = false
         }
-        val uci = best
+        val info = lastInfo
+        val chosen = CatMoveChooser.choose(
+            info?.lines.orEmpty(),
+            rival.playStyle().blunderRisk,
+            Random.nextFloat(),
+        )
+        val uci = chosen ?: info?.bestMove
         if (uci != null && resultMessage == null) {
-            val move = MoveGeneratorKt.legalMoves(position).firstOrNull { it.uci == uci }
+            val legal = MoveGeneratorKt.legalMoves(position)
+            val move = legal.firstOrNull { it.uci == uci }
+                ?: legal.firstOrNull { it.uci == info?.bestMove }
             if (move != null) applyMove(move)
         }
     }
@@ -491,6 +565,13 @@ fun PlaySection(
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )
+                    val nextRival = CatRival.pick(stats.gamesPlayed)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Rival: ${nextRival.name} · ${nextRival.specialty}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.primary,
+                    )
                 }
                 Spacer(Modifier.height(14.dp))
                 Text("Reloj", style = MaterialTheme.typography.titleSmall)
@@ -619,7 +700,7 @@ fun PlaySection(
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    if (twoPlayers) "Dos jugadores" else "Contra el bot",
+                    if (twoPlayers) "Dos jugadores" else "Contra ${rival.name}",
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
@@ -629,6 +710,9 @@ fun PlaySection(
                     style = MaterialTheme.typography.bodySmall,
                     color = if (resultMessage != null) cs.primary else cs.onSurfaceVariant,
                 )
+                auditNote?.let {
+                    Mono(it, size = 10.sp, color = cs.tertiary)
+                }
             }
             if (thinking) {
                 CircularProgressIndicator(Modifier.height(18.dp), strokeWidth = 2.dp, color = cs.primary)
