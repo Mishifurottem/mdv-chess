@@ -19,6 +19,9 @@ object MdvSearch {
     /** Ancho inicial de la ventana de aspiración (cp). */
     private const val ASPIRATION_DELTA = 50
 
+    /** Tope de la extensión de jaque (evita jaques perpetuos). */
+    private const val MAX_EXTENSION_PLY = 32
+
     private fun value(piece: Char): Int = when (piece.lowercaseChar()) {
         'p' -> 100
         'n' -> 320
@@ -325,10 +328,12 @@ object MdvSearch {
             if (moves.isEmpty()) {
                 return if (MoveGeneratorKt.isInCheck(position)) -MATE + ply else 0
             }
+            // Extensión de jaque: el horizonte no corta una línea en jaque.
+            val extension = if (MoveGeneratorKt.isInCheck(position) && ply < MAX_EXTENSION_PLY) 1 else 0
             var best = -INF
             var localBestMove: Move? = null
             for (move in orderMoves(position, moves, ply, entry?.move)) {
-                val score = -negamax(MoveGeneratorKt.makeMove(position, move), depth - 1, -beta, -alpha, ply + 1)
+                val score = -negamax(MoveGeneratorKt.makeMove(position, move), depth - 1 + extension, -beta, -alpha, ply + 1)
                 if (aborted) return 0
                 if (score > best) {
                     best = score

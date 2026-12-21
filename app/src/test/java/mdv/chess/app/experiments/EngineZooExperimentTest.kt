@@ -34,10 +34,10 @@ class EngineZooExperimentTest {
             ".local/opt/stockfish/stockfish/stockfish-linux-x86-64-universal",
         ).takeIf { it.canExecute() }?.absolutePath
 
-    private val maxPositions = 30
+    private val maxPositions = 60
     private val mdvBudgetMs = 400L
     private val shallowDepths = 1..8
-    private val deepDepth = 14
+    private val deepTimeMs = 2000L
 
     private val root: File by lazy {
         var dir = File(System.getProperty("user.dir")!!)
@@ -58,8 +58,10 @@ class EngineZooExperimentTest {
             client.start()
             assertTrue(client.handshake())
             assertTrue(client.isReady())
-            client.setOption("Threads", "1")
-            client.setOption("Hash", "32")
+            // Stockfish al máximo práctico: fuerza completa e hilos de la máquina.
+            client.setOption("Threads", Runtime.getRuntime().availableProcessors().coerceIn(1, 4).toString())
+            client.setOption("Hash", "128")
+            client.setOption("Skill Level", "20")
             client.newGame()
 
             var solved = 0
@@ -87,10 +89,11 @@ class EngineZooExperimentTest {
                 val anomalies = audit.anomalies()
                 anomaliesTotal += anomalies.size
                 val inZoo = anomalies.isNotEmpty()
+                val shallowMove = audit.iterations().lastOrNull()?.bestMove?.take(4)
 
                 // 2) Verdad: Stockfish profundo.
                 client.setPosition(fen)
-                val deepInfos = client.go(SearchLimits(depth = deepDepth)).toList()
+                val deepInfos = client.go(SearchLimits(timeMs = deepTimeMs)).toList()
                 val truthMove = deepInfos.lastOrNull { it.bestMove != null }?.bestMove?.take(4)
                     ?: error("Stockfish profundo no respondió en la posición $index")
                 val truthScore = normalize(deepInfos.lastOrNull { it.primary != null }?.primary)
@@ -101,6 +104,9 @@ class EngineZooExperimentTest {
                 val mdvMove = mdv.bestMove?.take(4)
                 val mdvScore = normalize(mdv.lines.firstOrNull())
 
+                if (shallowMove != null && shallowMove != truthMove) {
+                    println("ZOO_FEN\t$fen\t$truthMove\t$shallowMove")
+                }
                 val hit = mdvMove == truthMove
                 val solve = mdvMove == case.solution.take(4)
                 if (solve) solved++
