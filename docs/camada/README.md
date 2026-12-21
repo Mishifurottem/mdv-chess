@@ -20,7 +20,7 @@ Sistema de revelación progresiva de los 11 gatos de MDV Chess/ZYVRAX
 5. [`QA_PLAN_REVIEW.md`](QA_PLAN_REVIEW.md) — revisión independiente del plan.
 6. [`ACTIVITY_LOG.md`](ACTIVITY_LOG.md) — track cronológico.
 7. [`LESSONS.md`](LESSONS.md) — errores corregidos y reglas.
-8. `QA_REPORT.md` — veredicto de la revisión de implementación (se crea al cerrar).
+8. [`QA_REPORT.md`](QA_REPORT.md) — revisión de implementación y evidencia final.
 
 ## Dónde está el código
 

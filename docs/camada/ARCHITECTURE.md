@@ -162,6 +162,9 @@ memorizan; las partículas se recorren con índice.
 - D6 | Previews y host en `src/debug` | Cero impacto en release |
 | D7 | No tocar `CatsSection` todavía | Evitar cambios de UI no aprobados |
 | D8 | Sin `ui-tooling` en Gradle | No está en caché offline; el IDE puede aportarlo |
+| D9 | Rival anclado a `earned` del inicio del slot | Cambiar `introduced` a mitad de ciclo no altera la rotación |
+| D10 | `allIntroduced` derivado de `complete && pending == 0` | No confundir “todos ganados” con “colección presentada” |
+| D11 | Movimiento reducido = switch ∨ ajuste del sistema ∨ preview estático | Respeta accesibilidad y permite QA automatizado |
 
 ## 11. Preguntas abiertas
 

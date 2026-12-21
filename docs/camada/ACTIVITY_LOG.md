@@ -41,14 +41,23 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **Síntoma:** `PrivacyManifestTest` falló: esperaba solo `MainActivity` y el host debug añadía `CamadaPrototypeActivity` al manifiesto fusionado.
 - **Causa:** el host se declaró en `src/debug/AndroidManifest.xml`; el test audita el manifiesto debug real.
 - **Corrección:** se retiró el host después de usarlo (el prototipo queda en previews). No se modificó el test de privacidad. Snippet para reponerlo: `<activity android:name=".CamadaPrototypeActivity" android:exported="true"/>` en `src/debug/AndroidManifest.xml` y `adb shell am start -n mdv.chess.app/.CamadaPrototypeActivity --ei tier 1 --ei sdk 26 --ez reduced true`.
-- **Estado:** suite completa re-ejecutándose.
+- **Estado:** re-verificado en el dispositivo con los ajustes finales (16:14) y retirado de nuevo; suite completa en verde.
 
 ### F6 · QA de implementación (QA de implementación · subagente)
 - **Plan:** revisar corrección, Compose, memoria, API 26, accesibilidad, privacidad, tests e integración.
-- **Estado:** en curso.
+- **Resultado:** APTO CON CAMBIOS, sin hallazgos altos. Ver `QA_REPORT.md`.
+- **Correcciones aplicadas:** rival estable por slot, `allIntroduced`, movimiento reducido del sistema, `CamadaConfig` en el teaser, círculo sin `Rect`, grilla sin duplicado, textos de 10 sp, previews estáticos y tests adicionales.
+- **Evidencia:** 38 tests de la camada; suite completa 326 tests, 0 fallos, 1 saltado; `assembleRelease` en verde.
 
-## Pendiente
+### F7 · Cierre
+- **Documentación:** `README`, `PLAN`, `ROLES`, `DESIGN`, `ARCHITECTURE`, `QA_PLAN_REVIEW`, `QA_REPORT`, `LESSONS`.
+- **Commits por unidad:** docs de la camada; lógica + tests; render + previews.
+- **Producción intacta:** sin cambios en `CatsSection`, navegación, Room ni `cats_manifest.json`.
 
-- [ ] Suite completa en verde.
-- [ ] `:app:assembleRelease` y comprobación de que el host/previews no viajan.
-- [ ] QA de implementación y cierre.
+## Cierre
+
+- [x] Suite completa en verde.
+- [x] `:app:assembleRelease` y APK release sin el host ni los previews de debug.
+- [x] QA de implementación y correcciones.
+- [x] Verificación visual en dispositivo de los dos caminos de blur.
+- [ ] Decisiones de producto pendientes (ritmo 2/3 en producción, integración en la pestaña Gatos, retratos definitivos).
