@@ -78,6 +78,11 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **Hecho:** el bucket alto ahora produce un bitmap más pequeño (más blur); el stagger usa `Long` y se corta en 350 ms también con `Int.MAX_VALUE`; se eliminó la condición imposible `opportunities == 0` dentro de un guard `> 0`.
 - **Evidencia:** tests de la camada en verde; suite completa 330 tests, 0 fallos, 1 saltado; `assembleDebug` y `assembleRelease` en verde.
 
+#### F10.2 · Retrato uniforme y estado de animación acotado (Ingeniería Compose)
+- **Plan:** escalar el retrato con el lado menor y letterbox; reiniciar los `Animatable` cuando cambia `revealKey`; resetear el ojo al arrancar el parpadeo; parametrizar la tinta de la silueta por estado.
+- **Hecho:** geometría pura movida a `CatPortraitGeometry.kt` (testeable sin Android); teaser al 24 % de tinta; héroe sin estado heredado del gato anterior.
+- **Evidencia:** `CatPortraitGeometryTest` en verde; suite completa 330 tests, 0 fallos, 1 saltado; debug y release en verde.
+
 ## Cierre
 
 - [x] Suite completa en verde.

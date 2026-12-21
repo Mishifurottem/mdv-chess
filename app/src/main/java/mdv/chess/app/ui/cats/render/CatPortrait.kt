@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import mdv.chess.app.ui.cats.logic.CamadaMotion
 import mdv.chess.app.ui.cats.model.CamadaBudget
 import mdv.chess.app.ui.cats.model.CamadaLayer
@@ -156,19 +157,26 @@ fun DrawScope.drawCatPortrait(
     burstSpecs: List<ParticleSpec>,
     particleColors: List<Color>,
     budget: CamadaBudget,
+    silhouetteInk: Float = 1f,
 ) {
     val bloom = bloomProgress.coerceIn(0f, 1f)
     val open = eyeOpen.coerceIn(0f, 1f)
-    scale(scaleX = size.width / 100f, scaleY = size.height / 100f, pivot = Offset.Zero) {
-        if (CamadaLayer.BACKDROP in layers) drawBackdrop(palette)
-        if (CamadaLayer.SILHOUETTE in layers) drawSilhouette(paths, palette)
-        if (CamadaLayer.BLOOM in layers) drawBloom(paths, palette, bloom)
-        if (CamadaLayer.FACE in layers) drawFace(paths, palette, bloom, open)
-        if (CamadaLayer.AMBIENT in layers && budget.ambientParticles > 0) {
-            drawAmbientParticles(ambientSpecs, ambientPhase, particleColors)
-        }
-        if (CamadaLayer.BURST in layers && burstProgress > 0f) {
-            drawBurstParticles(burstSpecs, burstProgress.coerceIn(0f, 1f), particleColors)
+    val s = portraitScale(size.width, size.height)
+    translate(
+        left = portraitOffsetX(size.width, size.height),
+        top = portraitOffsetY(size.width, size.height),
+    ) {
+        scale(scaleX = s, scaleY = s, pivot = Offset.Zero) {
+            if (CamadaLayer.BACKDROP in layers) drawBackdrop(palette)
+            if (CamadaLayer.SILHOUETTE in layers) drawSilhouette(paths, palette, silhouetteInk)
+            if (CamadaLayer.BLOOM in layers) drawBloom(paths, palette, bloom)
+            if (CamadaLayer.FACE in layers) drawFace(paths, palette, bloom, open)
+            if (CamadaLayer.AMBIENT in layers && budget.ambientParticles > 0) {
+                drawAmbientParticles(ambientSpecs, ambientPhase, particleColors)
+            }
+            if (CamadaLayer.BURST in layers && burstProgress > 0f) {
+                drawBurstParticles(burstSpecs, burstProgress.coerceIn(0f, 1f), particleColors)
+            }
         }
     }
 }
@@ -184,10 +192,11 @@ private fun DrawScope.drawBackdrop(palette: CatPalette) {
     }
 }
 
-private fun DrawScope.drawSilhouette(paths: CatPortraitPaths, palette: CatPalette) {
-    drawPath(paths.chest, Ink.copy(alpha = 0.86f))
-    drawPath(paths.head, Ink.copy(alpha = 0.92f))
-    drawPath(paths.head, palette.accent.copy(alpha = 0.55f), style = RimStroke)
+private fun DrawScope.drawSilhouette(paths: CatPortraitPaths, palette: CatPalette, ink: Float) {
+    val strength = ink.coerceIn(0f, 1f)
+    drawPath(paths.chest, Ink.copy(alpha = 0.86f * strength))
+    drawPath(paths.head, Ink.copy(alpha = 0.92f * strength))
+    drawPath(paths.head, palette.accent.copy(alpha = 0.55f * strength), style = RimStroke)
 }
 
 private const val CircleK = 0.5522848f
@@ -385,6 +394,7 @@ fun CatPortraitCanvas(
     eyeOpen: () -> Float = { 1f },
     ambientPhase: () -> Float = { 0f },
     burstProgress: () -> Float = { 0f },
+    silhouetteInk: Float = 1f,
 ) {
     val paths = remember { CatPortraitPaths() }
     val palette = remember(catId) { CatPalettes.of(catId) }
@@ -410,6 +420,7 @@ fun CatPortraitCanvas(
             burstSpecs = burstSpecs,
             particleColors = particleColors,
             budget = budget,
+            silhouetteInk = silhouetteInk,
         )
     }
 }

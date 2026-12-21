@@ -68,6 +68,7 @@ import mdv.chess.app.ui.cats.model.CamadaBlurMode
 import mdv.chess.app.ui.cats.model.CamadaBudget
 import mdv.chess.app.ui.cats.model.CamadaLayer
 import mdv.chess.app.ui.cats.model.CamadaPerformanceTier
+import mdv.chess.app.ui.cats.model.CamadaStage
 import kotlin.math.roundToInt
 
 /**
@@ -126,11 +127,11 @@ fun CatRevealCard(
     val period = remember(seed) { CamadaMotion.breathingPeriodMs(seed) }
     val phaseOffset = remember(seed, period) { CamadaMotion.breathingPhaseMs(seed, period) }
 
-    val progress = remember { Animatable(previewProgress ?: 0f) }
-    val burst = remember {
+    val progress = remember(revealKey) { Animatable(previewProgress ?: 0f) }
+    val burst = remember(revealKey) {
         Animatable(if (previewProgress != null && previewProgress >= 1f) 0.35f else 0f)
     }
-    val eyeOpen = remember { Animatable(1f) }
+    val eyeOpen = remember(revealKey) { Animatable(1f) }
 
     LaunchedEffect(revealKey, animate, reducedMotion, previewProgress) {
         if (previewProgress != null) {
@@ -153,6 +154,7 @@ fun CatRevealCard(
             eyeOpen.snapTo(1f)
             return@LaunchedEffect
         }
+        eyeOpen.snapTo(1f)
         val intervals = CamadaMotion.blinkIntervalsMs(seed, 8)
         var index = 0
         // Deja terminar el reveal antes del primer parpadeo.
@@ -366,6 +368,7 @@ fun CatTeaserCard(
                         modifier = Modifier.matchParentSize(),
                         layers = setOf(CamadaLayer.SILHOUETTE),
                         bloomProgress = { 0f },
+                        silhouetteInk = CamadaStage.TEASED.silhouetteInk,
                     )
                     Box(
                         Modifier
@@ -460,6 +463,7 @@ private fun NativeBlurredTeaser(
                 modifier = Modifier.matchParentSize(),
                 layers = setOf(CamadaLayer.SILHOUETTE),
                 bloomProgress = { 0f },
+                silhouetteInk = CamadaStage.TEASED.silhouetteInk,
             )
         }
     } else {
@@ -527,6 +531,7 @@ private fun renderPreblurredCat(
             burstSpecs = emptyList(),
             particleColors = emptyList(),
             budget = budget,
+            silhouetteInk = CamadaStage.TEASED.silhouetteInk,
         )
     }
     return bitmap
