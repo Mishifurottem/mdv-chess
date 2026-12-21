@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -83,6 +84,7 @@ import mdv.chess.app.ui.theme.MdvTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /** Páginas virtuales de la cinta infinita (se mapean al módulo real). */
@@ -244,7 +246,15 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
     // gesto empieza ya no hay que componer una sección entera en el primer frame.
     LaunchedEffect(stripState) {
         snapshotFlow { stripState.isScrollInProgress }
-            .collect { scrolling -> if (!scrolling) prefetchStrategy.prefetchNeighbors() }
+            .collect { scrolling ->
+                if (scrolling) return@collect
+                // Espera y luego una página por vez: la precomposición se
+                // reparte entre frames ociosos en lugar de bloquear un frame.
+                delay(400)
+                while (!stripState.isScrollInProgress && prefetchStrategy.prefetchNeighbors()) {
+                    delay(250)
+                }
+            }
     }
     DisposableEffect(prefetchStrategy) {
         onDispose { prefetchStrategy.cancelAll() }
@@ -269,7 +279,9 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
     val sounds = rememberMdvSounds(prefs.sounds)
 
     // El foco es el módulo más cercano al centro del visor: la UI se acomoda sola.
-    val focusedPage by remember(stripState) {
+    // Se guarda como State y solo lo lee quien lo necesita (indicador y callbacks),
+    // para no recomponer toda la pantalla en cada cambio de página.
+    val focusedPage = remember(stripState) {
         derivedStateOf {
             val info = stripState.layoutInfo
             val center = (info.viewportStartOffset + info.viewportEndOffset) / 2
@@ -279,14 +291,15 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
         }
     }
 
-    fun realIndex(page: Int = focusedPage): Int = Math.floorMod(page, sections.size)
+    fun realIndex(page: Int): Int = Math.floorMod(page, sections.size)
 
     fun navigate(index: Int) {
         sounds.uiTap()
+        val current = focusedPage.value
         // Ruta más corta sobre la cinta infinita.
-        var delta = Math.floorMod(index - realIndex(), sections.size)
+        var delta = Math.floorMod(index - realIndex(current), sections.size)
         if (delta > sections.size / 2) delta -= sections.size
-        scope.launch { stripState.animateScrollToItem(focusedPage + delta) }
+        scope.launch { stripState.animateScrollToItem(current + delta) }
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -376,9 +389,9 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                     }
                 }
             }
-            PanoramaIndicator(
-                labels = sections,
-                selectedIndex = realIndex(),
+            PanoramaBar(
+                focusedPage = focusedPage,
+                sections = sections,
                 onSelect = { navigate(it) },
                 onItemBounds = { index, rect -> tabBounds[index] = rect },
                 modifier = Modifier
@@ -409,6 +422,26 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
             )
         }
     }
+}
+
+@Composable
+private fun PanoramaBar(
+    focusedPage: State<Int>,
+    sections: List<String>,
+    onSelect: (Int) -> Unit,
+    onItemBounds: (Int, Rect) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // Lee el foco dentro de este composable: así el cambio de página solo
+    // recompone el indicador, no toda la pantalla.
+    val selected = Math.floorMod(focusedPage.value, sections.size)
+    PanoramaIndicator(
+        labels = sections,
+        selectedIndex = selected,
+        onSelect = onSelect,
+        onItemBounds = onItemBounds,
+        modifier = modifier,
+    )
 }
 
 @Composable

@@ -23,11 +23,13 @@ class IdleNeighborPrefetchStrategy(
 
     private var scope: LazyListPrefetchScope? = null
     private var info: LazyListLayoutInfo? = null
+    private var lastScrollDelta = 0f
     private val handles = mutableMapOf<Int, LazyLayoutPrefetchState.PrefetchHandle>()
 
     override fun LazyListPrefetchScope.onScroll(scrollDelta: Float, layoutInfo: LazyListLayoutInfo) {
         this@IdleNeighborPrefetchStrategy.scope = this
         this@IdleNeighborPrefetchStrategy.info = layoutInfo
+        if (scrollDelta != 0f) lastScrollDelta = scrollDelta
     }
 
     override fun LazyListPrefetchScope.onVisibleItemsUpdated(layoutInfo: LazyListLayoutInfo) {
@@ -39,23 +41,27 @@ class IdleNeighborPrefetchStrategy(
 
     /**
      * Mantiene precompuestas las páginas contiguas a la ventana visible.
-     * Cancelar los handles sobrantes evita acumular trabajo si la cinta se
-     * mueve antes de consumirlos.
+     * Compone como mucho [maxNew] páginas por llamada, empezando por la banda
+     * hacia la que se movió la cinta, para repartir el trabajo entre frames
+     * ociosos en vez de bloquear el hilo de UI de golpe.
+     *
+     * @return true si programó alguna precomposición nueva.
      */
-    fun prefetchNeighbors() {
-        val scope = scope ?: return
-        val info = info ?: return
-        val first = info.visibleItemsInfo.firstOrNull()?.index ?: return
-        val last = info.visibleItemsInfo.lastOrNull()?.index ?: return
+    fun prefetchNeighbors(maxNew: Int = 1): Boolean {
+        val scope = scope ?: return false
+        val info = info ?: return false
+        val first = info.visibleItemsInfo.firstOrNull()?.index ?: return false
+        val last = info.visibleItemsInfo.lastOrNull()?.index ?: return false
         val visible = first..last
         val wanted = neighborIndexes(first, last, keepRadius)
 
         handles.keys.filter { it in visible || it !in wanted }.forEach { index ->
             handles.remove(index)?.cancel()
         }
-        wanted.forEach { index ->
-            if (index !in handles) handles[index] = scope.schedulePrefetch(index)
-        }
+        val ordered = if (lastScrollDelta >= 0f) wanted.sorted() else wanted.sortedDescending()
+        val fresh = ordered.filter { it !in handles }.take(maxNew)
+        fresh.forEach { index -> handles[index] = scope.schedulePrefetch(index) }
+        return fresh.isNotEmpty()
     }
 
     fun cancelAll() {
