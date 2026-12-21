@@ -59,6 +59,13 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **Hecho:** `BRIEF_CARACTER.md` v0.1. Se delega el plan de implementación a la sesión del prototipo; QA revisa el plan antes de codificar.
 - **Decisión del Product Owner:** producción sigue con ritmo 1/3; sin integración a `CatsSection` por ahora; no se repone el host debug.
 
+### F9 · Plan de caracterización viva (Ingeniería Compose + Diseño)
+- **Plan:** leer el brief, contrastarlo con el prototipo actual y escribir un plan por fases sin tocar código.
+- **Hecho:** `PLAN_CARACTER.md`: rig, drivers, motor de comportamientos, personalidad, beats de reveal, teaser, partículas, gating por tier, tests, previews, riesgos, commits y criterios de aceptación.
+- **Postura crítica:** se difieren patas/amasado, la comparativa se limita a previews, el blur del teaser no se anima por frame y la profundidad se parte por tier.
+- **Decisión explícita:** sin host debug no hay verificación en dispositivo en esta fase; se verifica con tests JVM y compilación de previews.
+- **Estado:** pendiente de QA de plan.
+
 ## Cierre
 
 - [x] Suite completa en verde.
