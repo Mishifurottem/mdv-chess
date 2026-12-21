@@ -23,7 +23,13 @@ class CatStateRepository(
         var created = 0
         roster.forEach { cat ->
             val at = now()
-            if (dao.insertCharacter(CharacterEntity(cat.id, cat.name, at)) != -1L) created++
+            if (dao.character(cat.id) == null) {
+                if (dao.insertCharacter(CharacterEntity(cat.id, cat.name, at)) == -1L) {
+                    // Choque de nombre único (u otro): no sembrar satélites huérfanos.
+                    return@forEach
+                }
+                created++
+            }
             seedKnobs(cat, at)
             if (dao.preference(cat.id, KEY_EMOTION) == null) {
                 dao.upsertPreference(
@@ -72,6 +78,7 @@ class CatStateRepository(
     fun setKnob(catId: String, knob: String, value: Int) {
         require(knob in KNOBS) { "Perilla desconocida: $knob" }
         require(value in 0..100) { "Perilla fuera de 0..100" }
+        if (dao.character(catId) == null) return // defensivo: nunca una FK huérfana
         dao.upsertPreference(
             CatPreferenceEntity(
                 characterId = catId,
@@ -88,6 +95,7 @@ class CatStateRepository(
     }
 
     fun setEmotion(catId: String, emotion: CatEmotion) {
+        if (dao.character(catId) == null) return
         dao.upsertPreference(
             CatPreferenceEntity(
                 characterId = catId,
@@ -106,6 +114,7 @@ class CatStateRepository(
     }
 
     fun remember(catId: String, key: String, value: String) {
+        if (dao.character(catId) == null) return
         dao.upsertMemory(
             CatMemoryEntity(
                 characterId = catId,

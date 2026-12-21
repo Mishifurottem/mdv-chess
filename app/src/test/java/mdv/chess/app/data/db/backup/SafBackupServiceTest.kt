@@ -234,6 +234,10 @@ class SafBackupServiceTest {
         assertEquals(1, LocalDataManager(db).core.games().size)
         assertEquals("Rulo", db.characterDao().character("c1")!!.name)
         assertEquals(2, LocalDataManager(db).core.positionStats(epd).single().samples)
+        // La BD temporal se limpia siempre.
+        val dbDir = ApplicationProvider.getApplicationContext<android.content.Context>()
+            .getDatabasePath("x").parentFile!!
+        assertTrue(dbDir.listFiles().orEmpty().none { it.name.startsWith("mdv-restore-temp-") })
     }
 
     @Test

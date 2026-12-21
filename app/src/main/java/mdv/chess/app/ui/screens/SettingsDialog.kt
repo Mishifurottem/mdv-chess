@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mdv.chess.app.BuildConfig
@@ -92,7 +93,8 @@ fun SettingsDialog(
     ) { uri ->
         if (uri != null) {
             scope.launch {
-                backupMessage = withContext(Dispatchers.IO) {
+                // NonCancellable: cerrar el diálogo no corta a medias la escritura del ZIP.
+                backupMessage = withContext(Dispatchers.IO + NonCancellable) {
                     runCatching {
                         context.contentResolver.openOutputStream(uri)?.use { output ->
                             backupService().export(
@@ -112,7 +114,8 @@ fun SettingsDialog(
     ) { uri ->
         if (uri != null) {
             scope.launch {
-                backupMessage = withContext(Dispatchers.IO) {
+                // NonCancellable: una restauración no se puede interrumpir a medias.
+                backupMessage = withContext(Dispatchers.IO + NonCancellable) {
                     runCatching {
                         val size = context.contentResolver
                             .query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)

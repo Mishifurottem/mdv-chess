@@ -164,6 +164,22 @@ class BackupCodecTest {
     }
 
     @Test
+    fun `un tipo inesperado se reporta como respaldo danado`() {
+        val files = entries().toMutableMap()
+        files[BackupFiles.GAMES] = (
+            """[{"id":123,"source_key":1,"title":true,"kind":null,"content":[],"tags":{},""" +
+                """"favorite":"no","created_at":"x","has_probe":[1]}]"""
+            ).toByteArray()
+        try {
+            val m = BackupCodec.decodeManifest(files.getValue(BackupFiles.MANIFEST))
+            BackupCodec.decodeTables(files, m)
+            fail("Debe rechazar el JSON con tipos inesperados")
+        } catch (e: BackupException) {
+            assertTrue(e.message!!.contains("dañado"))
+        }
+    }
+
+    @Test
     fun `rechaza version de formato desconocida`() {
         val json = JSONObject(
             String(BackupCodec.encodeManifest(manifest(contents())), Charsets.UTF_8),

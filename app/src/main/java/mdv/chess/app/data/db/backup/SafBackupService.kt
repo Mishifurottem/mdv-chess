@@ -38,14 +38,19 @@ class SafBackupService(
     // ── Exportación ─────────────────────────────────────────────────────────
 
     fun export(mode: BackupMode, output: OutputStream): BackupManifest {
-        val contents = when (mode) {
-            BackupMode.FULL -> readAll(database)
-            BackupMode.CHARACTERS -> BackupContents(
-                characters = database.characterDao().characters(),
-                catMemory = database.characterDao().allMemory(),
-                catPreferences = database.characterDao().allPreferences(),
-                catAssets = database.characterDao().allAssets(),
-            )
+        // Una única transacción de lectura = instantánea coherente aunque una
+        // restauración esté en curso.
+        lateinit var contents: BackupContents
+        database.runInTransaction {
+            contents = when (mode) {
+                BackupMode.FULL -> readAll(database)
+                BackupMode.CHARACTERS -> BackupContents(
+                    characters = database.characterDao().characters(),
+                    catMemory = database.characterDao().allMemory(),
+                    catPreferences = database.characterDao().allPreferences(),
+                    catAssets = database.characterDao().allAssets(),
+                )
+            }
         }
         val manifest = BackupManifest(
             roomSchemaVersion = MdvDatabase.SCHEMA_VERSION,
@@ -64,7 +69,13 @@ class SafBackupService(
 
     // ── Importación ─────────────────────────────────────────────────────────
 
-    fun import(input: InputStream, compressedSize: Long?): BackupImportReport {
+    fun import(input: InputStream, compressedSize: Long?): BackupImportReport =
+        // Dos restauraciones a la vez se pisarían: se serializan.
+        synchronized(restoreLock) {
+            importLocked(input, compressedSize)
+        }
+
+    private fun importLocked(input: InputStream, compressedSize: Long?): BackupImportReport {
         val entries = BackupArchive.read(input, compressedSize)
         val manifest = BackupCodec.decodeManifest(entries.getValue(BackupFiles.MANIFEST))
 
@@ -151,7 +162,8 @@ class SafBackupService(
         entries: Map<String, ByteArray>,
         manifest: BackupManifest,
     ): BackupContents {
-        val tempName = "mdv-restore-temp.db"
+        // Nombre único: dos importaciones no pueden compartir la BD temporal.
+        val tempName = "mdv-restore-temp-${System.nanoTime()}.db"
         val tempFile = context.getDatabasePath(tempName)
         try {
             SchemaDatabaseCreator.create(context, tempFile, manifest.roomSchemaVersion)
@@ -255,6 +267,9 @@ class SafBackupService(
         dataFile.substringAfterLast('/').removeSuffix(".json")
 
     private companion object {
+        /** Serializa restauraciones dentro del proceso. */
+        val restoreLock = Any()
+
         /** Orden de inserción seguro para claves foráneas. */
         val restoreOrder = listOf(
             BackupFiles.CHARACTERS,

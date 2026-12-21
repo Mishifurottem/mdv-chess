@@ -14,15 +14,23 @@ object LocalBackup {
 
     const val DIR = "backups/room-import-v1/pre-import"
 
+    /** Marca de copia completa: un directorio sin ella se considera incompleto. */
+    const val MARKER = ".complete"
+
     fun capture(context: Context): File {
         val target = File(context.filesDir, DIR)
-        if (target.exists()) return target
-        target.mkdirs()
+        if (File(target, MARKER).isFile) return target
+
+        // Se construye aparte y se publica al final: si el proceso muere a
+        // medias, el siguiente intento no confunde restos con un respaldo bueno.
+        val staging = File(context.filesDir, "$DIR.tmp")
+        staging.deleteRecursively()
+        staging.mkdirs()
         val manifest = StringBuilder("MDV LOCAL BACKUP 1\n")
 
         // Biblioteca: copia byte a byte de cada .mdvlib.
         val libraryDir = File(context.filesDir, "library")
-        val libraryTarget = File(target, "library").apply { mkdirs() }
+        val libraryTarget = File(staging, "library").apply { mkdirs() }
         libraryDir.listFiles()
             ?.filter { it.isFile && it.name.endsWith(".mdvlib") }
             ?.sortedBy { it.name }
@@ -33,7 +41,7 @@ object LocalBackup {
 
         // SharedPreferences: copia de los XML reales (solo lectura).
         val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
-        val prefsTarget = File(target, "shared_prefs").apply { mkdirs() }
+        val prefsTarget = File(staging, "shared_prefs").apply { mkdirs() }
         prefsDir.listFiles()
             ?.filter { it.isFile && it.name.endsWith(".xml") }
             ?.sortedBy { it.name }
@@ -42,7 +50,13 @@ object LocalBackup {
                 manifest.appendLine("shared_prefs/${file.name}")
             }
 
-        File(target, "MANIFEST.txt").writeText(manifest.toString())
+        File(staging, "MANIFEST.txt").writeText(manifest.toString())
+        File(staging, MARKER).writeText("ok")
+        target.deleteRecursively()
+        if (!staging.renameTo(target)) {
+            staging.copyRecursively(target, overwrite = true)
+            staging.deleteRecursively()
+        }
         return target
     }
 }

@@ -94,7 +94,17 @@ object BackupCodec {
         }
     }
 
-    fun decodeTables(entries: Map<String, ByteArray>, manifest: BackupManifest): BackupContents {
+    fun decodeTables(entries: Map<String, ByteArray>, manifest: BackupManifest): BackupContents =
+        try {
+            decodeTablesUnchecked(entries, manifest)
+        } catch (e: BackupException) {
+            throw e
+        } catch (e: Exception) {
+            // JSON con tipos inesperados, números fuera de rango, etc.
+            throw BackupException("Respaldo dañado: ${e.message}", e)
+        }
+
+    private fun decodeTablesUnchecked(entries: Map<String, ByteArray>, manifest: BackupManifest): BackupContents {
         val expected = manifest.mode.files().toSet()
         val present = entries.keys - setOf(BackupFiles.MANIFEST, BackupFiles.CHECKSUMS)
         if (present != expected) {

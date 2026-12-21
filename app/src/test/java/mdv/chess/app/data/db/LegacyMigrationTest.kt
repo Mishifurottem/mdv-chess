@@ -142,4 +142,17 @@ class LegacyMigrationTest {
         assertEquals(first, second)
         assertEquals("modificado", marker.readText())
     }
+
+    @Test
+    fun `un respaldo incompleto se rehace en vez de darse por bueno`() {
+        val target = File(context.filesDir, LocalBackup.DIR)
+        target.mkdirs()
+        File(target, "resto-a-medias.txt").writeText("basura")
+
+        val captured = LocalBackup.capture(context)
+
+        assertTrue(File(captured, LocalBackup.MARKER).isFile)
+        assertFalse(File(captured, "resto-a-medias.txt").exists())
+        assertTrue(File(captured, "MANIFEST.txt").isFile)
+    }
 }

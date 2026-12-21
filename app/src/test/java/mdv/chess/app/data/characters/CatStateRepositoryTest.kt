@@ -3,6 +3,7 @@ package mdv.chess.app.data.characters
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import mdv.chess.app.data.db.MdvDatabase
+import mdv.chess.app.data.db.characters.CharacterEntity
 import mdv.chess.app.data.db.core.GameEntity
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -98,5 +99,31 @@ class CatStateRepositoryTest {
 
         assertEquals(1, db.coreReadDao().games().size)
         assertEquals("Partida", db.coreReadDao().game("g1")!!.title)
+    }
+
+    @Test
+    fun `escribir para un gato inexistente no rompe la FK`() {
+        repo.setKnob("no-existe", "aggression", 10)
+        repo.setEmotion("no-existe", CatEmotion.EXCITED)
+        repo.remember("no-existe", "clave", "valor")
+
+        assertEquals(0, db.characterDao().characters().size)
+        assertNull(db.characterDao().preference("no-existe", "knob:aggression"))
+        assertNull(db.characterDao().memoryItem("no-existe", "clave"))
+    }
+
+    @Test
+    fun `un choque de nombre no siembra satelites huerfanos`() {
+        db.backupRestoreDao().insertCharacters(listOf(CharacterEntity("otro-id", "Rulo", 1L)))
+
+        val created = repo.ensureRoster()
+
+        assertEquals(10, created)
+        assertEquals(11, db.characterDao().characters().size) // 10 nuevos + el existente
+        // "rulo" no existe: no se crean sus perillas ni su emoción.
+        assertNull(db.characterDao().preference("rulo", "knob:aggression"))
+        assertNull(db.characterDao().preference("rulo", CatStateRepository.KEY_EMOTION))
+        // Los demás sí se sembraron.
+        assertEquals(CatRoster.CHISMOSO.knobs, repo.knobs("chismoso"))
     }
 }
