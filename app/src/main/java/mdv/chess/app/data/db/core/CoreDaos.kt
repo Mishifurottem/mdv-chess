@@ -24,8 +24,14 @@ interface CoreReadDao {
     @Query("SELECT * FROM recent_games ORDER BY saved_at DESC LIMIT 1")
     fun recentGame(): RecentGameEntity?
 
+    @Query("SELECT * FROM recent_games ORDER BY saved_at DESC")
+    fun recentGames(): List<RecentGameEntity>
+
     @Query("SELECT * FROM positions WHERE canonical_epd = :canonicalEpd")
     fun position(canonicalEpd: String): PositionEntity?
+
+    @Query("SELECT * FROM positions ORDER BY canonical_epd")
+    fun allPositions(): List<PositionEntity>
 
     /** Serie base: excluye siempre las muestras de sonda (DB-02). */
     @Query(
@@ -40,6 +46,9 @@ interface CoreReadDao {
             "WHERE canonical_epd = :canonicalEpd AND is_probe = 1 ORDER BY move_san",
     )
     fun probeStats(canonicalEpd: String): List<PositionStatEntity>
+
+    @Query("SELECT * FROM position_stats ORDER BY canonical_epd, move_san, is_probe")
+    fun allPositionStats(): List<PositionStatEntity>
 
     @Query("SELECT * FROM statistics ORDER BY namespace, stat_key")
     fun statistics(): List<StatisticEntity>

@@ -1,5 +1,8 @@
 package mdv.chess.app.ui.screens
 
+import android.provider.OpenableColumns
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -27,8 +30,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,14 +41,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import mdv.chess.app.BuildConfig
 import mdv.chess.app.R
 import mdv.chess.app.data.AppPrefs
 import mdv.chess.app.data.StatsStore
+import mdv.chess.app.data.db.LocalData
+import mdv.chess.app.data.db.backup.BackupMode
+import mdv.chess.app.data.db.backup.SafBackupService
 import mdv.chess.app.engine.EngineManager
 import mdv.chess.app.ui.chess.BoardPalettes
 import mdv.chess.app.ui.chess.PieceSets
@@ -66,6 +78,57 @@ fun SettingsDialog(
     val engineIds = remember { engineManager.engineIds() }
     val selectedEngineIndex = engineIds.indexOfFirst { it.key == engineManager.selectedEngineId().key }.coerceAtLeast(0)
     val selectedGlobal = GlobalThemeId.fromKey(prefs.globalThemeKey)
+
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var exportMode by remember { mutableIntStateOf(0) }
+    var backupMessage by remember { mutableStateOf<String?>(null) }
+    var confirmRestore by remember { mutableStateOf(false) }
+
+    fun backupService() = SafBackupService(context, LocalData.database(context), BuildConfig.VERSION_NAME)
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip"),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                backupMessage = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openOutputStream(uri)?.use { output ->
+                            backupService().export(
+                                if (exportMode == 0) BackupMode.FULL else BackupMode.CHARACTERS,
+                                output,
+                            )
+                        } ?: error("No se pudo abrir el destino")
+                        "Respaldo exportado"
+                    }.getOrElse { "Error al exportar: ${it.message}" }
+                }
+            }
+        }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                backupMessage = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val size = context.contentResolver
+                            .query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)
+                            ?.use { cursor ->
+                                if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null
+                            }
+                        val report = context.contentResolver.openInputStream(uri)?.use { input ->
+                            backupService().import(input, size)
+                        } ?: error("No se pudo abrir el archivo")
+                        "Restaurado (${report.mode.wire}): ${report.counts.values.sum()} filas" +
+                            (report.migratedFrom?.let { " · migrado desde v$it" } ?: "")
+                    }.getOrElse { "Error al importar: ${it.message}" }
+                }
+            }
+        }
+    }
 
     fun applyGlobalTheme(id: GlobalThemeId) {
         prefs.updateGlobalThemeKey(id.key)
@@ -253,6 +316,32 @@ fun SettingsDialog(
                     )
                     TextButton(onClick = { confirmReset = true }) { Text("Reiniciar estadísticas", color = cs.error) }
                     TextButton(onClick = { prefs.clearLastGame() }) { Text("Borrar partida reciente") }
+
+                    Text(
+                        "Respaldo de la base local (ZIP)",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = cs.onSurfaceVariant,
+                    )
+                    PillSelector(
+                        options = listOf("Completo", "Personajes"),
+                        selectedIndex = exportMode,
+                        onSelect = { exportMode = it },
+                        compact = true,
+                        contentPadding = PaddingValues(0.dp),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = {
+                            exportLauncher.launch(
+                                if (exportMode == 0) "mdv-chess-respaldo.zip" else "mdv-chess-personajes.zip",
+                            )
+                        }) { Text("Exportar") }
+                        TextButton(onClick = { confirmRestore = true }) {
+                            Text("Importar", color = cs.error)
+                        }
+                    }
+                    backupMessage?.let {
+                        Mono(it, size = 10.sp, color = cs.onSurfaceVariant)
+                    }
                 }
 
                 SettingGroup("Acerca de") {
@@ -278,6 +367,27 @@ fun SettingsDialog(
                 }
             }
         }
+    }
+
+    if (confirmRestore) {
+        AlertDialog(
+            onDismissRequest = { confirmRestore = false },
+            containerColor = cs.surface,
+            title = { Text("Restaurar respaldo") },
+            text = {
+                Text(
+                    "Se reemplazan los datos de la base local por los del archivo elegido. " +
+                        "Si algo falla, no se cambia nada. La biblioteca de archivos y los ajustes no se tocan.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmRestore = false
+                    importLauncher.launch(arrayOf("*/*"))
+                }) { Text("Elegir archivo", color = cs.error) }
+            },
+            dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text("Cancelar") } },
+        )
     }
 
     if (confirmReset) {

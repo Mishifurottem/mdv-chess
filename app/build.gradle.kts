@@ -77,6 +77,13 @@ android {
         compose = true
         buildConfig = true
     }
+
+    testOptions {
+        unitTests {
+            // Robolectric necesita los assets fusionados (esquemas Room del respaldo).
+            isIncludeAndroidResources = true
+        }
+    }
 }
 
 dependencies {
@@ -107,6 +114,9 @@ ksp {
 
 // Los esquemas Room también se publican como assets de test para pruebas de migración.
 android.sourceSets.getByName("test").assets.srcDir("$projectDir/schemas")
+
+// Y en la app para poder migrar en temporal respaldos de esquemas antiguos.
+android.sourceSets.getByName("main").assets.srcDir("$projectDir/schemas")
 
 // SBOM (CycloneDX): inventario de lo que realmente entra en el APK.
 // Generar con: ./gradlew :app:cyclonedxDirectBom

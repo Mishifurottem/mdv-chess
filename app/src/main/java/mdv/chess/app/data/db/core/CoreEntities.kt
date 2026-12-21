@@ -32,8 +32,8 @@ import mdv.chess.app.data.db.characters.CharacterEntity
         ),
     ],
     indices = [
-        Index("character_id"),
-        Index("created_at"),
+        Index("character_id", "created_at"),
+        Index("has_probe", "created_at"),
         Index(value = ["source_key"], unique = true),
     ],
 )
@@ -83,7 +83,7 @@ data class RecentGameEntity(
  */
 @Entity(
     tableName = "positions",
-    indices = [Index("zobrist_hash")],
+    indices = [Index("zobrist_hash", "zobrist_version")],
 )
 data class PositionEntity(
     @PrimaryKey
@@ -113,7 +113,7 @@ data class PositionEntity(
         ),
     ],
     indices = [
-        Index("canonical_epd"),
+        Index("canonical_epd", "is_probe"),
         Index(value = ["canonical_epd", "move_san", "is_probe"], unique = true),
         Index("is_probe"),
     ],

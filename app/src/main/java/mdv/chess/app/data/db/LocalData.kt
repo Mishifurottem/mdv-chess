@@ -22,7 +22,10 @@ object LocalData {
             context.applicationContext,
             MdvDatabase::class.java,
             MdvDatabase.NAME,
-        ).build().also { database = it }
+        )
+            .addMigrations(*MdvDatabase.ALL_MIGRATIONS)
+            .build()
+            .also { database = it }
     }
 
     fun manager(context: Context): LocalDataManager = LocalDataManager(database(context))
