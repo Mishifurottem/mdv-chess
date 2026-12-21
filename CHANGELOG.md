@@ -24,6 +24,7 @@ Todos los cambios notables de MDV Chess. Formato basado en
 - Privacidad centralizada (`PrivacyController`) y avisos silenciosos por defecto (sin `POST_NOTIFICATIONS`); respaldo del sistema excluido también con `fullBackupContent`/`dataExtractionRules`.
 - Multimedia felina preparada como degradación limpia: `cats_manifest.json` con licencias verificables y caché LRU perezosa (sin assets `BLOCKED`).
 - Auditoría offline automatizada (`OfflineIntegrityTest`, `PrivacyManifestTest`) y verificación de alineación de 16 KB en `tools/verify-apk.sh`.
+- Suite de tests instrumentados (`app/src/androidTest`) con `AndroidJUnitRunner`: esquema Room real y respaldo/restauración en dispositivo, incluida la migración v1→v2 (7 tests).
 
 ### Fixed
 
