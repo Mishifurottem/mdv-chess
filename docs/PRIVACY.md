@@ -43,7 +43,9 @@ aapt2 dump permissions app/build/outputs/apk/debug/app-debug.apk
 | `mdv.chess.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Generado por AndroidX | Permiso interno de la librería, no da acceso a datos ni a red |
 
 No se piden cámara, micrófono, ubicación, contactos, almacenamiento externo,
-teléfono ni notificaciones.
+teléfono ni notificaciones. `POST_NOTIFICATIONS` no está declarado: el
+`NotificationDispatcher` por defecto es silencioso y la app no muestra
+notificaciones del sistema.
 
 ## Información almacenada
 
@@ -55,6 +57,8 @@ Todo queda en el almacenamiento privado de la app
 | Preferencias | `SharedPreferences` `mdv_chess_prefs` | Tema, piezas, tablero, nivel, motor, última partida |
 | Estadísticas | `SharedPreferences` `mdv_stats` | Partidas, victorias, derrotas, tablas, puzzles |
 | Biblioteca | `filesDir/library/*.mdvlib` | Partidas (PGN) y posiciones (FEN) guardadas por el usuario |
+| Base local Room | `databases/mdv_chess.db` | Espejo normalizado de biblioteca, estadísticas, posiciones y personajes |
+| Respaldo local previo a la migración | `filesDir/backups/room-import-v1/` | Copia de `.mdvlib` y XML de prefs; nunca se sube a ningún sitio |
 
 - El usuario puede borrar la biblioteca desde la app y todos los datos
   desinstalando la app o limpiando su almacenamiento.
@@ -65,6 +69,8 @@ Todo queda en el almacenamiento privado de la app
 ## Respaldo, exportación y continuidad
 
 - `allowBackup=false`: Android no respalda ni transfiere los datos de la app.
+- Además se declaran `fullBackupContent` (API 26-30) y `dataExtractionRules`
+  (API 31-36) excluyendo todo: el opt-out es explícito en todas las versiones.
 - Exportación actual: por elemento de biblioteca (texto PGN/FEN) e importación de PGN/FEN o texto pegado. Respaldo de la base local (ZIP+JSON) desde Ajustes → Datos: completo o solo personajes. Ajustes y biblioteca de archivos **no** entran todavía en ese respaldo.
 - Riesgo: desinstalar, cambiar de firma de APK o cambiar de dispositivo borra biblioteca, estadísticas y ajustes.
 - Diseño recomendado (parcial): respaldo único versionado de ajustes + estadísticas + biblioteca, por el selector del sistema y con cifrado opcional con contraseña. Implementado por ahora el de la BD Room; pendiente el de `SharedPreferences` y `library/`. Nunca subida automática.

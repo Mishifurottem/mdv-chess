@@ -94,6 +94,23 @@ Implementado en `data/characters/` sobre las tablas CHARACTERS:
 - La interfaz no cambia en este sprint: falta la integración visual y con la
   partida.
 
+### Privacidad y multimedia
+
+- `privacy/PrivacyController`: única fuente del estado de privacidad; todo
+  apagado (red, telemetría, analítica, anuncios, respaldo).
+- `privacy/NotificationDispatcher`: por defecto silencioso; no se solicita
+  `POST_NOTIFICATIONS`. Una implementación con notificaciones del sistema sería
+  opcional y degradable.
+- Manifiesto: `allowBackup=false` + `fullBackupContent` (API 26-30) +
+  `dataExtractionRules` (API 31-36).
+- `cats_manifest.json` + `LazyMediaCache`: decodificación perezosa con LRU
+  acotada; rutas relativas a assets y licencia obligatoria; recurso pendiente =
+  marcador.
+- Auditoría automatizada en tests: `OfflineIntegrityTest` (imports de red,
+  manifiesto y catálogo de dependencias) y `PrivacyManifestTest` (permisos y
+  componentes reales del APK). `tools/verify-apk.sh` comprueba además tamaño,
+  hash, permisos, firma y alineación de 16 KB.
+
 ## Integración no destructiva
 
 1. Añadir los subsistemas nuevos junto a `EngineManager` (que conserva el camino

@@ -129,3 +129,16 @@ CHARACTERS; sin cambios de interfaz en esta orden.
 - Jefe secreto `Bola de Pelos del Apocalipsis`: nunca en la primera sesión
   (`SECRET_BOSS_MIN_SESSIONS=2`) y requiere 25 partidas válidas, racha 5 y
   ACPL ≤ 45. No forma parte del roster visible.
+
+## D-014 · Privacidad centralizada y multimedia degradada
+**ACEPTADA.**
+- `PrivacyController` es la única fuente del estado de privacidad (red,
+  telemetría, analítica, anuncios y respaldo): todo apagado (D-011).
+- `NotificationDispatcher` por defecto es silencioso y **no** se pide
+  `POST_NOTIFICATIONS` (API 33+). Si algún día se añaden notificaciones del
+  sistema, el permiso será opcional y la app seguirá funcionando sin él.
+- `allowBackup=false` se refuerza con `fullBackupContent` (API 26-30) y
+  `dataExtractionRules` (API 31-36): nada sale por respaldo del sistema.
+- `cats_manifest.json` solo admite rutas relativas a assets con licencia
+  verificable (`UNKNOWN`/`BLOCKED` se rechazan) y decodifica con una caché LRU
+  acotada: recurso ausente = marcador, nunca crash.

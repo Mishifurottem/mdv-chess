@@ -21,6 +21,9 @@ Todos los cambios notables de MDV Chess. Formato basado en
 - Respaldo y restauración de la base local por el selector del sistema (SAF): ZIP+JSON con `checksums.sha256`, límites anti zip-bomb/zip-slip, modos completo/personajes, restauración transaccional con rollback y migración de respaldos antiguos en una BD temporal.
 - Esquema Room v2 con índices compuestos y migración `1→2` probada.
 - Ecosistema felino (núcleo): 11 gatos con 5 perillas y suelo táctico, 6 emociones, Cat Event Director con 3 compuertas sin pay-to-win y jefe secreto; persistencia en las tablas CHARACTERS (194 tests en total).
+- Privacidad centralizada (`PrivacyController`) y avisos silenciosos por defecto (sin `POST_NOTIFICATIONS`); respaldo del sistema excluido también con `fullBackupContent`/`dataExtractionRules`.
+- Multimedia felina preparada como degradación limpia: `cats_manifest.json` con licencias verificables y caché LRU perezosa (sin assets `BLOCKED`).
+- Auditoría offline automatizada (`OfflineIntegrityTest`, `PrivacyManifestTest`) y verificación de alineación de 16 KB en `tools/verify-apk.sh`.
 
 ### Fixed
 
