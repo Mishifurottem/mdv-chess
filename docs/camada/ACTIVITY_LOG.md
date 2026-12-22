@@ -101,6 +101,14 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **Restricción:** sin Gradle (otra sesión compilando, RAM escasa) y sin código de caracterización ni de retrato.
 - **Estado:** plan v3 pendiente de QA.
 
+### F12 · Caracterización autorizada
+
+#### F12.1 · Personalidad y drivers (Ingeniería Compose)
+- **Plan:** 4 arquetipos paramétricos, asignación de los 11 gatos y drivers puros (respiración asimétrica, parpadeo, sacada, cola, orejas, ánimo) con movimiento reducido a cero.
+- **Hecho:** `CamadaCharacterModels.kt`, `CatPersonality.kt`, `CamadaDrivers.kt`.
+- **Evidencia:** `assembleDebug` en verde; `CatPersonalityTest` y `CamadaDriversTest` en verde; suite completa 348 tests, 0 fallos, 1 saltado.
+- **Corrección:** el perfil `SLEEPY` tenía tempo fuera de rango (0,75 / 0,65 / 0,7) y rompía la inicialización del objeto; se ajustó a los límites 0,8 / 0,7 / 0,8.
+
 ## Cierre
 
 - [x] Suite completa en verde.
