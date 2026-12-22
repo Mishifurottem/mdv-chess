@@ -129,3 +129,27 @@ La regla de mantenimiento está en `AGENTS.md`. Añade entradas al final.
 - Causa: delegar el `State` a un `Float` durante la composición.
 - Corrección: pasar `State`/lambdas y leerlos dentro de `graphicsLayer`/`Canvas`.
 - Regla: una animación no debe invalidar composición si solo cambia el dibujo.
+
+## 2026-12-21 — Estado estático de Compose rompe tests JVM de helpers puros
+- Síntoma: `ExceptionInInitializerError` al probar una función pura del archivo del retrato.
+- Causa: el archivo inicializa `Path()` (Compose Graphics) y en JVM sin Robolectric no carga.
+- Corrección: mover la geometría pura a su propio archivo sin imports de Compose.
+- Regla: separar la lógica testeable de los archivos con inicialización gráfica.
+
+## 2026-12-21 — Los tests de escala deben afirmar su semántica
+- Síntoma: un test fijaba que el bitmap preblureado crecía con el blur.
+- Causa: se escribió mirando la implementación, no el significado.
+- Corrección: “más blur = menos resolución”, con monotonía explícita.
+- Regla: testear la intención de la escala, no el valor que hoy devuelve.
+
+## 2026-12-21 — `remember` sin clave hereda el sujeto anterior
+- Síntoma: el héroe podía conservar el estado del gato previo.
+- Causa: `Animatable` recordado sin identidad.
+- Corrección: `remember(revealKey)` y snap del estado al iniciar.
+- Regla: recordar por identidad del sujeto, no por posición de composición.
+
+## 2026-12-21 — Composición perezosa como pausa
+- Síntoma: loops de tarjetas fuera de pantalla seguían vivos.
+- Causa: `Column` + scroll mantiene todo compuesto.
+- Corrección: `LazyColumn`, que libera y cancela lo que sale de pantalla.
+- Regla: usar composición perezosa antes que cálculos manuales de visibilidad.
