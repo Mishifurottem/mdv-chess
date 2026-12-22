@@ -119,6 +119,12 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **Hecho:** `CamadaRevealTimeline.kt`; sustituye `DESIGN.md` §4.
 - **Evidencia:** `CamadaRevealTimelineTest` en verde; `assembleDebug` en verde; suite completa 370 tests, 0 fallos, 1 saltado.
 
+#### F12.4 · Rig articulado y retrato habitado (Ingeniería Compose)
+- **Plan:** separar orejas, añadir cola en cadena, transformar cabeza, ojos, bigotes y cuerpo, y conectar drivers, comportamientos y timeline dentro del `Canvas`.
+- **Hecho:** `CatRigMath.kt`; `CatPortrait.kt` con 6 partes articuladas; `CamadaCards.kt` con un solo reloj, plan de comportamientos y reveal por beats.
+- **Decisión:** el trazo de tinta usa rim fade (el fallback previsto en el plan) en vez de `PathMeasure`, para no arriesgar sin verificación en dispositivo.
+- **Evidencia:** `CatRigMathTest` y suites de la camada en verde; `assembleDebug` en verde; suite completa 376 tests, 0 fallos, 1 saltado.
+
 ## Cierre
 
 - [x] Suite completa en verde.

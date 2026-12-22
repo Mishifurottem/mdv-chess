@@ -7,11 +7,9 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.StartOffset
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -61,6 +59,10 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import mdv.chess.app.data.characters.CatEmotion
 import mdv.chess.app.data.characters.CatProfile
+import mdv.chess.app.ui.cats.character.CamadaBehavior
+import mdv.chess.app.ui.cats.character.CamadaRevealTimeline
+import mdv.chess.app.ui.cats.character.CatPersonalities
+import mdv.chess.app.ui.cats.character.RevealBeat
 import mdv.chess.app.ui.cats.logic.CamadaMotion
 import mdv.chess.app.ui.cats.logic.CamadaPerformance
 import mdv.chess.app.ui.cats.logic.CamadaSpotlight
@@ -96,16 +98,28 @@ fun rememberCamadaBudget(
     }
 }
 
+/** Un solo reloj lineal por tarjeta; los drivers derivan de él en el dibujo. */
+@Composable
+private fun rememberCamadaClock(animate: Boolean, reducedMotion: Boolean): State<Float>? {
+    if (!animate || reducedMotion) return null
+    val transition = rememberInfiniteTransition(label = "camada-clock")
+    return transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(CamadaBehavior.HORIZON_MS.toInt(), easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "camada-clock-phase",
+    )
+}
+
 /**
- * Tarjeta de gato conocido. Orquesta las capas:
+ * Tarjeta de gato conocido.
  *
- * 1. silueta → color con spring (rebote);
- * 2. respiración idle desincronizada (solo `graphicsLayer`);
- * 3. parpadeo aleatorio determinista;
- * 4. burst de partículas y ambientales (según presupuesto).
- *
- * Ningún estado de animación se lee en composición: `progress`, `eyeOpen` y el
- * aliento se leen dentro de `graphicsLayer`/`Canvas`, que solo invalidan dibujo.
+ * El estado animado se lee en dibujo: `timeMs` y `bloomProgress` son lambdas que
+ * el `Canvas` evalúa, y el pop del reveal se aplica en `graphicsLayer`. Nada de
+ * esto recompone la tarjeta por frame.
  */
 @Composable
 fun CatRevealCard(
@@ -120,18 +134,24 @@ fun CatRevealCard(
     revealKey: Int = 0,
     staggerIndex: Int = 0,
     previewProgress: Float? = null,
+    previewTimeMs: Long? = null,
     layers: Set<CamadaLayer> = CamadaLayer.All,
 ) {
     val palette = remember(cat.id) { CatPalettes.of(cat.id) }
     val seed = remember(cat.id) { CamadaMotion.seed(cat.id) }
-    val period = remember(seed) { CamadaMotion.breathingPeriodMs(seed) }
-    val phaseOffset = remember(seed, period) { CamadaMotion.breathingPhaseMs(seed, period) }
+    val personality = remember(cat.id) { CatPersonalities.of(cat.id) }
+    val behaviorPlan = remember(cat.id, budget.tier, emotion) {
+        CamadaBehavior.plan(seed, personality, emotion, budget.tier)
+    }
+    val clock = rememberCamadaClock(animate, reducedMotion)
+    val timeMs: () -> Long = {
+        previewTimeMs ?: ((clock?.value ?: 0f) * CamadaBehavior.HORIZON_MS).toLong()
+    }
 
     val progress = remember(revealKey) { Animatable(previewProgress ?: 0f) }
     val burst = remember(revealKey) {
         Animatable(if (previewProgress != null && previewProgress >= 1f) 0.35f else 0f)
     }
-    val eyeOpen = remember(revealKey) { Animatable(1f) }
 
     LaunchedEffect(revealKey, animate, reducedMotion, previewProgress) {
         if (previewProgress != null) {
@@ -140,64 +160,30 @@ fun CatRevealCard(
         }
         progress.snapTo(0f)
         burst.snapTo(0f)
-        if (!animate || reducedMotion) {
-            progress.animateTo(1f, tween(180))
+        if (!animate) {
+            progress.snapTo(1f)
+            return@LaunchedEffect
+        }
+        if (reducedMotion) {
+            progress.animateTo(1f, tween(CamadaRevealTimeline.REDUCED_FADE_MS))
             return@LaunchedEffect
         }
         delay(CamadaMotion.staggerDelayMs(staggerIndex).toLong())
-        progress.animateTo(1f, spring(dampingRatio = 0.58f, stiffness = 380f))
-        burst.animateTo(1f, tween(850, easing = FastOutSlowInEasing))
-    }
-
-    LaunchedEffect(revealKey, animate, reducedMotion) {
-        if (!animate || reducedMotion) {
-            eyeOpen.snapTo(1f)
-            return@LaunchedEffect
-        }
-        eyeOpen.snapTo(1f)
-        val intervals = CamadaMotion.blinkIntervalsMs(seed, 8)
-        var index = 0
-        // Deja terminar el reveal antes del primer parpadeo.
-        delay(1_200)
-        while (true) {
-            delay(intervals[index % intervals.size])
-            eyeOpen.animateTo(0f, tween(CamadaMotion.BLINK_CLOSE_MS))
-            delay(CamadaMotion.BLINK_HOLD_MS.toLong())
-            eyeOpen.animateTo(1f, tween(CamadaMotion.BLINK_OPEN_MS))
-            if (CamadaMotion.doubleBlink(seed, index)) {
-                delay(90)
-                eyeOpen.animateTo(0f, tween(60))
-                eyeOpen.animateTo(1f, tween(100))
-            }
-            index++
-        }
-    }
-
-    val breath: State<Float>? = if (animate && !reducedMotion && previewProgress == null) {
-        val transition = rememberInfiniteTransition(label = "camada-breath-${cat.id}")
-        transition.animateFloat(
-            initialValue = 0f,
+        progress.animateTo(
             targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(period, easing = LinearEasing),
-                repeatMode = RepeatMode.Restart,
-                initialStartOffset = StartOffset(phaseOffset),
-            ),
-            label = "camada-breath-phase-${cat.id}",
+            animationSpec = tween(CamadaRevealTimeline.TOTAL_MS, easing = LinearEasing),
         )
-    } else {
-        null
+        burst.animateTo(1f, tween(850, easing = FastOutSlowInEasing))
     }
 
     val accent = palette.accent
     val accessible = "${cat.name}, gato conocido, ánimo ${emotion.label}, ${cat.specialty}"
-    // En movimiento reducido no se dibujan partículas ni burst, aunque el
-    // llamador pida todas las capas.
     val renderLayers = if (reducedMotion) {
         layers - CamadaLayer.AMBIENT - CamadaLayer.BURST
     } else {
         layers
     }
+
     Column(
         modifier
             .clip(RoundedCornerShape(18.dp))
@@ -208,9 +194,7 @@ fun CatRevealCard(
                 color = if (featured) accent else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
                 shape = RoundedCornerShape(18.dp),
             )
-            .clearAndSetSemantics {
-                contentDescription = accessible
-            }
+            .clearAndSetSemantics { contentDescription = accessible }
             .padding(10.dp),
     ) {
         Box(
@@ -218,12 +202,13 @@ fun CatRevealCard(
                 .fillMaxWidth()
                 .height(112.dp)
                 .graphicsLayer {
-                    val p = progress.value.coerceIn(0f, 1.03f)
-                    val b = breath?.value ?: 0f
-                    val revealScale = 0.92f + 0.08f * p
-                    scaleX = revealScale * (1f - 0.006f * b)
-                    scaleY = revealScale * (1f + 0.018f * b)
-                    translationY = 1.dp.toPx() * b
+                    val p = progress.value.coerceIn(0f, 1f)
+                    val pop = CamadaRevealTimeline.popScale(
+                        (p * CamadaRevealTimeline.TOTAL_MS).toLong(),
+                    )
+                    val base = 0.94f + 0.06f * p
+                    scaleX = base * pop
+                    scaleY = base * pop
                 },
             contentAlignment = Alignment.Center,
         ) {
@@ -232,55 +217,73 @@ fun CatRevealCard(
                 budget = budget,
                 modifier = Modifier.fillMaxSize(),
                 layers = renderLayers,
-                bloomProgress = { progress.value },
-                eyeOpen = { eyeOpen.value },
-                ambientPhase = { ((breath?.value ?: 0f) + 1f) / 2f },
+                bloomProgress = {
+                    CamadaRevealTimeline.value(
+                        RevealBeat.BLOOM,
+                        (progress.value * CamadaRevealTimeline.TOTAL_MS).toLong(),
+                        reducedMotion,
+                    )
+                },
                 burstProgress = { burst.value },
+                timeMs = timeMs,
+                behaviorPlan = behaviorPlan,
+                mood = emotion,
+                reducedMotion = reducedMotion,
             )
         }
         Spacer(Modifier.height(4.dp))
-        Text(
-            cat.name,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            cat.specialty,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(Modifier.height(2.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(6.dp).clip(CircleShape).background(accent))
-            Spacer(Modifier.width(4.dp))
+        Column(
+            Modifier.graphicsLayer {
+                alpha = CamadaRevealTimeline.value(
+                    RevealBeat.CHROME,
+                    (progress.value * CamadaRevealTimeline.TOTAL_MS).toLong(),
+                    reducedMotion,
+                )
+            },
+        ) {
             Text(
-                emotion.label,
+                cat.name,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                cat.specialty,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(2.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(6.dp).clip(CircleShape).background(accent))
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    emotion.label,
+                    fontSize = 10.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+                Spacer(Modifier.weight(1f))
+                if (featured) {
+                    Text(
+                        "RIVAL",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        letterSpacing = 1.sp,
+                    )
+                }
+            }
+            Text(
+                spotlight.reason,
                 fontSize = 10.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.weight(1f))
-            if (featured) {
-                Text(
-                    "RIVAL",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    letterSpacing = 1.sp,
-                )
-            }
         }
-        Text(
-            spotlight.reason,
-            fontSize = 10.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 
@@ -304,30 +307,16 @@ fun CatTeaserCard(
     reducedMotion: Boolean = false,
     animate: Boolean = true,
     previewBlurBucket: Int? = null,
+    previewTimeMs: Long? = null,
 ) {
     val bucket = previewBlurBucket ?: CamadaMotion.teaserBlurBucket(gamesIntoCycle, gamesPerCycle)
     val effectiveBucket = (bucket - spotlight.teaserRelief * (bucket - 1))
         .roundToInt()
         .coerceIn(1, 4)
     val radius = (CamadaPerformance.maxTeaserBlurDp(budget.tier) * effectiveBucket / 4f).dp
-    val seed = remember(cat.id) { CamadaMotion.seed(cat.id) }
-    val period = remember(seed) { CamadaMotion.breathingPeriodMs(seed) }
-    val phaseOffset = remember(seed, period) { CamadaMotion.breathingPhaseMs(seed, period) }
-
-    val breath: State<Float>? = if (animate && !reducedMotion) {
-        val transition = rememberInfiniteTransition(label = "camada-teaser-breath-${cat.id}")
-        transition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(period, easing = LinearEasing),
-                repeatMode = RepeatMode.Restart,
-                initialStartOffset = StartOffset(phaseOffset),
-            ),
-            label = "camada-teaser-phase-${cat.id}",
-        )
-    } else {
-        null
+    val clock = rememberCamadaClock(animate, reducedMotion)
+    val timeMs: () -> Long = {
+        previewTimeMs ?: ((clock?.value ?: 0f) * CamadaBehavior.HORIZON_MS).toLong()
     }
 
     val unlockText = when {
@@ -342,25 +331,28 @@ fun CatTeaserCard(
             .clip(RoundedCornerShape(18.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f))
             .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f), RoundedCornerShape(18.dp))
-            .clearAndSetSemantics {
-                contentDescription = accessible
-            }
+            .clearAndSetSemantics { contentDescription = accessible }
             .padding(10.dp),
     ) {
         Box(
-            Modifier
-                .fillMaxWidth()
-                .height(112.dp)
-                .graphicsLayer {
-                    val b = breath?.value ?: 0f
-                    scaleX = 1f - 0.004f * b
-                    scaleY = 1f + 0.010f * b
-                },
+            Modifier.fillMaxWidth().height(112.dp),
             contentAlignment = Alignment.Center,
         ) {
             when (budget.blurMode) {
-                CamadaBlurMode.NATIVE -> NativeBlurredTeaser(cat.id, radius, budget, Modifier.matchParentSize())
-                CamadaBlurMode.PREBLURRED -> PreblurredTeaser(cat.id, effectiveBucket, budget, Modifier.matchParentSize())
+                CamadaBlurMode.NATIVE -> NativeBlurredTeaser(
+                    catId = cat.id,
+                    radius = radius,
+                    budget = budget,
+                    timeMs = timeMs,
+                    reducedMotion = reducedMotion,
+                    modifier = Modifier.matchParentSize(),
+                )
+                CamadaBlurMode.PREBLURRED -> PreblurredTeaser(
+                    catId = cat.id,
+                    bucket = effectiveBucket,
+                    budget = budget,
+                    modifier = Modifier.matchParentSize(),
+                )
                 CamadaBlurMode.VEIL -> {
                     CatPortraitCanvas(
                         catId = cat.id,
@@ -369,6 +361,8 @@ fun CatTeaserCard(
                         layers = setOf(CamadaLayer.SILHOUETTE),
                         bloomProgress = { 0f },
                         silhouetteInk = CamadaStage.TEASED.silhouetteInk,
+                        timeMs = timeMs,
+                        reducedMotion = reducedMotion,
                     )
                     Box(
                         Modifier
@@ -453,6 +447,8 @@ private fun NativeBlurredTeaser(
     catId: String,
     radius: Dp,
     budget: CamadaBudget,
+    timeMs: () -> Long,
+    reducedMotion: Boolean,
     modifier: Modifier = Modifier,
 ) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -464,6 +460,8 @@ private fun NativeBlurredTeaser(
                 layers = setOf(CamadaLayer.SILHOUETTE),
                 bloomProgress = { 0f },
                 silhouetteInk = CamadaStage.TEASED.silhouetteInk,
+                timeMs = timeMs,
+                reducedMotion = reducedMotion,
             )
         }
     } else {

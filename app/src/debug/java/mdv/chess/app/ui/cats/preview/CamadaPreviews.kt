@@ -166,8 +166,8 @@ private fun LayerInspectorPreview() {
                         modifier = Modifier.size(64.dp),
                         layers = layers,
                         bloomProgress = { 1f },
-                        eyeOpen = { 1f },
                         burstProgress = { 0.45f },
+                        timeMs = { 1_200L },
                     )
                     Text(label, fontSize = 9.sp)
                 }
