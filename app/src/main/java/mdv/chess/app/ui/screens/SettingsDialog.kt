@@ -66,6 +66,7 @@ import mdv.chess.app.ui.components.MdvToggleRow
 import mdv.chess.app.ui.components.Mono
 import mdv.chess.app.ui.components.PillSelector
 import mdv.chess.app.ui.components.PrimaryThemeSelector
+import mdv.chess.app.ui.motion.mdvPressable
 import mdv.chess.app.ui.theme.GlobalThemeId
 import mdv.chess.app.ui.theme.globalThemeSpec
 
@@ -92,6 +93,10 @@ fun SettingsDialog(
     var exportMode by remember { mutableIntStateOf(0) }
     var backupMessage by remember { mutableStateOf<String?>(null) }
     var confirmRestore by remember { mutableStateOf(false) }
+    // Los temas heredados no se muestran en la vista normal: se desbloquean
+    // con 7 toques en la versión (gesto clásico de desarrollador).
+    var developerUnlocked by remember { mutableStateOf(false) }
+    var versionTaps by remember { mutableIntStateOf(0) }
 
     fun backupService() = SafBackupService(context, LocalData.database(context), BuildConfig.VERSION_NAME)
 
@@ -174,6 +179,7 @@ fun SettingsDialog(
                 SettingGroup("Identidad visual") {
                     PrimaryThemeSelector(prefs = prefs)
                     Spacer(Modifier.height(4.dp))
+                    if (developerUnlocked) {
                     Collapsible("Avanzado · temas heredados", initiallyOpen = false) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             legacyThemes.forEach { id ->
@@ -186,6 +192,13 @@ fun SettingsDialog(
                                 )
                             }
                         }
+                    }
+                    } else {
+                        Text(
+                            "Los temas heredados están ocultos. Toca 7 veces la versión en “Acerca de” para mostrarlos.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = cs.onSurfaceVariant,
+                        )
                     }
 
                     if (selectedGlobal == GlobalThemeId.CUSTOM_HUD) {
@@ -372,7 +385,17 @@ fun SettingsDialog(
                                 .clip(RoundedCornerShape(10.dp)),
                         )
                         Column(Modifier.padding(start = 10.dp)) {
-                            Text("ZYVRAX ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                "ZYVRAX ${BuildConfig.VERSION_NAME}",
+                                style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.mdvPressable(
+                                    role = null,
+                                    onClick = {
+                                        versionTaps += 1
+                                        if (versionTaps >= 7) developerUnlocked = true
+                                    },
+                                ),
+                            )
                             Text("Osis", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                         }
                     }

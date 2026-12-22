@@ -62,6 +62,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import mdv.chess.app.BuildConfig
 import mdv.chess.app.data.AppPrefs
 import mdv.chess.app.data.ThemeFamily
 import mdv.chess.app.data.ThemePolicy
@@ -272,6 +273,7 @@ private fun ThemeStep(prefs: AppPrefs, onContinue: () -> Unit) {
             accentColor = OnbColors.white,
         )
 
+        if (BuildConfig.DEBUG) {
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = { advanced = !advanced }) {
             Mono(
@@ -293,6 +295,7 @@ private fun ThemeStep(prefs: AppPrefs, onContinue: () -> Unit) {
                     Spacer(Modifier.height(10.dp))
                 }
             }
+        }
         }
 
         if (showCustom) {
