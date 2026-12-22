@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -77,14 +78,14 @@ fun Mono(
     color: Color = MaterialTheme.colorScheme.onSurface,
     size: TextUnit = 13.sp,
     weight: FontWeight = FontWeight.Normal,
-    style: TextStyle = TextStyle(
-        fontFamily = MonoFamily,
-        fontSize = size,
-        fontWeight = weight,
-        letterSpacing = 0.3.sp,
-    ),
+    style: TextStyle? = null,
 ) {
-    Text(text, modifier = modifier, color = color, style = style)
+    // El estilo por defecto se recordaba mal: antes se asignaba un TextStyle
+    // nuevo en cada llamada a Mono.
+    val resolved = style ?: remember(size, weight) {
+        TextStyle(fontFamily = MonoFamily, fontSize = size, fontWeight = weight, letterSpacing = 0.3.sp)
+    }
+    Text(text, modifier = modifier, color = color, style = resolved)
 }
 
 /** Fondo táctico: base oscura, retícula sutil y un resplandor contenido. */

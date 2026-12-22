@@ -24,6 +24,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,9 +74,8 @@ fun BootScreen(
         if (animate) animated.animateTo(progress.coerceIn(0f, 1f), tween(220, easing = LinearEasing))
         else animated.snapTo(progress.coerceIn(0f, 1f))
     }
-    val pct = (animated.value * 100).toInt().coerceIn(0, 100)
     // Stop-motion: las plantas avanzan en pasos discretos, no en cada frame.
-    val stepped = floor(animated.value * 12f) / 12f
+    val stepped by remember { derivedStateOf { floor(animated.value * 12f) / 12f } }
 
     Box(
         Modifier
@@ -140,7 +141,7 @@ fun BootScreen(
                         .padding(14.dp),
                 ) {
                     BootLine("SEMILLERO", "LOCAL / KOTLIN", mono, soft, ink)
-                    BootLine("SUELO", if (pct >= 40) "LISTO" else "PREPARANDO", mono, soft, ink)
+                    SoilValue({ animated.value }, mono, soft, ink)
                     BootLine("MOTOR", "BAJO DEMANDA", mono, soft, ink)
                     BootLine("RED", "DESACTIVADA", mono, soft, ink)
                     BootLine("ESTADO", if (error != null) "ERROR" else status, mono, soft, if (error != null) Color(0xFFB3263B) else leaf)
@@ -150,7 +151,7 @@ fun BootScreen(
             Column(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(currentLabel, color = soft, fontSize = 10.sp, fontFamily = mono, letterSpacing = 1.sp)
-                    Text("$pct%", color = leaf, fontSize = 10.sp, fontFamily = mono)
+                    PercentText({ animated.value }, leaf, mono)
                 }
                 Spacer(Modifier.height(8.dp))
                 Box(
@@ -160,13 +161,13 @@ fun BootScreen(
                         .clip(RoundedCornerShape(3.dp))
                         .background(Color(0xFFE4E1D2)),
                 ) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth(animated.value.coerceIn(0f, 1f))
-                            .height(6.dp)
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(leaf),
-                    )
+                    // Lectura en fase de dibujo: la barra no recompone la pantalla.
+                    Canvas(Modifier.fillMaxSize()) {
+                        drawRect(
+                            leaf,
+                            size = Size(size.width * animated.value.coerceIn(0f, 1f), size.height),
+                        )
+                    }
                 }
                 if (error != null) {
                     Spacer(Modifier.height(10.dp))
@@ -212,6 +213,20 @@ private fun BootSeed(progress: Float, leaf: Color, lime: Color, paper: Color, li
         }
         Text("♞", color = leaf, fontSize = 52.sp)
     }
+}
+
+/** Solo este texto se recompone con el porcentaje, no la pantalla entera. */
+@Composable
+private fun SoilValue(progress: () -> Float, mono: FontFamily, soft: Color, ink: Color) {
+    val pct by remember { derivedStateOf { (progress() * 100).toInt().coerceIn(0, 100) } }
+    BootLine("SUELO", if (pct >= 40) "LISTO" else "PREPARANDO", mono, soft, ink)
+}
+
+/** Porcentaje aislado en su propio ámbito de recomposición. */
+@Composable
+private fun PercentText(progress: () -> Float, leaf: Color, mono: FontFamily) {
+    val pct by remember { derivedStateOf { (progress() * 100).toInt().coerceIn(0, 100) } }
+    Text("$pct%", color = leaf, fontSize = 10.sp, fontFamily = mono)
 }
 
 @Composable

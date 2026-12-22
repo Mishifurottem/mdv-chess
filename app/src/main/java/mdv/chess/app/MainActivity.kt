@@ -342,7 +342,9 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
         ) {
             AppHeader(
                 onSettings = { sounds.uiTap(); showSettings = true },
-                onSettingsBounds = { settingsBounds = it },
+                // Solo se escribe estado si el rect cambió: evita invalidar en
+                // cada pase de layout con el mismo valor.
+                onSettingsBounds = { if (settingsBounds != it) settingsBounds = it },
             )
             // Una sola cinta continua: sin snap y con fling acotado a ~1 módulo
             // para que la composición de secciones pesadas no se quede atrás.
@@ -406,7 +408,9 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                 focusedPage = focusedPage,
                 sections = sections,
                 onSelect = { navigate(it) },
-                onItemBounds = { index, rect -> tabBounds[index] = rect },
+                onItemBounds = { index, rect ->
+                    if (tabBounds[index] != rect) tabBounds[index] = rect
+                },
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
                     .padding(vertical = 6.dp),
