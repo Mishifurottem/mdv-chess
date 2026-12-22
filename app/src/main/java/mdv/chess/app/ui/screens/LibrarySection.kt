@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -64,7 +63,10 @@ import mdv.chess.app.ui.components.Panel
 import mdv.chess.app.ui.components.PillSelector
 import mdv.chess.app.ui.components.SectionHeader
 import mdv.chess.app.ui.components.TagChip
+import mdv.chess.app.ui.components.MdvButton
+import mdv.chess.app.ui.components.MdvButtonSize
 import mdv.chess.app.ui.components.MdvButtonVariant
+import mdv.chess.app.ui.components.MdvDialog
 import mdv.chess.app.ui.components.MdvIcon
 import mdv.chess.app.ui.components.MdvIconButton
 import mdv.chess.core.MoveGeneratorKt
@@ -242,32 +244,29 @@ fun LibrarySection(
     }
 
     if (showPasteDialog) {
-        AlertDialog(
-            onDismissRequest = { showPasteDialog = false },
-            title = { Text(if (pasteType == 0) "Pegar PGN" else "Pegar FEN") },
-            text = {
-                OutlinedTextField(
-                    value = pasteDraft,
-                    onValueChange = { pasteDraft = it },
-                    modifier = Modifier.fillMaxWidth().height(160.dp),
-                    placeholder = { Text(if (pasteType == 0) "[Event …] 1. e4 e5 …" else "rnbqkbnr/…") },
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    val draft = pasteDraft
-                    val type = if (pasteType == 0) LibraryType.PGN else LibraryType.FEN
-                    showPasteDialog = false
-                    if (draft.isNotBlank()) {
-                        scope.launch {
-                            library.importTextAsync(type, draft, "Pegado manual")
-                            items = library.listAsync()
-                        }
+        MdvDialog(
+            title = if (pasteType == 0) "Pegar PGN" else "Pegar FEN",
+            onDismiss = { showPasteDialog = false },
+            confirmLabel = "Guardar",
+            onConfirm = {
+                val draft = pasteDraft
+                val type = if (pasteType == 0) LibraryType.PGN else LibraryType.FEN
+                showPasteDialog = false
+                if (draft.isNotBlank()) {
+                    scope.launch {
+                        library.importTextAsync(type, draft, "Pegado manual")
+                        items = library.listAsync()
                     }
-                }) { Text("Guardar") }
+                }
             },
-            dismissButton = { TextButton(onClick = { showPasteDialog = false }) { Text("Cancelar") } },
-        )
+        ) {
+            OutlinedTextField(
+                value = pasteDraft,
+                onValueChange = { pasteDraft = it },
+                modifier = Modifier.fillMaxWidth().height(160.dp),
+                placeholder = { Text(if (pasteType == 0) "[Event …] 1. e4 e5 …" else "rnbqkbnr/…") },
+            )
+        }
     }
 }
 
@@ -305,14 +304,12 @@ private fun LibraryCard(
             item.tags.take(3).forEach { TagChip(it) }
         }
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextButton(onClick = onOpen, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) { Text("Abrir") }
-            TextButton(onClick = onShare, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) { Text("Compartir") }
-            TextButton(onClick = onExport, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) { Text("Exportar") }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            MdvButton("Abrir", onClick = onOpen, variant = MdvButtonVariant.Outline, size = MdvButtonSize.Sm)
+            MdvButton("Compartir", onClick = onShare, variant = MdvButtonVariant.Ghost, size = MdvButtonSize.Sm)
+            MdvButton("Exportar", onClick = onExport, variant = MdvButtonVariant.Ghost, size = MdvButtonSize.Sm)
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = onDelete, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
-                Text("Borrar", color = cs.error)
-            }
+            MdvButton("Borrar", onClick = onDelete, variant = MdvButtonVariant.Danger, size = MdvButtonSize.Sm)
         }
     }
 }
