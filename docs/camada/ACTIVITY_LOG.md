@@ -114,6 +114,11 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **Hecho:** `CamadaBehavior.kt` con `BehaviorEvent`, `CamadaBehaviorPlan`, scheduler, `evaluate` sobre buffer reutilizado, `idleWeight` y `winner`.
 - **Evidencia:** `CamadaBehaviorTest` en verde; `assembleDebug` en verde; suite completa 362 tests, 0 fallos, 1 saltado.
 
+#### F12.3 · Timeline canónico del reveal (Diseño + Ingeniería Compose)
+- **Plan:** ventanas ordenadas por inicio con solapes declarados, anticipación 80–120 ms antes del pop, pop con squash/stretch y movimiento reducido sin oscilación.
+- **Hecho:** `CamadaRevealTimeline.kt`; sustituye `DESIGN.md` §4.
+- **Evidencia:** `CamadaRevealTimelineTest` en verde; `assembleDebug` en verde; suite completa 370 tests, 0 fallos, 1 saltado.
+
 ## Cierre
 
 - [x] Suite completa en verde.
