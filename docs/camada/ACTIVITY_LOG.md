@@ -182,7 +182,8 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 
 ### F16.3 · Medición release de la pestaña Gatos (Rendimiento)
 - **Plan:** instalar un release firmado con clave debug, navegar a Gatos, resetear `gfxinfo`, dejar animar y capturar `gfxinfo`/`framestats` en `docs/camada/`.
-- **Estado:** el dispositivo no está conectado. Se firmó el release con la clave debug y se dejó un script en espera (hasta 4 h) que instala, navega y captura `gfxinfo`/`framestats` en `docs/camada/perf/`. Si no aparece, la medición se declara no hecha.
+- **Resultado (01:17, dispositivo por Wi-Fi, pantalla 60 Hz):** Gatos 975 frames, 0 % jank moderno (1,33 % legacy), frame p50/p95/p99 = 18/19/21 ms, GPU p95 5 ms, UI p95 1,0 ms, draw p95 14,1 ms. Línea base Partidas: p50/p95 = 8/12 ms. El frame medio supera el presupuesto teórico de 16,7 ms: “al límite”, no holgado.
+- **Advertencias:** `animator_duration_scale = 0,5`, solo 1 gato revelado y release sin R8. Evidencia en `docs/camada/perf/`; análisis en `PERF_GATOS.md`.
 
 ## Cierre
 
