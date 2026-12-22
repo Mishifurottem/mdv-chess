@@ -1,6 +1,7 @@
 package mdv.chess.app.ui.cats.logic
 
 import mdv.chess.app.ui.cats.model.CamadaBlurMode
+import mdv.chess.app.ui.cats.model.CamadaLayer
 import mdv.chess.app.ui.cats.model.CamadaPerformanceTier
 import mdv.chess.app.ui.cats.model.CamadaStage
 import mdv.chess.app.ui.cats.model.ParticleKind
@@ -73,6 +74,16 @@ class CamadaSystemsTest {
         assertFalse(CamadaVisibility.isPortraitVisible(1_000f, 1_100f, 1_000f))
         assertFalse(CamadaVisibility.isPortraitVisible(-100f, -1f, 1_000f))
         assertFalse(CamadaVisibility.isPortraitVisible(0f, 100f, 0f))
+    }
+
+    @Test
+    fun `el movimiento reducido apaga las particulas`() {
+        val all = CamadaLayer.All
+        assertEquals(all, CamadaVisibility.effectiveLayers(all, reducedMotion = false))
+        val reduced = CamadaVisibility.effectiveLayers(all, reducedMotion = true)
+        assertFalse(CamadaLayer.AMBIENT in reduced)
+        assertFalse(CamadaLayer.BURST in reduced)
+        assertTrue(CamadaLayer.FACE in reduced)
     }
 
     // ---- Movimiento --------------------------------------------------------

@@ -190,11 +190,7 @@ fun CatRevealCard(
 
     val accent = palette.accent
     val accessible = "${cat.name}, gato conocido, ánimo ${emotion.label}, ${cat.specialty}"
-    val renderLayers = if (reducedMotion) {
-        layers - CamadaLayer.AMBIENT - CamadaLayer.BURST
-    } else {
-        layers
-    }
+    val renderLayers = CamadaVisibility.effectiveLayers(layers, reducedMotion)
 
     Column(
         modifier
@@ -533,7 +529,7 @@ fun CamadaPortrait(
             catId = catId,
             budget = budget,
             modifier = Modifier.fillMaxSize(),
-            layers = layers,
+            layers = CamadaVisibility.effectiveLayers(layers, reducedMotion),
             bloomProgress = bloomProgress,
             silhouetteInk = silhouetteInk,
             timeMs = timeMs,

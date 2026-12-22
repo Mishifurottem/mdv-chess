@@ -2,6 +2,7 @@ package mdv.chess.app.ui.cats.logic
 
 import mdv.chess.app.ui.cats.model.CamadaBudget
 import mdv.chess.app.ui.cats.model.CamadaBlurMode
+import mdv.chess.app.ui.cats.model.CamadaLayer
 import mdv.chess.app.ui.cats.model.CamadaPerformanceTier
 import mdv.chess.app.ui.cats.model.ParticleKind
 import mdv.chess.app.ui.cats.model.ParticleSpec
@@ -106,6 +107,10 @@ object CamadaVisibility {
     /** Un retrato está visible si su rango vertical intersecta el viewport. */
     fun isPortraitVisible(topPx: Float, bottomPx: Float, viewportHeightPx: Float): Boolean =
         viewportHeightPx > 0f && bottomPx > 0f && topPx < viewportHeightPx
+
+    /** En movimiento reducido no se dibujan partículas ambientales ni burst. */
+    fun effectiveLayers(requested: Set<CamadaLayer>, reducedMotion: Boolean): Set<CamadaLayer> =
+        if (reducedMotion) requested - CamadaLayer.AMBIENT - CamadaLayer.BURST else requested
 }
 
 /**
