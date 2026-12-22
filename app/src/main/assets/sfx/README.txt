@@ -1,26 +1,13 @@
-Sonidos incluidos aquí: placeholders simples GENERADOS por script (originales, sin licencia de terceros).
-Puedes reemplazarlos por archivos .ogg (mono, 44.1 kHz) con licencia compatible
-(royalty-free / CC0 / uso permitido en apps). No incluyas archivos con licencia incierta.
+Sonidos originales de ZYVRAX / MDV Chess.
 
-Archivos esperados (se usa .ogg si existe; si no, .wav):
-  piece_pickup
-  move
-  capture
-  castle
-  promote
-  check
-  illegal
-  win
-  draw_loss
-  clock_press
-  low_time
-  flag_fall
-  ui_tap
-  ui_tick
-  palette_swap
-  puzzle_step
-  puzzle_solved
-  pgn_load
-  history_step
+Los 24 WAV de esta carpeta son trabajo propio: síntesis procedural con numpy
+(armónicos, ruido filtrado, envolventes ADSR y reverb corta). No hay samples de
+terceros. Formato: mono, 44.1 kHz, PCM 16 bits.
 
-La app funciona sin estos archivos (si faltan, no suena).
+Se regeneran con:
+  python3 tools/generate_sfx.py
+
+Catálogo completo (uso, duración y síntesis): docs/sonido/CATALOGO.md
+
+La app los reproduce desde assets con SoundPool (Sounds.kt) y, los de arranque,
+con MediaPlayer/SoundPool en MainActivity. Si falta un archivo, no suena.
