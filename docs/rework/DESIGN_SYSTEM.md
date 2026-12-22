@@ -253,20 +253,37 @@ Los nombres son contrato; la implementación puede ajustarlos en F4 con revisió
 
 ---
 
-## 9. Arquitectura de temas (aditiva)
+## 9. Arquitectura de temas y selector principal
 
-- Se conservan **23 presets + personalizado** y su persistencia actual
-  (`global_theme`, `theme_mode`).
-- Se añade la pareja botánica:
-  - `BOTANICAL_DARK` (nuevo)
-  - `BOTANICAL_WHITE` (la variante clara; la clave persistida existente
-    `botanical` se migra a esta sin perder la selección del usuario)
-- El **tema por defecto no cambia** (Q5).
-- `themeMode` sigue mandando en el tema personalizado; nunca se cambia solo.
-- Los dos temas botánicos comparten tokens, formas, tipografía y componentes;
-  solo difieren los valores de color y la profundidad.
-- El selector de Ajustes y el paso de tema del Onboarding muestran la pareja
-  botánica junta y con preview de ambos modos.
+**Decisión vigente del Product Owner (2026-12-21; sustituye a Q5):**
+
+- El **selector principal** muestra solo: **Sistema**, **White Botanical** y
+  **Dark Botanical**.
+- **White Botanical es el default** de una instalación nueva.
+- Los **23 temas heredados y el personalizado no se borran**: se ocultan en una
+  sección secundaria “Avanzado · temas heredados”.
+- El **tema personalizado** sigue accesible en esa sección avanzada, con sus
+  controles actuales (base visual, piezas, tablero).
+- La selección **persiste entre reinicios** y nunca cambia sola.
+- Los dos modos botánicos comparten estructura, formas, tipografía y
+  componentes; solo cambian los valores de color y la profundidad.
+
+**Modelo de implementación (una identidad, tres elecciones):**
+
+- `GlobalThemeId.BOTANICAL` es la identidad persistida (`global_theme =
+  "botanical"`). La variante se guarda en `theme_mode`: `0 = Sistema`,
+  `1 = White Botanical`, `2 = Dark Botanical`.
+- No se añaden dos entradas duplicadas al enum: la pareja se presenta en el
+  selector principal y no aparece repetida en la lista heredada.
+- Las claves de los 23 presets y de `custom_hud` **no cambian**.
+- Si el usuario tenía un tema heredado guardado, **se respeta**: se sigue
+  aplicando y el selector principal muestra un aviso “Tema heredado activo”
+  con la acción de volver a botánico.
+- Si el usuario tenía `botanical` guardado, conserva su apariencia clara
+  (migración de `theme_mode` descrita en `THEME_MIGRATION.md`).
+
+El detalle de estados, migración y tests vive en
+[`THEME_MIGRATION.md`](THEME_MIGRATION.md).
 
 ---
 
