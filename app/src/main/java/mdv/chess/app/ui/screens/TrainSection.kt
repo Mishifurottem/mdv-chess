@@ -238,7 +238,8 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
         }
     }
 
-    fun currentLegalMoves(): List<Move> = MoveGeneratorKt.legalMoves(position)
+    // Reutiliza la generación ya recordada por posición (no regenerar por toque).
+    fun currentLegalMoves(): List<Move> = legalMoves
 
     fun selectSquare(square: Int) {
         selected = square

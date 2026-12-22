@@ -143,6 +143,9 @@ fun PlaySection(
     var resultMessage by remember { mutableStateOf<String?>(null) }
     var thinking by remember { mutableStateOf(false) }
     var pendingPromotion by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    // Una sola generación de movimientos legales por posición: la comparten
+    // selección, validación de la promoción y el toque.
+    val legalMoves = remember(position) { MoveGeneratorKt.legalMoves(position) }
     var toolsOpen by remember { mutableStateOf(false) }
     var immersive by remember { mutableStateOf(false) }
     var resignOpen by remember { mutableStateOf(false) }
@@ -480,7 +483,7 @@ fun PlaySection(
         if (sel == null) {
             if (piece != '.' && isWhitePiece(piece) == side) {
                 selected = square
-                targets = MoveGeneratorKt.legalMoves(position).filter { it.from == square }.map { it.to }.toSet()
+                targets = legalMoves.filter { it.from == square }.map { it.to }.toSet()
             }
             return
         }
@@ -489,11 +492,11 @@ fun PlaySection(
             targets = emptySet()
             return
         }
-        val candidates = MoveGeneratorKt.legalMoves(position).filter { it.from == sel && it.to == square }
+        val candidates = legalMoves.filter { it.from == sel && it.to == square }
         if (candidates.isEmpty()) {
             if (piece != '.' && isWhitePiece(piece) == side) {
                 selected = square
-                targets = MoveGeneratorKt.legalMoves(position).filter { it.from == square }.map { it.to }.toSet()
+                targets = legalMoves.filter { it.from == square }.map { it.to }.toSet()
             } else {
                 selected = null
                 targets = emptySet()
@@ -523,7 +526,7 @@ fun PlaySection(
                         selectedIndex = -1,
                         onSelect = { choice ->
                             val code = options[choice].second
-                            val candidates = MoveGeneratorKt.legalMoves(position)
+                            val candidates = legalMoves
                                 .filter { it.from == from && it.to == to && it.promotion != null }
                             // El núcleo guarda la promoción como 'Q/R/B/N' (mayúscula).
                             val move = candidates.firstOrNull { it.promotion?.lowercaseChar() == code }
