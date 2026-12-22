@@ -65,3 +65,29 @@ pantalla con ambos temas y escala de fuente hasta 200 %.
 - Capturas antes/después y matriz visual de G4.
 - Perfil de frames y batería en release (G5/G7), `uiautomator` con modo congelado.
 - Pruebas instrumentadas de base de datos y respaldo.
+
+## 5. QA en dispositivo (Z2464N · Android 15 · 900×2030 @ 340 dpi)
+
+**Fecha:** 2026-12-22 · APK debug instalado con `adb install -r` (misma firma que la
+release del PO, conserva datos).
+
+Verificado:
+- `uiautomator dump` funciona con `am start … --ez mdv.freeze_motion true` una vez
+  asentado el carrusel: el modo congelado cumple su función de QA.
+- **Contraste invertido (reporte del PO):** causa raíz encontrada. Al retirar los
+  `Surface` de Material, el contenido sin color explícito heredaba
+  `LocalContentColor` por defecto (negro) y se ocultaba en Dark Botanical.
+  Corregido en el tema (provee `onBackground`), en `Panel` (`onSurface`) y en
+  `MdvDialog` (`onSurface`). Verificado en captura de Ajustes en Dark Botanical:
+  títulos y filas legibles.
+- **Cromo del sistema:** la hora y los iconos de la barra de estado siguen la
+  luminosidad del tema (`WindowCompat` en `MdvTheme`). Verificado durante el
+  arranque en White Botanical (iconos oscuros sobre papel claro).
+- **Temas heredados:** la sección “Avanzado · temas heredados” ya no aparece en la
+  vista normal; se desbloquea con 7 toques en la versión dentro de “Acerca de”.
+  En el asistente solo se muestra en builds `debug`.
+
+Matriz aún pendiente de dispositivo (no firmada): las 9 superficies × 2 temas ×
+estados, fuente grande (200 %), movimiento reducido y capturas antes/después de
+cada pantalla. Lo verificado son las capturas de Inicio, Jugar, Biblioteca y
+Ajustes en Dark Botanical, e Inicio en White Botanical.
