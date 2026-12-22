@@ -142,6 +142,20 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **Decisión:** `PortraitDetail` se deriva del tamaño, nunca del tier: LOW conserva la identidad del gato.
 - **Evidencia:** `CatPortraitSpecTest` y suites de la camada en verde; `assembleDebug` en verde; suite completa 384 tests, 0 fallos, 1 saltado.
 
+### F13 · Verificación final de la caracterización (QA + Orquestador)
+- **Plan:** correr `assembleDebug`, `assembleRelease` y la suite completa de una vez (una sola invocación de Gradle), y revisar el APK release.
+- **Evidencia:** 384 tests, 0 fallos, 1 saltado (Elo); APK release de 9.824.840 bytes sin `INTERNET`, sin `CamadaPrototypeActivity` ni `CamadaPreviews`.
+- **Producción intacta:** sin cambios en `CatsSection`, `CatIntroDirector`, `CatRival`, Room ni `cats_manifest.json`; sin dependencias ni assets nuevos.
+- **No hecho (se declara):** API 26 real, verificación en dispositivo de esta fase (no hay host debug), jank medido con `gfxinfo` y contraste medido con herramienta. Movimiento reducido sí está cubierto por test.
+- **Estado:** pendiente el QA independiente de implementación y el cierre documental.
+
+### F14 · Cierre de QA de la caracterización (QA + Orquestador)
+- **Plan:** revisar el informe del QA independiente y corregir los hallazgos medios y los bajos baratos antes de cerrar.
+- **Hecho:** movimiento reducido respetado en pop y eventos; mezcla explícita `idle/pose` por peso; los 7 beats del timeline con consumidor; claves Compose por gato; topes de horizonte y buckets; guarda de `Settings.Global`; previews reducidos en 64/112/completa y de los 3 modos de blur.
+- **Evidencia:** `assembleDebug` + `assembleRelease` + suite completa → **392 tests, 0 fallos, 1 saltado**; APK release 9.824.840 bytes sin `INTERNET` ni componentes/previews debug.
+- **No hecho (declarado):** API 26 real, verificación en dispositivo de esta fase, jank con `gfxinfo` y contraste medido. Movimiento reducido y semántica están cubiertos por tests y diseño.
+- **Riesgo residual:** medio en rendimiento/calidad visual si se integra sin re-QA en gama baja; bajo en memoria, peso y privacidad.
+
 ## Cierre
 
 - [x] Suite completa en verde.

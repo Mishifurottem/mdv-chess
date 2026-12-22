@@ -76,8 +76,16 @@ data class CatPortraitSpec(
     val pathCount: Int get() = FixedPathCount + markings.size
 
     companion object {
-        /** head, chest, 2 ears, 2 inner ears, nose, 2 cheeks, ruff, bloom, parche de oreja. */
-        const val FixedPathCount = 12
+        /**
+         * Nombres de los paths fijos del retrato. El conteo se deriva de aquí,
+         * no de un número escrito a mano: head, chest, 2 orejas, 2 interiores,
+         * nariz, 2 mejillas, ruff, bloom y parche de oreja.
+         */
+        val FixedPathNames: List<String> = listOf(
+            "head", "chest", "earLeft", "earRight", "innerEarLeft", "innerEarRight",
+            "nose", "cheekLeft", "cheekRight", "ruff", "bloom", "patchEar",
+        )
+        val FixedPathCount: Int get() = FixedPathNames.size
         const val MAX_PATH_COUNT = 40
     }
 }

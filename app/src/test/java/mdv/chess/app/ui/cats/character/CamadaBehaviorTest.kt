@@ -70,6 +70,29 @@ class CamadaBehaviorTest {
     }
 
     @Test
+    fun `un horizonte gigante se acota`() {
+        val events = plan(horizon = Long.MAX_VALUE).events
+        assertTrue(events.isNotEmpty())
+        assertTrue(events.all { it.startMs < CamadaBehavior.MAX_HORIZON_MS })
+    }
+
+    @Test
+    fun `evaluate con tiempo extremo no rompe`() {
+        val out = FloatArray(BehaviorKind.entries.size)
+        CamadaBehavior.evaluate(plan(), Long.MAX_VALUE, out)
+        assertTrue(out.all { it == 0f })
+    }
+
+    @Test
+    fun `la mezcla explicita respeta el peso`() {
+        assertEquals(2f, CamadaBehavior.blend(2f, 8f, 0f), 0f)
+        assertEquals(8f, CamadaBehavior.blend(2f, 8f, 1f), 0f)
+        assertEquals(5f, CamadaBehavior.blend(2f, 8f, 0.5f), 0f)
+        assertEquals(2f, CamadaBehavior.blend(2f, 8f, -1f), 0f)
+        assertEquals(8f, CamadaBehavior.blend(2f, 8f, 2f), 0f)
+    }
+
+    @Test
     fun `la anti repeticion baja el peso`() {
         val kind = BehaviorKind.TAIL_FLICK
         val base = CamadaBehavior.weightOf(kind, personality, CatEmotion.HAPPY)

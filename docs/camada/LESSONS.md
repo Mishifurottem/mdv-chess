@@ -68,3 +68,27 @@ copian también a `docs/agent-lessons.md`.
 - **Causa:** todo el contenido permanece compuesto.
 - **Corrección:** `LazyColumn`: lo que sale de pantalla se libera y sus `LaunchedEffect` se cancelan.
 - **Regla:** para pausar loops fuera de pantalla, usar composición perezosa antes que cálculos de visibilidad manuales.
+
+## 2026-12-21 — Un dato fuera de rango en un `object` rompe la suite con `ExceptionInInitializerError`
+- **Síntoma:** todos los tests de personalidad y drivers fallaban con `ExceptionInInitializerError` y luego `NoClassDefFoundError`.
+- **Causa:** el perfil `SLEEPY` tenía `breathScale`, `tailSpeed` y `blinkScale` fuera de los rangos que exige `CatPersonality`; el `init` del `object` lanzó y la clase quedó en error.
+- **Corrección:** ajustar los valores a los límites.
+- **Regla:** ante `ExceptionInInitializerError`, buscar el primer `require` que falla en la inicialización, no culpar al test.
+
+## 2026-12-21 — Escalar un retrato por ancho y alto separados lo deforma
+- **Síntoma:** el gato se veía estirado en todas las tarjetas.
+- **Causa:** `scale(size.width / 100f, size.height / 100f)`.
+- **Corrección:** escala uniforme con el lado menor y letterbox centrado.
+- **Regla:** el arte con proporción fija se escala por el lado menor y se centra.
+
+## 2026-12-21 — Un solo reloj y lecturas en fase de dibujo
+- **Síntoma:** riesgo de recomponer cada tarjeta por frame al sumar respiración, parpadeo, mirada y eventos.
+- **Causa:** derivar cada movimiento como valor de composición.
+- **Corrección:** un reloj lineal por tarjeta y drivers puros evaluados dentro de `Canvas`/`graphicsLayer`.
+- **Regla:** varios movimientos derivados = un reloj + funciones puras leídas en dibujo.
+
+## 2026-12-21 — El presupuesto de animación es global o no es presupuesto
+- **Síntoma:** en tier LOW se animaban héroe, teaser y una tarjeta cuando el presupuesto decía 1.
+- **Causa:** el contador solo miraba la grilla.
+- **Corrección:** ids animados únicos en orden de aparición y `LazyColumn` para liberar lo que sale de pantalla.
+- **Regla:** todo presupuesto se cuenta sobre todas las superficies que animan.

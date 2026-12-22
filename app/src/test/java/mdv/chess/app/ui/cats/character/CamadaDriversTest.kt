@@ -124,6 +124,19 @@ class CamadaDriversTest {
     }
 
     @Test
+    fun `tiempos extremos y semillas raras no rompen`() {
+        for (time in listOf(Long.MIN_VALUE, -1L, Long.MAX_VALUE)) {
+            for (seed in listOf(0, -1, Int.MIN_VALUE)) {
+                assertTrue(CamadaDrivers.breath(time, seed, personality).isFinite())
+                assertTrue(CamadaDrivers.blinkClosure(time, seed, personality).isFinite())
+                assertTrue(CamadaDrivers.saccade(time, seed, 0).isFinite())
+                assertTrue(CamadaDrivers.tailAngleDeg(time, seed, personality, 2).isFinite())
+                assertTrue(CamadaDrivers.earAngleDeg(time, seed, personality, 1).isFinite())
+            }
+        }
+    }
+
+    @Test
     fun `movimiento reducido deja todos los drivers en cero`() {
         for (t in 0..6_000 step 500) {
             assertEquals(0f, CamadaDrivers.breath(t.toLong(), seed, personality, true), 0f)

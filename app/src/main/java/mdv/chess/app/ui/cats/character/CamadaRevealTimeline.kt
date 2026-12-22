@@ -51,7 +51,8 @@ object CamadaRevealTimeline {
     }
 
     /** Escala del pop: squash 0,94 → stretch 1,06 → asentar en 1. */
-    fun popScale(timeMs: Long): Float {
+    fun popScale(timeMs: Long, reducedMotion: Boolean = false): Float {
+        if (reducedMotion) return 1f
         val p = value(RevealBeat.POP, timeMs)
         return when {
             p <= 0f -> 1f

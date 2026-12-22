@@ -153,3 +153,27 @@ La regla de mantenimiento está en `AGENTS.md`. Añade entradas al final.
 - Causa: `Column` + scroll mantiene todo compuesto.
 - Corrección: `LazyColumn`, que libera y cancela lo que sale de pantalla.
 - Regla: usar composición perezosa antes que cálculos manuales de visibilidad.
+
+## 2026-12-21 — Dato inválido en un `object` = `ExceptionInInitializerError`
+- Síntoma: toda una suite falla con `ExceptionInInitializerError` y luego `NoClassDefFoundError`.
+- Causa: un `require` del `init` de un `object` se disparó con datos fuera de rango.
+- Corrección: corregir los datos en la tabla que los define.
+- Regla: leer el primer `require` de la inicialización antes de sospechar del test.
+
+## 2026-12-21 — Escala uniforme para arte de proporción fija
+- Síntoma: retrato deformado en todas las tarjetas.
+- Causa: escalar ancho y alto con factores distintos.
+- Corrección: lado menor + letterbox.
+- Regla: si el arte tiene proporción fija, una sola escala.
+
+## 2026-12-21 — Un reloj para muchos movimientos
+- Síntoma: riesgo de recomposición por frame con varios `Animatable`.
+- Causa: derivar cada driver en composición.
+- Corrección: un reloj lineal y drivers puros leídos en `Canvas`/`graphicsLayer`.
+- Regla: los movimientos derivados se calculan en fase de dibujo.
+
+## 2026-12-21 — El presupuesto de animación es global
+- Síntoma: más tarjetas animadas que las presupuestadas.
+- Causa: contar solo una parte de la UI.
+- Corrección: contador único sobre todas las superficies + composición perezosa.
+- Regla: un presupuesto que no cubre todo no es un presupuesto.

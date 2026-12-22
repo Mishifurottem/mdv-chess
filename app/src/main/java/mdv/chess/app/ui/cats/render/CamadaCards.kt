@@ -73,6 +73,9 @@ import mdv.chess.app.ui.cats.model.CamadaPerformanceTier
 import mdv.chess.app.ui.cats.model.CamadaStage
 import kotlin.math.roundToInt
 
+/** Reloj de los drivers: 10 minutos antes de reiniciar (el comportamiento se repite cada 120 s). */
+private const val ClockPeriodMs = 600_000L
+
 /**
  * Presupuesto real del dispositivo, con overrides para previews y tests.
  * Se elige una vez por configuración; no se re-evalúa por frame.
@@ -107,7 +110,7 @@ private fun rememberCamadaClock(animate: Boolean, reducedMotion: Boolean): State
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(CamadaBehavior.HORIZON_MS.toInt(), easing = LinearEasing),
+            animation = tween(ClockPeriodMs.toInt(), easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
         label = "camada-clock-phase",
@@ -145,15 +148,16 @@ fun CatRevealCard(
     }
     val clock = rememberCamadaClock(animate, reducedMotion)
     val timeMs: () -> Long = {
-        previewTimeMs ?: ((clock?.value ?: 0f) * CamadaBehavior.HORIZON_MS).toLong()
+        previewTimeMs ?: ((clock?.value ?: 0f) * ClockPeriodMs).toLong()
     }
 
     val progress = remember(revealKey) { Animatable(previewProgress ?: 0f) }
+    val revealMs: () -> Long = { (progress.value * CamadaRevealTimeline.TOTAL_MS).toLong() }
     val burst = remember(revealKey) {
         Animatable(if (previewProgress != null && previewProgress >= 1f) 0.35f else 0f)
     }
 
-    LaunchedEffect(revealKey, animate, reducedMotion, previewProgress) {
+    LaunchedEffect(revealKey, animate, reducedMotion, previewProgress, staggerIndex) {
         if (previewProgress != null) {
             progress.snapTo(previewProgress)
             return@LaunchedEffect
@@ -203,12 +207,21 @@ fun CatRevealCard(
                 .height(112.dp)
                 .graphicsLayer {
                     val p = progress.value.coerceIn(0f, 1f)
-                    val pop = CamadaRevealTimeline.popScale(
-                        (p * CamadaRevealTimeline.TOTAL_MS).toLong(),
+                    val pop = CamadaRevealTimeline.popScale(revealMs(), reducedMotion)
+                    val anticipation = if (reducedMotion) {
+                        0f
+                    } else {
+                        CamadaRevealTimeline.value(RevealBeat.ANTICIPATION, revealMs())
+                    }
+                    val presence = CamadaRevealTimeline.value(
+                        RevealBeat.PRESENCE,
+                        revealMs(),
+                        reducedMotion,
                     )
                     val base = 0.94f + 0.06f * p
-                    scaleX = base * pop
-                    scaleY = base * pop
+                    scaleX = base * pop * (1f + 0.01f * anticipation)
+                    scaleY = base * pop * (1f - 0.02f * anticipation)
+                    alpha = 0.65f + 0.35f * presence
                 },
             contentAlignment = Alignment.Center,
         ) {
@@ -218,27 +231,28 @@ fun CatRevealCard(
                 modifier = Modifier.fillMaxSize(),
                 layers = renderLayers,
                 bloomProgress = {
-                    CamadaRevealTimeline.value(
-                        RevealBeat.BLOOM,
-                        (progress.value * CamadaRevealTimeline.TOTAL_MS).toLong(),
-                        reducedMotion,
-                    )
+                    CamadaRevealTimeline.value(RevealBeat.BLOOM, revealMs(), reducedMotion)
                 },
                 burstProgress = { burst.value },
                 timeMs = timeMs,
                 behaviorPlan = behaviorPlan,
                 mood = emotion,
                 reducedMotion = reducedMotion,
+                inkProgress = {
+                    CamadaRevealTimeline.value(RevealBeat.INK, revealMs(), reducedMotion)
+                },
+                lifeProgress = {
+                    CamadaRevealTimeline.value(RevealBeat.LIFE, revealMs(), reducedMotion)
+                },
+                eyeColorProgress = {
+                    CamadaRevealTimeline.eyeColor(revealMs(), reducedMotion)
+                },
             )
         }
         Spacer(Modifier.height(4.dp))
         Column(
             Modifier.graphicsLayer {
-                alpha = CamadaRevealTimeline.value(
-                    RevealBeat.CHROME,
-                    (progress.value * CamadaRevealTimeline.TOTAL_MS).toLong(),
-                    reducedMotion,
-                )
+                alpha = CamadaRevealTimeline.value(RevealBeat.CHROME, revealMs(), reducedMotion)
             },
         ) {
             Text(
@@ -485,7 +499,7 @@ private fun PreblurredTeaser(
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
-    val bitmap = remember(catId, bucket, density) {
+    val bitmap = remember(catId, bucket, density, budget.tier) {
         renderPreblurredCat(density, catId, bucket, budget, colorLeak)
     }
     Canvas(modifier) {

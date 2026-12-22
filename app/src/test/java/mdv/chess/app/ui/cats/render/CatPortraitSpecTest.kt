@@ -18,6 +18,8 @@ class CatPortraitSpecTest {
 
     @Test
     fun `el presupuesto de paths se respeta`() {
+        assertEquals(12, CatPortraitSpec.FixedPathCount)
+        assertEquals(CatPortraitSpec.FixedPathCount, CatPortraitSpec.FixedPathNames.toSet().size)
         CatPortraitSpecs.byId.values.forEach { spec ->
             assertTrue("${spec.catId}: ${spec.pathCount}", spec.pathCount in 1..CatPortraitSpec.MAX_PATH_COUNT)
         }
@@ -52,6 +54,22 @@ class CatPortraitSpecTest {
         assertFalse(PortraitDetail.COMPACT.showSecondIrisTone)
         assertTrue(PortraitDetail.STANDARD.showWhiskers)
         assertTrue(PortraitDetail.FULLSCREEN.showFurTufts)
+    }
+
+    @Test
+    fun `las cuatro posturas son distintas`() {
+        assertEquals(
+            4,
+            PersonalityArchetype.entries.map { CatPortraitSpecs.poseFor(it) }.toSet().size,
+        )
+    }
+
+    @Test
+    fun `las fronteras de detalle son 80 y 200 dp`() {
+        assertEquals(PortraitDetail.COMPACT, portraitDetailFor(79.9f))
+        assertEquals(PortraitDetail.STANDARD, portraitDetailFor(80f))
+        assertEquals(PortraitDetail.STANDARD, portraitDetailFor(199.9f))
+        assertEquals(PortraitDetail.FULLSCREEN, portraitDetailFor(200f))
     }
 
     @Test

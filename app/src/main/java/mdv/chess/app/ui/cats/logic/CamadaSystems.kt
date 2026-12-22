@@ -160,7 +160,7 @@ object CamadaMotion {
 
     /** Lado del bitmap preblureado: menos lado = más blur al escalar. */
     fun preblurSidePx(bucket: Int, buckets: Int = 4): Int {
-        require(buckets >= 1) { "buckets debe ser >= 1" }
+        require(buckets in 1..64) { "buckets debe estar en 1..64: $buckets" }
         val clamped = bucket.coerceIn(1, buckets)
         // Bucket 1 = más cerca = más detalle; bucket alto = más lejos = bitmap
         // más pequeño (y por tanto más difuminado al escalar).

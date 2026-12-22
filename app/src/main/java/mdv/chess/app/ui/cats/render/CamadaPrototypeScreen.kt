@@ -86,12 +86,18 @@ fun CamadaPrototypeScreen(
     // Respeta el ajuste del sistema y los previews estáticos, además del switch.
     val context = LocalContext.current
     val inspection = LocalInspectionMode.current
-    val systemAnimationsOff = remember(context) {
-        android.provider.Settings.Global.getFloat(
-            context.contentResolver,
-            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
-            1f,
-        ) <= 0f
+    val systemAnimationsOff = remember(context, inspection) {
+        if (inspection) {
+            false
+        } else {
+            runCatching {
+                android.provider.Settings.Global.getFloat(
+                    context.contentResolver,
+                    android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+                    1f,
+                ) <= 0f
+            }.getOrDefault(false)
+        }
     }
     val effectiveReducedMotion = reducedMotion || inspection || systemAnimationsOff
 
@@ -273,7 +279,7 @@ fun CamadaPrototypeScreen(
                             featured = arriving.id == featured.id,
                             reducedMotion = effectiveReducedMotion,
                             animate = !effectiveReducedMotion && arriving.id in animatedIds,
-                            revealKey = replay + progress.introduced,
+                            revealKey = replay * 100 + progress.introduced,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -299,7 +305,7 @@ fun CamadaPrototypeScreen(
                             featured = cat.id == featured.id,
                             reducedMotion = effectiveReducedMotion,
                             animate = !effectiveReducedMotion && cat.id in animatedIds,
-                            revealKey = replay,
+                            revealKey = replay * 100 + index,
                             staggerIndex = index,
                             modifier = cardModifier,
                         )

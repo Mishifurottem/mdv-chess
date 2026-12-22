@@ -203,6 +203,8 @@ fun DrawScope.drawCatPortrait(
     colorLeak: Float = 0f,
     spec: CatPortraitSpec? = null,
     portraitV2Enabled: Boolean = true,
+    inkProgress: Float = 1f,
+    eyeColorProgress: Float = 1f,
 ) {
     val bloom = bloomProgress.coerceIn(0f, 1f)
     val open = eyeOpen.coerceIn(0f, 1f)
@@ -215,12 +217,23 @@ fun DrawScope.drawCatPortrait(
         scale(scaleX = s, scaleY = s, pivot = Offset.Zero) {
             scale(
                 scaleX = CatRigMath.bodyScaleX(bodyBreath),
-                scaleY = CatRigMath.bodyScaleY(bodyBreath, eventWeight),
+                scaleY = CamadaBehavior.blend(
+                    CatRigMath.bodyScaleY(bodyBreath, 0f),
+                    CatRigMath.bodyScaleY(0f, eventWeight),
+                    eventWeight,
+                ),
                 pivot = Offset(50f, 85f),
             ) {
                 if (CamadaLayer.BACKDROP in layers) drawBackdrop(palette, headTiltDeg, budget.tier)
                 if (CamadaLayer.SILHOUETTE in layers) {
-                    drawSilhouette(paths, palette, silhouetteInk, tailIdle, tailEvent, colorLeak)
+                    drawSilhouette(
+                        paths,
+                        palette,
+                        silhouetteInk * inkProgress.coerceIn(0f, 1f),
+                        tailIdle,
+                        tailEvent,
+                        colorLeak,
+                    )
                 }
                 if (CamadaLayer.BLOOM in layers) {
                     drawBloom(
@@ -252,6 +265,7 @@ fun DrawScope.drawCatPortrait(
                         headShiftX = headShiftX,
                         headShiftY = headShiftY,
                         detail = detail,
+                        eyeColorProgress = eyeColorProgress,
                     )
                 }
                 if (CamadaLayer.AMBIENT in layers && budget.ambientParticles > 0) {
@@ -323,7 +337,9 @@ private fun DrawScope.drawTail(color: Color, tailIdle: Float, tailEvent: Float, 
     var angle = -80f
     var segment = 0
     while (segment < 4) {
-        angle += CatRigMath.tailSegmentDeg(tailIdle, tailEvent, segment)
+        val idleSegment = CatRigMath.tailSegmentDeg(tailIdle, 0f, segment)
+        val eventSegment = CatRigMath.tailSegmentDeg(0f, tailEvent, segment)
+        angle += CamadaBehavior.blend(idleSegment, eventSegment, tailEvent)
         val rad = angle * PI.toFloat() / 180f
         val nextX = x + cos(rad) * 7f
         val nextY = y + sin(rad) * 7f
@@ -539,6 +555,7 @@ private fun DrawScope.drawFace(
     headShiftX: Float,
     headShiftY: Float,
     detail: PortraitDetail,
+    eyeColorProgress: Float,
 ) {
     if (appear <= 0f) return
     val alpha = appear.coerceIn(0f, 1f)
@@ -546,8 +563,8 @@ private fun DrawScope.drawFace(
         drawCircle(palette.furLight.copy(alpha = 0.9f * alpha), radius = 6.2f, center = Offset(44f, 55f))
         drawCircle(palette.furLight.copy(alpha = 0.9f * alpha), radius = 6.2f, center = Offset(56f, 55f))
 
-        drawEye(Offset(37f, 42f), eyeOpen, pupilX, pupilY, pupilScale, palette, alpha, detail.showSecondIrisTone)
-        drawEye(Offset(63f, 42f), eyeOpen, pupilX, pupilY, pupilScale, palette, alpha, detail.showSecondIrisTone)
+        drawEye(Offset(37f, 42f), eyeOpen, pupilX, pupilY, pupilScale, palette, alpha, detail.showSecondIrisTone, eyeColorProgress)
+        drawEye(Offset(63f, 42f), eyeOpen, pupilX, pupilY, pupilScale, palette, alpha, detail.showSecondIrisTone, eyeColorProgress)
 
         drawPath(paths.nose, palette.nose.copy(alpha = alpha))
         drawLine(palette.furShade.copy(alpha = alpha), Offset(50f, 53f), Offset(50f, 55f), strokeWidth = 0.9f, cap = StrokeCap.Round)
@@ -576,6 +593,7 @@ private fun DrawScope.drawEye(
     palette: CatPalette,
     alpha: Float,
     showSecondTone: Boolean,
+    eyeColorProgress: Float,
 ) {
     val rx = 7f
     val ry = 6.2f
@@ -590,14 +608,15 @@ private fun DrawScope.drawEye(
         )
         return
     }
+    val iris = lerp(Color(0xFFB9B2A4), palette.eye, eyeColorProgress.coerceIn(0f, 1f))
     drawOval(
-        palette.eye.copy(alpha = alpha),
+        iris.copy(alpha = alpha),
         topLeft = Offset(center.x - rx, center.y - ry),
         size = Size(rx * 2f, ry * 2f),
     )
     if (showSecondTone) {
         drawOval(
-            lerp(palette.eye, Color.White, 0.35f).copy(alpha = alpha * 0.8f),
+            lerp(iris, Color.White, 0.35f).copy(alpha = alpha * 0.8f),
             topLeft = Offset(center.x - rx * 0.55f, center.y - ry * 0.55f),
             size = Size(rx * 1.1f, ry * 1.1f),
         )
@@ -729,6 +748,9 @@ fun CatPortraitCanvas(
     reducedMotion: Boolean = false,
     colorLeak: Float = 0f,
     portraitV2Enabled: Boolean = true,
+    inkProgress: () -> Float = { 1f },
+    lifeProgress: () -> Float = { 1f },
+    eyeColorProgress: () -> Float = { 1f },
 ) {
     val paths = remember { CatPortraitPaths() }
     val palette = remember(catId) { CatPalettes.of(catId) }
@@ -747,7 +769,12 @@ fun CatPortraitCanvas(
     Canvas(modifier) {
         val time = timeMs().coerceAtLeast(0L)
         val bloom = bloomProgress().coerceIn(0f, 1f)
-        CamadaBehavior.evaluate(behaviorPlan, time, behaviorOut, suppressed = bloom < 1f)
+        CamadaBehavior.evaluate(
+            behaviorPlan,
+            time % CamadaBehavior.HORIZON_MS,
+            behaviorOut,
+            suppressed = bloom < 1f || reducedMotion,
+        )
 
         val breath = CamadaDrivers.breath(time, seed, personality, reducedMotion)
         val blink = CamadaDrivers.blinkClosure(time, seed, personality, reducedMotion)
@@ -763,12 +790,16 @@ fun CatPortraitCanvas(
         val tailEvent = behaviorOut[BehaviorKind.TAIL_FLICK.ordinal]
 
         val pose = spec.pose
+        val headIdle = CatRigMath.headTiltDeg(breath, saccadeX, 0f, personality.archetype)
+        val headPose = CatRigMath.headTiltDeg(0f, 0f, headEvent, personality.archetype)
         val headTilt = (
-            CatRigMath.headTiltDeg(breath, saccadeX, headEvent, personality.archetype) +
+            CamadaBehavior.blend(headIdle, headPose, headEvent) +
                 CamadaDrivers.moodBias(mood) * 0.4f + pose.headTiltBase
             ).coerceIn(-CatRigMath.MAX_HEAD_TILT_DEG, CatRigMath.MAX_HEAD_TILT_DEG)
         val eyeOpen = ((1f - maxOf(blink, blinkEvent)) * (1f + pose.eyeOpenBias))
             .coerceIn(0f, 1f)
+        val lifeSweep = sin(lifeProgress() * PI.toFloat()) * 0.6f
+        val tailWeight = maxOf(tailEvent, lifeSweep)
 
         drawCatPortrait(
             paths = paths,
@@ -788,16 +819,26 @@ fun CatPortraitCanvas(
             headTiltDeg = headTilt,
             headShiftX = CatRigMath.headShiftX(saccadeX),
             headShiftY = CatRigMath.headShiftY(breath),
-            earLeftDeg = CatRigMath.earAngleDeg(0, earIdleLeft + pose.earBase, earEvent),
-            earRightDeg = CatRigMath.earAngleDeg(1, earIdleRight + pose.earBase, earEvent),
+            earLeftDeg = CamadaBehavior.blend(
+                CatRigMath.earAngleDeg(0, earIdleLeft + pose.earBase, 0f),
+                CatRigMath.earAngleDeg(0, 0f, earEvent),
+                earEvent,
+            ),
+            earRightDeg = CamadaBehavior.blend(
+                CatRigMath.earAngleDeg(1, earIdleRight + pose.earBase, 0f),
+                CatRigMath.earAngleDeg(1, 0f, earEvent),
+                earEvent,
+            ),
             pupilX = CatRigMath.pupilOffsetX(saccadeX),
             pupilY = CatRigMath.pupilOffsetY(saccadeY),
             pupilScale = CatRigMath.pupilScale(blink, bloom),
             tailIdle = tailIdle + pose.tailCurve * 2f,
-            tailEvent = tailEvent,
+            tailEvent = tailWeight,
             bodyBreath = breath + pose.bodySquash * 8f,
-            eventWeight = maxOf(headEvent, tailEvent),
+            eventWeight = maxOf(headEvent, tailWeight),
             colorLeak = colorLeak,
+            inkProgress = inkProgress(),
+            eyeColorProgress = eyeColorProgress(),
         )
     }
 }

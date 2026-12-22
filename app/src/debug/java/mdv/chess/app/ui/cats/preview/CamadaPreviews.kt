@@ -438,6 +438,87 @@ private fun PortraitBeforeAfterPreview() {
     }
 }
 
+@Preview(name = "Retrato · 64 dp reducido", widthDp = 440, heightDp = 110, showBackground = true)
+@Composable
+private fun Portrait64ReducedPreview() {
+    PreviewShell {
+        Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            CatRoster.all.take(6).forEach { cat ->
+                CatPortraitCanvas(
+                    catId = cat.id,
+                    budget = budget(CamadaPerformanceTier.HIGH, 36),
+                    modifier = Modifier.size(64.dp),
+                    bloomProgress = { 1f },
+                    timeMs = { 12_000L },
+                    reducedMotion = true,
+                )
+            }
+        }
+    }
+}
+
+@Preview(name = "Retrato · 112 dp reducido", widthDp = 500, heightDp = 150, showBackground = true)
+@Composable
+private fun Portrait112ReducedPreview() {
+    PreviewShell {
+        Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("rulo", "chismoso", "noctis", "tamal").forEach { catId ->
+                CatPortraitCanvas(
+                    catId = catId,
+                    budget = budget(CamadaPerformanceTier.HIGH, 36),
+                    modifier = Modifier.size(112.dp),
+                    bloomProgress = { 1f },
+                    timeMs = { 12_000L },
+                    reducedMotion = true,
+                )
+            }
+        }
+    }
+}
+
+@Preview(name = "Retrato · completa reducido", widthDp = 390, heightDp = 720, showBackground = true)
+@Composable
+private fun PortraitFullscreenReducedPreview() {
+    PreviewShell {
+        CatPortraitCanvas(
+            catId = "noctis",
+            budget = budget(CamadaPerformanceTier.HIGH, 36),
+            modifier = Modifier.fillMaxSize(),
+            bloomProgress = { 1f },
+            timeMs = { 12_000L },
+            reducedMotion = true,
+        )
+    }
+}
+
+@Preview(name = "Teaser · modos de blur", widthDp = 620, heightDp = 250, showBackground = true)
+@Composable
+private fun TeaserBlurModesPreview() {
+    MdvTheme(globalThemeId = GlobalThemeId.BOTANICAL) {
+        Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(
+                "NATIVO" to CamadaPerformance.budgetFor(CamadaPerformanceTier.MID, 36, false),
+                "PREBLUR" to CamadaPerformance.budgetFor(CamadaPerformanceTier.LOW, 26, false),
+                "VELO" to CamadaPerformance.budgetFor(CamadaPerformanceTier.LOW, 26, true),
+            ).forEach { (label, b) ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    CatTeaserCard(
+                        cat = CatRoster.CHISMOSO,
+                        gamesToUnlock = 2,
+                        spotlight = neutralSpotlight,
+                        budget = b,
+                        previewBlurBucket = 3,
+                        previewTimeMs = 9_000,
+                        animate = false,
+                        modifier = Modifier.width(190.dp),
+                    )
+                    Text(label, fontSize = 8.sp)
+                }
+            }
+        }
+    }
+}
+
 @Preview(name = "Inspector de comportamiento", widthDp = 360, heightDp = 320, showBackground = true)
 @Composable
 private fun BehaviorInspectorPreview() {

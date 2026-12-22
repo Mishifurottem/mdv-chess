@@ -43,6 +43,7 @@ class CamadaRevealTimelineTest {
         assertTrue("min ${samples.min()}", samples.min() < 1f)
         assertTrue("max ${samples.max()}", samples.max() > 1f)
         samples.forEach { assertTrue(it.isFinite()) }
+        assertEquals(1f, CamadaRevealTimeline.popScale(760, reducedMotion = true), 0f)
     }
 
     @Test

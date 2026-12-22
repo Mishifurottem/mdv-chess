@@ -34,6 +34,16 @@ class CamadaRhythmTest {
         assertEquals(0, CamadaRhythm.progress(-5, introduced = -2).introduced)
     }
 
+    @Test(expected = IllegalArgumentException::class)
+    fun `el progreso con roster vacio falla`() {
+        CamadaRhythm.progress(0, 0, rosterSize = 0)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `el rival con roster vacio falla`() {
+        CamadaRhythm.featured(0, roster = emptyList())
+    }
+
     @Test
     fun `un roster de un gato no rompe la formula`() {
         assertEquals(1, CamadaRhythm.earnedCount(99, 1))

@@ -49,6 +49,9 @@ private val PartsByKind: Map<BehaviorKind, Set<RigPart>> = mapOf(
 object CamadaBehavior {
 
     const val HORIZON_MS = 120_000L
+
+    /** Tope de seguridad: un horizonte enorme no debe generar millones de eventos. */
+    const val MAX_HORIZON_MS = 600_000L
     private const val INITIAL_MIN_MS = 1_200L
     private const val INITIAL_MAX_MS = 2_400L
     private const val GAP_MIN_MS = 400L
@@ -67,6 +70,7 @@ object CamadaBehavior {
         horizonMs: Long = HORIZON_MS,
     ): CamadaBehaviorPlan {
         if (horizonMs <= 0L) return CamadaBehaviorPlan()
+        val horizon = horizonMs.coerceAtMost(MAX_HORIZON_MS)
         val allowed = allowedFor(tier)
         if (allowed.isEmpty()) return CamadaBehaviorPlan()
 
@@ -75,7 +79,7 @@ object CamadaBehavior {
         var cursor = INITIAL_MIN_MS +
             (CamadaDrivers.hash(seed, 0, 40) % (INITIAL_MAX_MS - INITIAL_MIN_MS + 1).toInt()).toLong()
         var last: BehaviorKind? = null
-        while (cursor < horizonMs) {
+        while (cursor < horizon) {
             val kind = pick(seed, index, allowed, personality, mood, last)
             val duration = durationFor(kind, seed, index)
             val intensity = (0.45f + (CamadaDrivers.hash(seed, index, 7) % 56) / 100f).coerceIn(0f, 1f)
@@ -145,6 +149,15 @@ object CamadaBehavior {
 
     /** El idle cede el peso de la parte tomada por un evento. */
     fun idleWeight(eventValue: Float): Float = 1f - eventValue.coerceIn(0f, 1f)
+
+    /**
+     * Mezcla explícita por peso: `idle·(1−w) + pose·w`.
+     * Evita la suma ciega de idle + evento en la misma parte.
+     */
+    fun blend(idle: Float, pose: Float, weight: Float): Float {
+        val w = weight.coerceIn(0f, 1f)
+        return idle * (1f - w) + pose * w
+    }
 
     /** Prioridad de capas: la primera que gana. */
     fun winner(reveal: Boolean, reaction: Boolean, event: Boolean): BehaviorLayer = when {

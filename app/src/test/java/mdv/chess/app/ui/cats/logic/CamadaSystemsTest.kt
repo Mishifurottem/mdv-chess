@@ -191,6 +191,8 @@ class CamadaSystemsTest {
         assertEquals(96, CamadaMotion.preblurSidePx(0))
         assertEquals(48, CamadaMotion.preblurSidePx(99))
         assertTrue(CamadaMotion.preblurSidePx(1) > CamadaMotion.preblurSidePx(4))
+        assertThrows(IllegalArgumentException::class.java) { CamadaMotion.preblurSidePx(1, buckets = 0) }
+        assertThrows(IllegalArgumentException::class.java) { CamadaMotion.preblurSidePx(1, buckets = 65) }
     }
 
     @Test
