@@ -1,6 +1,6 @@
 package mdv.chess.app.ui.components
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
@@ -9,6 +9,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -80,17 +81,24 @@ fun BotanicalPageDecor(
         derivedStateOf { ((plantGrowth(stripState, page) * 24f).toInt() / 24f) }
     }
 
-    Canvas(modifier.fillMaxSize()) {
-        // Lectura en fase de dibujo: el crecimiento sigue al scroll sin recomponer.
-        val growth = if (reduceMotion) 1f else steppedGrowth.value
-        drawPlant(
-            section = section,
-            growth = growth,
-            green = cs.primary,
-            lime = cs.secondary,
-            ink = cs.onBackground,
-        )
-    }
+    Spacer(
+        modifier.fillMaxSize().drawWithCache {
+            // Un solo Path reutilizable para las hojas: no se crea por frame.
+            val leafPath = Path()
+            onDrawBehind {
+                // Lectura en fase de dibujo: el crecimiento sigue al scroll sin recomponer.
+                val growth = if (reduceMotion) 1f else steppedGrowth.value
+                drawPlant(
+                    section = section,
+                    growth = growth,
+                    green = cs.primary,
+                    lime = cs.secondary,
+                    ink = cs.onBackground,
+                    leafPath = leafPath,
+                )
+            }
+        },
+    )
 }
 
 /**
@@ -102,17 +110,22 @@ fun BotanicalPageDecor(
 fun BotanicalPageFrame(section: Int, modifier: Modifier = Modifier) {
     if (LocalGlobalThemeId.current != GlobalThemeId.BOTANICAL) return
     val cs = MaterialTheme.colorScheme
-    Canvas(modifier.fillMaxSize()) {
-        val margin = 18.dp.toPx()
-        val frameClip = Path().apply {
-            fillType = PathFillType.EvenOdd
-            addRect(Rect(0f, 0f, size.width, size.height))
-            addRect(Rect(margin, margin, size.width - margin, size.height - margin))
-        }
-        clipPath(frameClip) {
-            drawInterfaceFrame(section, cs.primary, cs.secondary)
-        }
-    }
+    Spacer(
+        modifier.fillMaxSize().drawWithCache {
+            // El recorte depende solo del tamaño: se reconstruye al medir, no por frame.
+            val margin = 18.dp.toPx()
+            val frameClip = Path().apply {
+                fillType = PathFillType.EvenOdd
+                addRect(Rect(0f, 0f, size.width, size.height))
+                addRect(Rect(margin, margin, size.width - margin, size.height - margin))
+            }
+            onDrawBehind {
+                clipPath(frameClip) {
+                    drawInterfaceFrame(section, cs.primary, cs.secondary)
+                }
+            }
+        },
+    )
 }
 
 /** Vegetación del marco de la interfaz (márgenes), siempre presente. */
@@ -165,6 +178,7 @@ private fun DrawScope.drawPlant(
     green: Color,
     lime: Color,
     ink: Color,
+    leafPath: Path,
 ) {
     val w = size.width
     val h = size.height
@@ -172,8 +186,10 @@ private fun DrawScope.drawPlant(
     // "Boil": imperfección estática y determinista del stop-motion.
     val boil = sin(section * 12.9898f) * 1.4f
     val kind = plantForSection(section)
-    val corners = listOf(0.04f to 0.97f, 0.96f to 0.06f, 0.96f to 0.97f, 0.04f to 0.06f)
-    val (mx, my) = corners[Math.floorMod(section, corners.size)]
+    // Anclaje fijo por módulo, sin listas ni Pair por frame.
+    val corner = Math.floorMod(section, 4)
+    val mx = if (corner == 1 || corner == 2) 0.96f else 0.04f
+    val my = if (corner == 0 || corner == 2) 0.97f else 0.06f
 
     val main = Offset(w * mx, h * my)
 
@@ -184,7 +200,8 @@ private fun DrawScope.drawPlant(
     // Rama que conecta la enredadera del marco con la planta protagonista.
     val start = Offset(0f, h * 0.62f)
     val end = Offset(w, h * 0.38f)
-    val (c1, c2) = connectorControl(section, w, h)
+    val c1 = connectorC1(section, w, h)
+    val c2 = connectorC2(section, w, h)
     val vineMid = cubicPoint(start, c1, c2, end, 0.5f)
     drawConnectingBranch(
         from = vineMid,
@@ -195,7 +212,7 @@ private fun DrawScope.drawPlant(
 
     rotate(boil, pivot = main) {
         when (kind) {
-            PlantKind.MONSTERA -> drawMonstera(main, w * 0.20f, g, leafColor)
+            PlantKind.MONSTERA -> drawMonstera(main, w * 0.20f, g, leafColor, leafPath)
             PlantKind.FERN -> drawFern(main, w * 0.22f, g, leafColor)
             PlantKind.VINE -> drawVine(main, w * 0.26f, h * 0.24f, g, leafColor)
             PlantKind.MOSS -> drawMoss(main, w * 0.22f, g, leafColor)
@@ -215,24 +232,29 @@ private fun DrawScope.drawPlant(
 }
 
 /** Hoja de monstera que se despliega: primero estrecha, luego abre su anchura. */
-private fun DrawScope.drawMonstera(center: Offset, radius: Float, growth: Float, color: Color) {
+private fun DrawScope.drawMonstera(
+    center: Offset,
+    radius: Float,
+    growth: Float,
+    color: Color,
+    leaf: Path,
+) {
     if (radius < 1f || growth <= 0f) return
     val r = radius
     val open = 0.12f + 0.88f * growth
-    val leaf = Path().apply {
-        moveTo(center.x, center.y - r * 1.15f)
-        cubicTo(
-            center.x + r * 1.45f * open, center.y - r * 0.75f,
-            center.x + r * 1.30f * open, center.y + r * 0.65f,
-            center.x, center.y + r,
-        )
-        cubicTo(
-            center.x - r * 1.30f * open, center.y + r * 0.65f,
-            center.x - r * 1.45f * open, center.y - r * 0.75f,
-            center.x, center.y - r * 1.15f,
-        )
-        close()
-    }
+    leaf.rewind()
+    leaf.moveTo(center.x, center.y - r * 1.15f)
+    leaf.cubicTo(
+        center.x + r * 1.45f * open, center.y - r * 0.75f,
+        center.x + r * 1.30f * open, center.y + r * 0.65f,
+        center.x, center.y + r,
+    )
+    leaf.cubicTo(
+        center.x - r * 1.30f * open, center.y + r * 0.65f,
+        center.x - r * 1.45f * open, center.y - r * 0.75f,
+        center.x, center.y - r * 1.15f,
+    )
+    leaf.close()
     drawPath(leaf, color)
     if (growth < 0.45f) return
     drawLine(
@@ -301,9 +323,11 @@ private fun DrawScope.drawVine(base: Offset, len: Float, height: Float, growth: 
 }
 
 /** Puntos de control de la enredadera transversal (compartidos con la rama). */
-private fun connectorControl(section: Int, w: Float, h: Float): Pair<Offset, Offset> =
-    Offset(w * 0.30f, h * (0.52f + 0.05f * sin(section * 2.1f))) to
-        Offset(w * 0.70f, h * (0.30f + 0.05f * sin(section * 1.7f)))
+private fun connectorC1(section: Int, w: Float, h: Float): Offset =
+    Offset(w * 0.30f, h * (0.52f + 0.05f * sin(section * 2.1f)))
+
+private fun connectorC2(section: Int, w: Float, h: Float): Offset =
+    Offset(w * 0.70f, h * (0.30f + 0.05f * sin(section * 1.7f)))
 
 private fun cubicPoint(p0: Offset, p1: Offset, p2: Offset, p3: Offset, t: Float): Offset {
     val u = 1f - t
@@ -329,7 +353,8 @@ private fun DrawScope.drawConnectorVine(
     if (growth <= 0f) return Offset.Unspecified
     val start = Offset(0f, h * 0.62f)
     val end = Offset(w, h * 0.38f)
-    val (c1, c2) = connectorControl(section, w, h)
+    val c1 = connectorC1(section, w, h)
+    val c2 = connectorC2(section, w, h)
     var prev = start
     var mid = Offset.Unspecified
     val steps = 28
