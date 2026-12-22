@@ -163,6 +163,27 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **Evidencia:** `assembleDebug` en verde; suites de la camada en verde; suite completa 394 tests, 0 fallos, 1 saltado.
 - **No hecho (declarado):** verificación en dispositivo (el teléfono está desconectado) y API 26.
 
+## Turno nocturno 2026-12-21/22
+
+### F16.1 · Room fuera de la composición (Ingeniería Compose)
+- **Plan:** abrir `LocalData.database` en IO, exponer el estado de carga y conservar el layout y los textos actuales.
+- **Hecho:** el repositorio y los ánimos se cargan en `LaunchedEffect` sobre `Dispatchers.IO`; mientras tanto la UI sigue mostrando el ánimo base y las interacciones se ignoran.
+- **Test:** no aplica test puro; es orquestación Android/Room y el comportamiento se mantiene.
+- **Verificación:** worktree aislado sobre HEAD (el árbol principal tenía WIP de otra sesión en `ui/theme`, no se tocó): `assembleDebug` + suite completa **397 tests, 0 fallos, 1 saltado**.
+- **Commit:** `1180e51`.
+
+### F16.2 · Movimiento reducido del retrato integrado (QA + Ingeniería Compose)
+- **Plan:** revisar que la integración respete movimiento reducido y presupuesto por tier; corregir lo que falte.
+- **Hallazgo:** el retrato de producción dibujaba partículas ambientales/burst en movimiento reducido (el prototipo las quitaba, el host no).
+- **Hecho:** `CamadaVisibility.effectiveLayers` centraliza la regla y la usan el prototipo y producción; test puro añadido.
+- **Presupuesto:** verificado `animatedIds` (héroe + visibles, máx. 1/2/4) y reloj creado solo con tarjeta visible.
+- **Verificación:** misma corrida aislada (397 tests, 0 fallos, 1 saltado). **Commit:** `67bf92f`.
+- **Árbol principal:** suite completa posterior → **413 tests, 0 fallos, 1 saltado**.
+
+### F16.3 · Medición release de la pestaña Gatos (Rendimiento)
+- **Plan:** instalar un release firmado con clave debug, navegar a Gatos, resetear `gfxinfo`, dejar animar y capturar `gfxinfo`/`framestats` en `docs/camada/`.
+- **Estado:** el dispositivo no está conectado. Se firmó el release con la clave debug y se dejó un script en espera (hasta 4 h) que instala, navega y captura `gfxinfo`/`framestats` en `docs/camada/perf/`. Si no aparece, la medición se declara no hecha.
+
 ## Cierre
 
 - [x] Suite completa en verde.

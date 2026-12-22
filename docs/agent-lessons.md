@@ -177,3 +177,15 @@ La regla de mantenimiento está en `AGENTS.md`. Añade entradas al final.
 - Causa: contar solo una parte de la UI.
 - Corrección: contador único sobre todas las superficies + composición perezosa.
 - Regla: un presupuesto que no cubre todo no es un presupuesto.
+
+## 2026-12-22 — El árbol compartido puede no compilar por WIP ajeno
+- Síntoma: falla de compilación en archivos de otra sesión.
+- Causa: varios agentes en el mismo workspace.
+- Corrección: verificar en un git worktree aislado sobre HEAD con solo los archivos propios.
+- Regla: no tocar el trabajo ajeno para poder compilar.
+
+## 2026-12-22 — I/O de disco fuera de composición
+- Síntoma: Room abierto en el cuerpo composable.
+- Causa: describir la UI y hacer efectos secundarios en el mismo lugar.
+- Corrección: LaunchedEffect en IO + estado de carga.
+- Regla: la composición no abre bases de datos ni lee archivos.

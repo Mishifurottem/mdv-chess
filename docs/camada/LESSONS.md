@@ -92,3 +92,15 @@ copian también a `docs/agent-lessons.md`.
 - **Causa:** el contador solo miraba la grilla.
 - **Corrección:** ids animados únicos en orden de aparición y `LazyColumn` para liberar lo que sale de pantalla.
 - **Regla:** todo presupuesto se cuenta sobre todas las superficies que animan.
+
+## 2026-12-22 — El árbol compartido puede no compilar por WIP de otra sesión
+- **Síntoma:** `compileDebugKotlin` falló en `ui/theme` por cambios sin commitear de otra sesión, ajenos a la camada.
+- **Causa:** varios agentes trabajan en el mismo workspace.
+- **Corrección:** se verificó en un `git worktree` aislado sobre HEAD, copiando solo los archivos propios; el WIP ajeno no se tocó.
+- **Regla:** ante un build bloqueado por trabajo ajeno, aislar la verificación, nunca “arreglar” lo de otra sesión.
+
+## 2026-12-22 — Abrir Room en composición
+- **Síntoma:** `LocalData.database(context)` se ejecutaba en el cuerpo composable de `CatsSection`.
+- **Causa:** abrir la base de datos donde se describe la UI.
+- **Corrección:** `LaunchedEffect` + `Dispatchers.IO`, con estado de carga y la UI mostrando el ánimo base mientras tanto.
+- **Regla:** el I/O de disco nunca ocurre en composición.
