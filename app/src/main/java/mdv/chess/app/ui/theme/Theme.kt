@@ -1,5 +1,8 @@
 package mdv.chess.app.ui.theme
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -8,14 +11,18 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import mdv.chess.app.R
 
 /** Inter (OFL) para textos; JetBrains Mono (OFL) para datos del motor y cifras. */
@@ -279,6 +286,8 @@ fun MdvTheme(
             ThemeFont.TACTICAL -> MdvTypography
         }
     }
+    // Los iconos de la barra de estado siguen la luz del tema activo.
+    SystemBarAppearance(dark = scheme.background.luminance() < 0.4f)
     CompositionLocalProvider(
         // Sin Surface que fije el color, el contenido hereda negro por defecto:
         // en tema oscuro eso oculta el texto. El tema define el rol correcto.
@@ -293,5 +302,22 @@ fun MdvTheme(
             shapes = shapes,
             content = content,
         )
+    }
+}
+
+
+/** Ajusta el contraste del cromo del sistema (hora, batería, gestos) al tema. */
+@Composable
+private fun SystemBarAppearance(dark: Boolean) {
+    val view = LocalView.current
+    if (view.isInEditMode) return
+    var context: Context = view.context
+    while (context is ContextWrapper && context !is Activity) context = context.baseContext
+    val activity = context as? Activity ?: return
+    SideEffect {
+        WindowCompat.getInsetsController(activity.window, view).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
     }
 }
