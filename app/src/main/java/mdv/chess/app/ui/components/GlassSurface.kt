@@ -31,6 +31,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import mdv.chess.app.ui.theme.GlobalThemeId
+import mdv.chess.app.ui.theme.LocalGlobalThemeId
 import mdv.chess.app.ui.theme.MonoFamily
 
 /**
@@ -44,15 +46,23 @@ fun Panel(
     subtitle: String? = null,
     accent: Color? = null,
     shape: Shape = RoundedCornerShape(14.dp),
+    hero: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
+    val botanical = LocalGlobalThemeId.current == GlobalThemeId.BOTANICAL
+    // Forma de hoja solo en el héroe botánico; el resto conserva su radio.
+    val effectiveShape = if (hero && botanical) {
+        RoundedCornerShape(topStart = 4.dp, topEnd = 18.dp, bottomEnd = 4.dp, bottomStart = 18.dp)
+    } else {
+        shape
+    }
     Column(
         modifier
-            .clip(shape)
+            .clip(effectiveShape)
             .background(cs.surface)
-            .border(1.dp, accent?.copy(alpha = 0.45f) ?: cs.outline.copy(alpha = 0.55f), shape)
+            .border(1.dp, accent?.copy(alpha = 0.45f) ?: cs.outline.copy(alpha = 0.55f), effectiveShape)
             .padding(contentPadding),
     ) {
         if (title != null) {

@@ -78,6 +78,7 @@ fun HomeSection(
         Panel(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp),
             accent = cs.primary,
+            hero = true,
             contentPadding = PaddingValues(16.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
