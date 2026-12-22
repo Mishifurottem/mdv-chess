@@ -207,3 +207,9 @@ La regla de mantenimiento está en `AGENTS.md`. Añade entradas al final.
 - Causa: la lambda de cola solo se asocia al último parámetro si este es de tipo función; `enabled: Boolean` iba después del callback.
 - Corrección: pasar `onCheckedChange = { ... }` con nombre.
 - Regla: en APIs de Compose, el callback principal va al final si se quiere usar sintaxis de lambda de cola.
+
+## 2026-12-22 — Acortar un nombre cualificado exige su import
+- Síntoma: `Unresolved reference 'tween'` tras cambiar `androidx.compose.animation.core.tween(0)` por `tween(...)`.
+- Causa: el nombre corto necesita el import explícito; antes funcionaba por el nombre cualificado.
+- Corrección: añadir `import androidx.compose.animation.core.tween`.
+- Regla: al acortar nombres cualificados, añadir el import en el mismo cambio.
