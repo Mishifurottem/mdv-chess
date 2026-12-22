@@ -110,6 +110,16 @@ dependencies {
     androidTestImplementation(libs.androidxTestRunner)
 }
 
+// Métricas y reportes del compilador de Compose (opt-in).
+// Uso: ./gradlew :app:assembleRelease -Pmdv.compose.metrics=true
+// Salida: app/build/compose-metrics/ y app/build/compose-reports/ (no se commitea).
+if (providers.gradleProperty("mdv.compose.metrics").orNull == "true") {
+    composeCompiler {
+        metricsDestination.set(layout.buildDirectory.dir("compose-metrics"))
+        reportsDestination.set(layout.buildDirectory.dir("compose-reports"))
+    }
+}
+
 // Room (KSP): esquemas exportados y versionados para poder auditar migraciones.
 // Ver docs/ARCHITECTURE.md → "Persistencia".
 ksp {
