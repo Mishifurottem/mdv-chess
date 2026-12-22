@@ -129,9 +129,10 @@ fun BotanicalPageFrame(section: Int, modifier: Modifier = Modifier) {
                 addRect(Rect(0f, 0f, size.width, size.height))
                 addRect(Rect(margin, margin, size.width - margin, size.height - margin))
             }
+            val stemPath = Path()
             onDrawBehind {
                 clipPath(frameClip) {
-                    drawInterfaceFrame(section, cs.primary, cs.secondary)
+                    drawInterfaceFrame(section, cs.primary, cs.secondary, stemPath)
                 }
             }
         },
@@ -139,7 +140,7 @@ fun BotanicalPageFrame(section: Int, modifier: Modifier = Modifier) {
 }
 
 /** Vegetación del marco de la interfaz (márgenes), siempre presente. */
-private fun DrawScope.drawInterfaceFrame(section: Int, green: Color, lime: Color) {
+private fun DrawScope.drawInterfaceFrame(section: Int, green: Color, lime: Color, stemPath: Path) {
     val w = size.width
     val h = size.height
     val frameColor = green.copy(alpha = 0.15f)
@@ -157,8 +158,8 @@ private fun DrawScope.drawInterfaceFrame(section: Int, green: Color, lime: Color
         Offset(w * 0.74f, h * 0.992f),
         strokeWidth = 1.5f,
     )
-    drawHangingVine(Offset(w * 0.20f, 0f), h * 0.11f, frameColor)
-    drawHangingVine(Offset(w * 0.84f, 0f), h * 0.08f, frameColor)
+    drawHangingVine(Offset(w * 0.20f, 0f), h * 0.11f, frameColor, stemPath)
+    drawHangingVine(Offset(w * 0.84f, 0f), h * 0.08f, frameColor, stemPath)
     drawClover(Offset(w * 0.08f, h * 0.92f), w * 0.022f, mossColor)
     drawClover(Offset(w * 0.93f, h * 0.10f), w * 0.018f, mossColor)
 }
@@ -227,7 +228,7 @@ private fun DrawScope.drawPlant(
             PlantKind.FERN -> drawFern(main, w * 0.22f, g, leafColor)
             PlantKind.VINE -> drawVine(main, w * 0.26f, h * 0.24f, g, leafColor)
             PlantKind.MOSS -> drawMoss(main, w * 0.22f, g, leafColor)
-            PlantKind.SANSEVIERIA -> drawSansevieria(main, w * 0.15f, g, leafColor)
+            PlantKind.SANSEVIERIA -> drawSansevieria(main, w * 0.15f, g, leafColor, leafPath)
         }
     }
 
@@ -238,6 +239,7 @@ private fun DrawScope.drawPlant(
             center = Offset(main.x + w * 0.10f * catP, main.y - h * 0.02f * catP),
             radius = w * 0.026f * catP,
             color = ink.copy(alpha = 0.30f * catP),
+            path = leafPath,
         )
     }
 }
@@ -450,13 +452,12 @@ private fun DrawScope.drawIvyRun(base: Offset, len: Float, growth: Float, downwa
 }
 
 /** Liana corta colgando del borde superior. */
-private fun DrawScope.drawHangingVine(base: Offset, len: Float, color: Color) {
+private fun DrawScope.drawHangingVine(base: Offset, len: Float, color: Color, stem: Path) {
     if (len < 1f) return
     val end = Offset(base.x + len * 0.18f, base.y + len)
-    val stem = Path().apply {
-        moveTo(base.x, base.y)
-        quadraticBezierTo(base.x - len * 0.22f, base.y + len * 0.55f, end.x, end.y)
-    }
+    stem.rewind()
+    stem.moveTo(base.x, base.y)
+    stem.quadraticBezierTo(base.x - len * 0.22f, base.y + len * 0.55f, end.x, end.y)
     drawPath(stem, color, style = Stroke(width = 1.5f))
     for (i in 1..4) {
         val t = i / 5f
@@ -480,50 +481,56 @@ private fun DrawScope.drawClover(center: Offset, r: Float, color: Color) {
 }
 
 /** Sansevieria: pocas hojas verticales, geometría mínima y punta afilada. */
-private fun DrawScope.drawSansevieria(base: Offset, len: Float, growth: Float, color: Color) {
+private fun DrawScope.drawSansevieria(
+    base: Offset,
+    len: Float,
+    growth: Float,
+    color: Color,
+    blade: Path,
+) {
     if (len < 1f || growth <= 0f) return
-    val blades = listOf(0.95f to -1.2f, 0.70f to 0.8f, 0.82f to -0.3f, 0.55f to 1.4f)
-    blades.forEachIndexed { i, (factor, lean) ->
+    for (i in 0 until 4) {
+        // Factores fijos por índice: sin listas de Pair ni lambdas por frame.
+        val factor = when (i) { 0 -> 0.95f; 1 -> 0.70f; 2 -> 0.82f; else -> 0.55f }
+        val lean = when (i) { 0 -> -1.2f; 1 -> 0.8f; 2 -> -0.3f; else -> 1.4f }
         val bladeLen = len * factor * growth
-        if (bladeLen < 2f) return@forEachIndexed
+        if (bladeLen < 2f) continue
         val halfWidth = len * 0.035f
         val rootX = base.x + (i - 1.5f) * halfWidth * 1.6f
         val tip = Offset(rootX + lean * bladeLen * 0.16f, base.y - bladeLen)
-        val blade = Path().apply {
-            moveTo(rootX - halfWidth, base.y)
-            cubicTo(
-                rootX - halfWidth * 1.2f, base.y - bladeLen * 0.55f,
-                tip.x - halfWidth * 0.5f, tip.y + bladeLen * 0.20f,
-                tip.x, tip.y,
-            )
-            cubicTo(
-                tip.x + halfWidth * 0.5f, tip.y + bladeLen * 0.20f,
-                rootX + halfWidth * 1.2f, base.y - bladeLen * 0.55f,
-                rootX + halfWidth, base.y,
-            )
-            close()
-        }
+        blade.rewind()
+        blade.moveTo(rootX - halfWidth, base.y)
+        blade.cubicTo(
+            rootX - halfWidth * 1.2f, base.y - bladeLen * 0.55f,
+            tip.x - halfWidth * 0.5f, tip.y + bladeLen * 0.20f,
+            tip.x, tip.y,
+        )
+        blade.cubicTo(
+            tip.x + halfWidth * 0.5f, tip.y + bladeLen * 0.20f,
+            rootX + halfWidth * 1.2f, base.y - bladeLen * 0.55f,
+            rootX + halfWidth, base.y,
+        )
+        blade.close()
         drawPath(blade, color.copy(alpha = color.alpha * (0.75f + 0.1f * i)))
     }
 }
 
 /** Gato estilizado: cabeza, orejas y cuerpo. Siempre menor que la planta. */
-private fun DrawScope.drawCat(center: Offset, radius: Float, color: Color) {
+private fun DrawScope.drawCat(center: Offset, radius: Float, color: Color, path: Path) {
     if (radius < 1f) return
     val r = radius
     drawOval(color, topLeft = Offset(center.x - r, center.y + r * 0.2f), size = Size(r * 2f, r * 1.15f))
     drawCircle(color, r * 0.72f, center)
-    val ears = Path().apply {
-        moveTo(center.x - r * 0.60f, center.y - r * 0.30f)
-        lineTo(center.x - r * 0.42f, center.y - r * 1.20f)
-        lineTo(center.x - r * 0.02f, center.y - r * 0.58f)
-        close()
-        moveTo(center.x + r * 0.60f, center.y - r * 0.30f)
-        lineTo(center.x + r * 0.42f, center.y - r * 1.20f)
-        lineTo(center.x + r * 0.02f, center.y - r * 0.58f)
-        close()
-    }
-    drawPath(ears, color)
+    path.rewind()
+    path.moveTo(center.x - r * 0.60f, center.y - r * 0.30f)
+    path.lineTo(center.x - r * 0.42f, center.y - r * 1.20f)
+    path.lineTo(center.x - r * 0.02f, center.y - r * 0.58f)
+    path.close()
+    path.moveTo(center.x + r * 0.60f, center.y - r * 0.30f)
+    path.lineTo(center.x + r * 0.42f, center.y - r * 1.20f)
+    path.lineTo(center.x + r * 0.02f, center.y - r * 0.58f)
+    path.close()
+    drawPath(path, color)
 }
 
 /** Enredadera sobre el tablero: decoración ligera en la esquina, no tapa piezas. */
