@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import mdv.chess.app.ui.motion.MdvMotion
+import mdv.chess.app.ui.motion.rememberAmbientPhase
 import mdv.chess.app.ui.theme.GlobalThemeId
 import mdv.chess.app.ui.theme.LocalGlobalThemeId
 import kotlin.math.abs
@@ -80,6 +82,7 @@ fun BotanicalPageDecor(
     val steppedGrowth = remember(stripState, page) {
         derivedStateOf { ((plantGrowth(stripState, page) * 24f).toInt() / 24f) }
     }
+    val windPhase = rememberAmbientPhase()
 
     Spacer(
         modifier.fillMaxSize().drawWithCache {
@@ -88,6 +91,12 @@ fun BotanicalPageDecor(
             onDrawBehind {
                 // Lectura en fase de dibujo: el crecimiento sigue al scroll sin recomponer.
                 val growth = if (reduceMotion) 1f else steppedGrowth.value
+                // Viento en pasos de 12 fps; con movimiento reducido queda en reposo.
+                val wind = if (reduceMotion) 0f else MdvMotion.sway(
+                    phase = MdvMotion.stopMotionPhase(windPhase.value),
+                    offset = section * 0.11f,
+                    amplitude = 1.3f,
+                )
                 drawPlant(
                     section = section,
                     growth = growth,
@@ -95,6 +104,7 @@ fun BotanicalPageDecor(
                     lime = cs.secondary,
                     ink = cs.onBackground,
                     leafPath = leafPath,
+                    wind = wind,
                 )
             }
         },
@@ -179,6 +189,7 @@ private fun DrawScope.drawPlant(
     lime: Color,
     ink: Color,
     leafPath: Path,
+    wind: Float,
 ) {
     val w = size.width
     val h = size.height
@@ -210,7 +221,7 @@ private fun DrawScope.drawPlant(
         color = leafColor.copy(alpha = leafColor.alpha * 0.8f),
     )
 
-    rotate(boil, pivot = main) {
+    rotate(boil + wind, pivot = main) {
         when (kind) {
             PlantKind.MONSTERA -> drawMonstera(main, w * 0.20f, g, leafColor, leafPath)
             PlantKind.FERN -> drawFern(main, w * 0.22f, g, leafColor)

@@ -34,4 +34,13 @@ class MdvMotionTest {
         assertFalse(MdvMotion.motionEnabled(enabled = false, systemScale = 1f))
         assertFalse(MdvMotion.motionEnabled(enabled = true, systemScale = 1f, inspection = true))
     }
+
+    @Test
+    fun `fase ambiental en pasos de doce por segundo`() {
+        // Ciclo de 1 s = 12 pasos: 0.30 cae al paso 3 (0.25).
+        assertEquals(3f / 12f, MdvMotion.stopMotionPhase(0.30f, cycleMs = 1000), 0.0001f)
+        assertEquals(0f, MdvMotion.stopMotionPhase(0f, cycleMs = 1000), 0.0001f)
+        assertEquals(11f / 12f, MdvMotion.stopMotionPhase(0.99f, cycleMs = 1000), 0.0001f)
+        assertEquals(0f, MdvMotion.stopMotionPhase(0.5f, cycleMs = 0), 0.0001f)
+    }
 }
