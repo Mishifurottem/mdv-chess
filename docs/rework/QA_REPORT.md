@@ -91,3 +91,15 @@ Matriz aún pendiente de dispositivo (no firmada): las 9 superficies × 2 temas 
 estados, fuente grande (200 %), movimiento reducido y capturas antes/después de
 cada pantalla. Lo verificado son las capturas de Inicio, Jugar, Biblioteca y
 Ajustes en Dark Botanical, e Inicio en White Botanical.
+
+## 6. Marca y Entrenar (2026-12-22)
+
+- **Marca visible:** MDVchess (MDVCHESS en contextos todo-mayúsculas), estudio
+  Osis, autor mishifu. Verificado en dispositivo: cabecera “MDVchess / Osis”,
+  arranque, asistente y “Acerca de”. No se tocaron package, ids, rutas ni URLs de
+  GitHub.
+- **Entrenar en negro:** era el mismo bug de `LocalContentColor` (contenido negro
+  por defecto sobre fondo oscuro), no un cuelgue. Tras el arreglo del tema:
+  - Dark Botanical: verificado en captura, toda la pantalla legible.
+  - White Botanical: capturado; brillo medio 218/255 (pantalla clara, no negra).
+    Entrenar ya no queda en negro en ninguno de los dos temas.
