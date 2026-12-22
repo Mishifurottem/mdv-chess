@@ -8,6 +8,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -34,47 +35,6 @@ import kotlin.math.sin
 /**
  * Paleta de un gato. Desaturada a propósito para convivir con el tema botánico.
  */
-data class CatPalette(
-    val fur: Color,
-    val furShade: Color,
-    val furLight: Color,
-    val innerEar: Color,
-    val eye: Color,
-    val nose: Color,
-    val accent: Color,
-    val marking: CatMarking,
-)
-
-object CatPalettes {
-
-    private val Ink = Color(0xFF2A2E27)
-
-    private val byId: Map<String, CatPalette> = mapOf(
-        "rulo" to CatPalette(Color(0xFFD98A4A), Color(0xFF9B5A2B), Color(0xFFF3CBA0), Color(0xFFE9A7A0), Color(0xFF7E8C3A), Color(0xFF7A4438), Color(0xFF8FA36B), CatMarking.TABBY),
-        "chismoso" to CatPalette(Color(0xFF9A958C), Color(0xFF6B675F), Color(0xFFE4DFD4), Color(0xFFD8A9A2), Color(0xFFC79A3C), Color(0xFF7C5B55), Color(0xFF7D9B5C), CatMarking.TABBY),
-        "noctis" to CatPalette(Color(0xFF4A5560), Color(0xFF2C343C), Color(0xFFB9C2C8), Color(0xFF8E7C86), Color(0xFF9FC4D4), Color(0xFF3A3F44), Color(0xFF5E7F8C), CatMarking.MASK),
-        "cheto" to CatPalette(Color(0xFFE3D2B4), Color(0xFFA98B63), Color(0xFFF7EEDD), Color(0xFFD9A79C), Color(0xFFD3A63F), Color(0xFF8A5D52), Color(0xFFA98B63), CatMarking.PATCH),
-        "tamal" to CatPalette(Color(0xFFE8C39A), Color(0xFFC08F63), Color(0xFFFAEBD8), Color(0xFFE7A9A0), Color(0xFF3A3A32), Color(0xFF9B6759), Color(0xFFBF9A6A), CatMarking.PLAIN),
-        "rubico" to CatPalette(Color(0xFFEDEAE1), Color(0xFF8C8C86), Color(0xFFFFFFFF), Color(0xFFD8B5AE), Color(0xFF7FA9B8), Color(0xFF8A6A64), Color(0xFF6F7F78), CatMarking.PATCH),
-        "tostada" to CatPalette(Color(0xFFE8B48C), Color(0xFFB97D57), Color(0xFFFBE6D3), Color(0xFFE2A79C), Color(0xFFA88B4A), Color(0xFF90685C), Color(0xFFC99A6A), CatMarking.TABBY),
-        "copito" to CatPalette(Color(0xFFDCDDD8), Color(0xFF9FA3A0), Color(0xFFFFFFFF), Color(0xFFD8B5B0), Color(0xFF7FA6C4), Color(0xFF8A7770), Color(0xFF8FB0A2), CatMarking.PLAIN),
-        "turbo" to CatPalette(Color(0xFFE0914F), Color(0xFFA85F2C), Color(0xFFF7D2A8), Color(0xFFE5A29A), Color(0xFF6F8C45), Color(0xFF84513F), Color(0xFF9BB06B), CatMarking.TABBY),
-        "sardina" to CatPalette(Color(0xFFCBB58E), Color(0xFF957C56), Color(0xFFF2E5CC), Color(0xFFD9A79C), Color(0xFF5E9A94), Color(0xFF7C6252), Color(0xFF7FA89A), CatMarking.SPOTTED),
-        "mopa" to CatPalette(Color(0xFF8C8378), Color(0xFF5C554C), Color(0xFFE9DCC8), Color(0xFFD2A29A), Color(0xFFC99A4A), Color(0xFF6E554E), Color(0xFF8A9A72), CatMarking.CALICO),
-    )
-
-    fun of(catId: String): CatPalette = byId[catId] ?: CatPalette(
-        fur = Color(0xFFB9B2A4),
-        furShade = Color(0xFF8A8376),
-        furLight = Color(0xFFEDE8DD),
-        innerEar = Color(0xFFD8A9A2),
-        eye = Color(0xFF7D9B5C),
-        nose = Ink.copy(alpha = 0.7f),
-        accent = Color(0xFF7D9B5C),
-        marking = CatMarking.PLAIN,
-    )
-}
-
 /**
  * Paths normalizados en un espacio de 100×100. Se construyen una sola vez por
  * tarjeta y se reutilizan en cada frame; el dibujo solo aplica transformaciones.
@@ -241,9 +201,12 @@ fun DrawScope.drawCatPortrait(
     bodyBreath: Float = 0f,
     eventWeight: Float = 0f,
     colorLeak: Float = 0f,
+    spec: CatPortraitSpec? = null,
+    portraitV2Enabled: Boolean = true,
 ) {
     val bloom = bloomProgress.coerceIn(0f, 1f)
     val open = eyeOpen.coerceIn(0f, 1f)
+    val detail = portraitDetailFor(size.minDimension / density)
     val s = portraitScale(size.width, size.height)
     translate(
         left = portraitOffsetX(size.width, size.height),
@@ -271,6 +234,9 @@ fun DrawScope.drawCatPortrait(
                         earRight = earRightDeg,
                         tailIdle = tailIdle,
                         tailEvent = tailEvent,
+                        spec = spec,
+                        detail = detail,
+                        v2 = portraitV2Enabled,
                     )
                 }
                 if (CamadaLayer.FACE in layers) {
@@ -285,6 +251,7 @@ fun DrawScope.drawCatPortrait(
                         headTilt = headTiltDeg,
                         headShiftX = headShiftX,
                         headShiftY = headShiftY,
+                        detail = detail,
                     )
                 }
                 if (CamadaLayer.AMBIENT in layers && budget.ambientParticles > 0) {
@@ -406,6 +373,9 @@ private fun DrawScope.drawBloom(
     earRight: Float,
     tailIdle: Float,
     tailEvent: Float,
+    spec: CatPortraitSpec?,
+    detail: PortraitDetail,
+    v2: Boolean,
 ) {
     if (progress <= 0f) return
     paths.bloom.setCircle(50f, 52f, 92f * progress)
@@ -423,13 +393,23 @@ private fun DrawScope.drawBloom(
             }
         }
         drawPath(paths.chest, palette.fur)
-        drawPath(paths.chest, palette.furLight.copy(alpha = 0.22f))
+        clipPath(paths.chest) {
+            drawOval(palette.furLight.copy(alpha = 0.25f), topLeft = Offset(30f, 64f), size = Size(40f, 30f))
+            drawOval(palette.furShade.copy(alpha = 0.16f), topLeft = Offset(16f, 88f), size = Size(68f, 18f))
+        }
         withHead(headTilt, headShiftX, headShiftY) {
             drawPath(paths.head, palette.fur)
-            clipPath(paths.head) { drawMarkings(paths, palette) }
-            drawPath(paths.cheekLeft, palette.furLight.copy(alpha = 0.9f))
-            drawPath(paths.cheekRight, palette.furLight.copy(alpha = 0.9f))
-            drawPath(paths.ruff, palette.furLight.copy(alpha = 0.6f))
+            clipPath(paths.head) {
+                // Tres valores: luz arriba-izquierda, sombra abajo.
+                drawOval(palette.furLight.copy(alpha = 0.30f), topLeft = Offset(18f, 10f), size = Size(48f, 24f))
+                drawOval(palette.furShade.copy(alpha = 0.20f), topLeft = Offset(8f, 42f), size = Size(84f, 26f))
+                if (v2 && spec != null) drawMarkings(spec) else drawMarkings(paths, palette)
+            }
+            if (detail.showFurTufts) {
+                drawPath(paths.cheekLeft, palette.furLight.copy(alpha = 0.9f))
+                drawPath(paths.cheekRight, palette.furLight.copy(alpha = 0.9f))
+                drawPath(paths.ruff, palette.furLight.copy(alpha = 0.6f))
+            }
         }
     }
 }
@@ -475,6 +455,78 @@ private fun DrawScope.drawMarkings(paths: CatPortraitPaths, palette: CatPalette)
     }
 }
 
+private fun DrawScope.drawMarkings(spec: CatPortraitSpec) {
+    val palette = spec.palette
+    var index = 0
+    while (index < spec.markings.size) {
+        val mark = spec.markings[index]
+        val shade = if (mark.tone == 0) {
+            palette.furShade.copy(alpha = 0.55f)
+        } else {
+            palette.furLight.copy(alpha = 0.7f)
+        }
+        val x = mark.x
+        val y = mark.y
+        val s = mark.scale
+        when (mark.primitive) {
+            CatMarking.PLAIN -> if (mark.tone == 1) {
+                drawOval(shade, topLeft = Offset(x - 16f * s, y + 8f * s), size = Size(32f * s, 28f * s))
+            }
+            CatMarking.TABBY -> {
+                drawRoundRect(shade, topLeft = Offset(x - 2f * s, y - 4f * s), size = Size(4f * s, 13f * s))
+                drawRoundRect(shade, topLeft = Offset(x - 9f * s, y - 1f * s), size = Size(3.5f * s, 10f * s))
+                drawRoundRect(shade, topLeft = Offset(x + 5.5f * s, y - 1f * s), size = Size(3.5f * s, 10f * s))
+            }
+            CatMarking.MASK -> drawOval(
+                shade,
+                topLeft = Offset(x - 24f * s, y - 9.5f * s),
+                size = Size(48f * s, 19f * s),
+            )
+            CatMarking.PATCH -> drawOval(
+                shade,
+                topLeft = Offset(x - 11f * s, y - 9.5f * s),
+                size = Size(22f * s, 19f * s),
+            )
+            CatMarking.TUXEDO -> drawOval(
+                shade,
+                topLeft = Offset(x - 18f * s, y),
+                size = Size(36f * s, 30f * s),
+            )
+            CatMarking.SIAMESE -> drawCircle(shade, radius = 12f * s, center = Offset(x, y))
+            CatMarking.SPOTTED -> {
+                var spot = 0
+                while (spot < SpotOffsets.size) {
+                    val offset = SpotOffsets[spot]
+                    drawCircle(
+                        shade,
+                        radius = 3.2f * s,
+                        center = Offset(x + (offset.x - 50f) * s, y + (offset.y - 38f) * s),
+                    )
+                    spot++
+                }
+            }
+            CatMarking.CALICO -> {
+                drawOval(
+                    palette.accent.copy(alpha = 0.5f),
+                    topLeft = Offset(x - 28f * s, y - 16f * s),
+                    size = Size(24f * s, 22f * s),
+                )
+                drawOval(
+                    shade,
+                    topLeft = Offset(x + 5f * s, y - 12f * s),
+                    size = Size(22f * s, 20f * s),
+                )
+                drawOval(
+                    palette.furLight.copy(alpha = 0.75f),
+                    topLeft = Offset(x - 16f * s, y + 16f * s),
+                    size = Size(32f * s, 28f * s),
+                )
+            }
+        }
+        index++
+    }
+}
+
 private fun DrawScope.drawFace(
     paths: CatPortraitPaths,
     palette: CatPalette,
@@ -486,6 +538,7 @@ private fun DrawScope.drawFace(
     headTilt: Float,
     headShiftX: Float,
     headShiftY: Float,
+    detail: PortraitDetail,
 ) {
     if (appear <= 0f) return
     val alpha = appear.coerceIn(0f, 1f)
@@ -493,8 +546,8 @@ private fun DrawScope.drawFace(
         drawCircle(palette.furLight.copy(alpha = 0.9f * alpha), radius = 6.2f, center = Offset(44f, 55f))
         drawCircle(palette.furLight.copy(alpha = 0.9f * alpha), radius = 6.2f, center = Offset(56f, 55f))
 
-        drawEye(Offset(37f, 42f), eyeOpen, pupilX, pupilY, pupilScale, palette, alpha)
-        drawEye(Offset(63f, 42f), eyeOpen, pupilX, pupilY, pupilScale, palette, alpha)
+        drawEye(Offset(37f, 42f), eyeOpen, pupilX, pupilY, pupilScale, palette, alpha, detail.showSecondIrisTone)
+        drawEye(Offset(63f, 42f), eyeOpen, pupilX, pupilY, pupilScale, palette, alpha, detail.showSecondIrisTone)
 
         drawPath(paths.nose, palette.nose.copy(alpha = alpha))
         drawLine(palette.furShade.copy(alpha = alpha), Offset(50f, 53f), Offset(50f, 55f), strokeWidth = 0.9f, cap = StrokeCap.Round)
@@ -502,7 +555,7 @@ private fun DrawScope.drawFace(
         drawLine(palette.furShade.copy(alpha = alpha), Offset(50f, 55f), Offset(54f, 57f), strokeWidth = 0.9f, cap = StrokeCap.Round)
 
         val lag = CatRigMath.whiskerLag(headTilt)
-        translate(left = lag) {
+        if (detail.showWhiskers) translate(left = lag) {
             val whisker = palette.furShade.copy(alpha = 0.55f * alpha)
             drawLine(whisker, Offset(41f, 54f), Offset(22f, 51f), strokeWidth = 0.7f, cap = StrokeCap.Round)
             drawLine(whisker, Offset(41f, 57f), Offset(21f, 58f), strokeWidth = 0.7f, cap = StrokeCap.Round)
@@ -522,6 +575,7 @@ private fun DrawScope.drawEye(
     pupilScale: Float,
     palette: CatPalette,
     alpha: Float,
+    showSecondTone: Boolean,
 ) {
     val rx = 7f
     val ry = 6.2f
@@ -538,11 +592,18 @@ private fun DrawScope.drawEye(
     }
     drawOval(
         palette.eye.copy(alpha = alpha),
-        topLeft = Offset(center.x - rx, center.y - ry * opening),
-        size = Size(rx * 2f, ry * 2f * opening),
+        topLeft = Offset(center.x - rx, center.y - ry),
+        size = Size(rx * 2f, ry * 2f),
     )
+    if (showSecondTone) {
+        drawOval(
+            lerp(palette.eye, Color.White, 0.35f).copy(alpha = alpha * 0.8f),
+            topLeft = Offset(center.x - rx * 0.55f, center.y - ry * 0.55f),
+            size = Size(rx * 1.1f, ry * 1.1f),
+        )
+    }
     val pupilW = 4f * pupilScale
-    val pupilH = 9.2f * opening * pupilScale
+    val pupilH = 9.2f * pupilScale
     drawOval(
         Ink.copy(alpha = alpha),
         topLeft = Offset(center.x - pupilW / 2f + pupilX, center.y - pupilH / 2f + pupilY),
@@ -553,6 +614,22 @@ private fun DrawScope.drawEye(
         radius = 1.5f,
         center = Offset(center.x - 2.1f, center.y - 2.2f),
     )
+    // Párpado con peso: cae desde arriba y tapa el iris sin deformarlo.
+    val lid = 2f * ry * (1f - opening)
+    if (lid > 0.2f) {
+        drawRect(
+            palette.fur.copy(alpha = alpha),
+            topLeft = Offset(center.x - rx - 0.5f, center.y - ry),
+            size = Size(rx * 2f + 1f, lid),
+        )
+        drawLine(
+            palette.furShade.copy(alpha = alpha),
+            Offset(center.x - rx, center.y - ry + lid),
+            Offset(center.x + rx, center.y - ry + lid),
+            strokeWidth = 0.9f,
+            cap = StrokeCap.Round,
+        )
+    }
 }
 
 private fun DrawScope.drawAmbientParticles(
@@ -651,9 +728,11 @@ fun CatPortraitCanvas(
     mood: CatEmotion = CatEmotion.CALM,
     reducedMotion: Boolean = false,
     colorLeak: Float = 0f,
+    portraitV2Enabled: Boolean = true,
 ) {
     val paths = remember { CatPortraitPaths() }
     val palette = remember(catId) { CatPalettes.of(catId) }
+    val spec = remember(catId) { CatPortraitSpecs.of(catId) }
     val seed = remember(catId) { CamadaMotion.seed(catId) }
     val personality = remember(catId) { CatPersonalities.of(catId) }
     val behaviorOut = remember { FloatArray(BehaviorKind.entries.size) }
@@ -683,11 +762,13 @@ fun CatPortraitCanvas(
         val blinkEvent = behaviorOut[BehaviorKind.SLOW_BLINK.ordinal]
         val tailEvent = behaviorOut[BehaviorKind.TAIL_FLICK.ordinal]
 
+        val pose = spec.pose
         val headTilt = (
             CatRigMath.headTiltDeg(breath, saccadeX, headEvent, personality.archetype) +
-                CamadaDrivers.moodBias(mood) * 0.4f
+                CamadaDrivers.moodBias(mood) * 0.4f + pose.headTiltBase
             ).coerceIn(-CatRigMath.MAX_HEAD_TILT_DEG, CatRigMath.MAX_HEAD_TILT_DEG)
-        val eyeOpen = (1f - maxOf(blink, blinkEvent)).coerceIn(0f, 1f)
+        val eyeOpen = ((1f - maxOf(blink, blinkEvent)) * (1f + pose.eyeOpenBias))
+            .coerceIn(0f, 1f)
 
         drawCatPortrait(
             paths = paths,
@@ -702,17 +783,19 @@ fun CatPortraitCanvas(
             particleColors = particleColors,
             budget = budget,
             silhouetteInk = silhouetteInk,
+            spec = spec,
+            portraitV2Enabled = portraitV2Enabled,
             headTiltDeg = headTilt,
             headShiftX = CatRigMath.headShiftX(saccadeX),
             headShiftY = CatRigMath.headShiftY(breath),
-            earLeftDeg = CatRigMath.earAngleDeg(0, earIdleLeft, earEvent),
-            earRightDeg = CatRigMath.earAngleDeg(1, earIdleRight, earEvent),
+            earLeftDeg = CatRigMath.earAngleDeg(0, earIdleLeft + pose.earBase, earEvent),
+            earRightDeg = CatRigMath.earAngleDeg(1, earIdleRight + pose.earBase, earEvent),
             pupilX = CatRigMath.pupilOffsetX(saccadeX),
             pupilY = CatRigMath.pupilOffsetY(saccadeY),
             pupilScale = CatRigMath.pupilScale(blink, bloom),
-            tailIdle = tailIdle,
+            tailIdle = tailIdle + pose.tailCurve * 2f,
             tailEvent = tailEvent,
-            bodyBreath = breath,
+            bodyBreath = breath + pose.bodySquash * 8f,
             eventWeight = maxOf(headEvent, tailEvent),
             colorLeak = colorLeak,
         )

@@ -136,6 +136,12 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **Hecho:** `CamadaPreviews.kt` ampliado; todos los previews usan tiempo fijo y `animate = false` para no correr loops infinitos.
 - **Evidencia:** `assembleDebug` en verde; suite completa 377 tests, 0 fallos, 1 saltado.
 
+#### F12.7 · Retrato v2 (Diseño + Ingeniería Compose)
+- **Plan:** anatomía por capas, pelaje de tres valores, 8 primitivas de marca parametrizadas, ojos de dos tonos con párpado, posturas por arquetipo y detalle por tamaño; ≤ 40 paths y 0 bitmaps.
+- **Hecho:** `CatPortraitSpec.kt`; paleta extraída a `CatPalette.kt`; retrato con sombreado, marcas por spec, ojos de 3 estados y gates 64/112/pantalla completa; flag `portraitV2Enabled` para la comparativa.
+- **Decisión:** `PortraitDetail` se deriva del tamaño, nunca del tier: LOW conserva la identidad del gato.
+- **Evidencia:** `CatPortraitSpecTest` y suites de la camada en verde; `assembleDebug` en verde; suite completa 384 tests, 0 fallos, 1 saltado.
+
 ## Cierre
 
 - [x] Suite completa en verde.

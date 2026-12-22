@@ -416,6 +416,28 @@ private fun PortraitComparisonPreview() {
     }
 }
 
+@Preview(name = "Retrato · antes/después v2", widthDp = 300, heightDp = 160, showBackground = true)
+@Composable
+private fun PortraitBeforeAfterPreview() {
+    PreviewShell {
+        Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(false, true).forEach { v2 ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    CatPortraitCanvas(
+                        catId = "mopa",
+                        budget = budget(CamadaPerformanceTier.HIGH, 36),
+                        modifier = Modifier.size(112.dp),
+                        bloomProgress = { 1f },
+                        timeMs = { 12_000L },
+                        portraitV2Enabled = v2,
+                    )
+                    Text(if (v2) "v2" else "simple", fontSize = 8.sp)
+                }
+            }
+        }
+    }
+}
+
 @Preview(name = "Inspector de comportamiento", widthDp = 360, heightDp = 320, showBackground = true)
 @Composable
 private fun BehaviorInspectorPreview() {
