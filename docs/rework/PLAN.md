@@ -9,14 +9,14 @@
 ## 0. Resumen ejecutivo
 
 El repo ya tiene una base sólida: una app Android local (sin `INTERNET`), un carrusel
-propio de 5 módulos, un sistema de 24 temas, un tablero Canvas con animaciones de
+propio de 5 módulos, un sistema de 23 temas + personalizado, un tablero Canvas con animaciones de
 jugada, decoración botánica procedural y un núcleo felino de datos (11 gatos + jefe
 secreto) integrado en la partida. También existe un prototipo aislado de “La camada”
 con retratos vectoriales y animaciones por capas, desarrollado en paralelo por otra
 sesión.
 
 Lo que falta respecto a la orden maestra no es “empezar de cero”, sino **unificar**:
-hoy la botánica es *un tema entre 24* y una decoración de fondo, no el lenguaje de la
+hoy la botánica es *un tema entre 23* y una decoración de fondo, no el lenguaje de la
 app; no hay un modo botánico oscuro; hay 126 colores literales repartidos en 11
 archivos de UI; las animaciones de producción son escasas; y los gatos de producción
 siguen dibujados como rectángulos mientras el prototipo vive fuera de la navegación.
@@ -86,8 +86,8 @@ Este plan recorta la orden en 9 fases con gates verificables, declara qué NO se
 | Entrenar | `ui/screens/TrainSection.kt` | 526 | IMPLEMENTED | Puzzles offline, recomendación, pista, validación de mate, promoción, métricas. |
 | Biblioteca | `ui/screens/LibrarySection.kt` | 444 | IMPLEMENTED | Pestañas Partidas/Posiciones/Gatos/(Laboratorio oculto), importar/pegar/exportar/compartir/borrar. |
 | Gatos (producción) | `ui/screens/CatsSection.kt` | 369 | IMPLEMENTED | Roster en tarjetas con retrato de rectángulos, llegada, ánimo persistido, puntos ciegos. |
-| Ajustes | `ui/screens/SettingsDialog.kt` | 451 | IMPLEMENTED | 24 temas, piezas, tableros, toggles, motor, bienvenida, respaldo, acerca de. |
-| Onboarding | `ui/screens/OnboardingFlow.kt` | 596 | IMPLEMENTED | Bienvenida, tema, tour anclado a pestañas/ajustes, cierre. |
+| Ajustes | `ui/screens/SettingsDialog.kt` | 451 | IMPLEMENTED | 23 temas + personalizado, piezas, tableros, toggles, motor, bienvenida, respaldo, acerca de. |
+| Onboarding | `ui/screens/OnboardingFlow.kt` | 596 | IMPLEMENTED | Bienvenida, tema, tour anclado a pestañas/ajustes, cierre. Paleta monocroma propia, independiente del tema elegido. |
 | Arranque | `ui/screens/BootScreen.kt` | 278 | IMPLEMENTED | Jardín botánico fijo, semilla, progreso, error y reintento. |
 | Camada (prototipo) | `ui/cats/render/CamadaPrototypeScreen.kt` + `CamadaCards.kt` + `CatPortrait.kt` | 372 + 538 + 426 | IMPLEMENTED (aislado) | Otra sesión. Fuera de la navegación de producción. |
 
@@ -115,7 +115,7 @@ progreso ni estado de carga. La orden maestra pide evitar justamente eso.
 
 ### 2.5 Sistema de temas
 
-- **24 presets + `CUSTOM_HUD`** en `ui/theme/GlobalTheme.kt`: terminal, ámbar,
+- **23 presets + `CUSTOM_HUD`** (24 entradas) en `ui/theme/GlobalTheme.kt`: terminal, ámbar,
   fósforo, papel, crimson, cobalto, grafito, arena, gótico, pastel, jumpstyle, JDK,
   eDEX, clásico, gamer RGB, 3 monocromos + contraste, claro clásico, **BOTANICAL**,
   oscuro clásico, gótico clásico y personalizado.
@@ -136,6 +136,11 @@ progreso ni estado de carga. La orden maestra pide evitar justamente eso.
 - **Pantallas con paleta propia e independiente del tema:** `BootScreen` (papel cálido
   fijo) y `OnboardingFlow` (3 variantes monocromas). Es deliberado en el arranque,
   pero rompe la coherencia pedida.
+- **Cromo del sistema desacoplado del tema:** `res/values/themes.xml` hereda de
+  `android:Theme.Material.Light.NoActionBar`, fija `windowLightStatusBar=true` y un
+  `windowBackground` claro (`#F4F1EC`) para cualquier tema. En un tema oscuro eso
+  puede dejar iconos de estado oscuros sobre fondo oscuro y un destello claro antes
+  de que Compose pinte. Entra en el rework del sistema de temas.
 
 ### 2.6 Animaciones existentes
 
@@ -199,10 +204,10 @@ sistema de motion con tokens. Tampoco hay Lottie/Rive (no se necesitan para empe
 
 | Recurso | Cantidad | Estado |
 |---|---:|---|
-| Fuentes en `res/font` | 8 (Inter, JetBrains Mono, Orbitron, VT323, Cinzel, Fredoka) | OFL; declaradas en Ajustes. |
+| Fuentes en `res/font` | 9 archivos / 6 familias (Inter, JetBrains Mono, Orbitron, VT323, Cinzel, Fredoka) | OFL; declaradas en Ajustes. |
 | Sets de piezas | 12 (8 glifos + 4 por assets: sashite, livius, meridian, meridian_shaded) | Licencias en `assets/pieces/_licenses`. |
 | Paletas de tablero | 20 | En `ui/chess/ChessModels.kt`. |
-| SFX WAV | 24 | Procedencia no declarada → `BLOCKED` según `docs/ASSET_PROVENANCE.md`. |
+| SFX WAV | 24 | Procedencia no declarada → `BLOCKED` según `docs/ASSET_PROVENANCE.md`. El código busca `.ogg` con fallback a `.wav`; solo se empaquetan WAV. |
 | Puzzles | 17 curados + 140 de Lichess | CC0. |
 | Imágenes botánicas | 0 | Todo es Canvas. |
 | Imágenes de gatos | 11 JPEG bloqueadas + 7 memes CC0 | No empaquetables como retratos. |
@@ -215,7 +220,7 @@ sistema de motion con tokens. Tampoco hay Lottie/Rive (no se necesitan para empe
   lists, `LazyColumn` en la camada, lecturas de estado en fase de dibujo en las partes
   nuevas.
 - Riesgos actuales: precomposición de arranque de ~10 s; hasta 5 secciones compuestas
-  a la vez; decoración botánica que asigna objetos por frame; animaciones infinitas
+  a la vez (`IdleNeighborPrefetchStrategy` usa `keepRadius = 2`: la visible + 4 vecinas); decoración botánica que asigna objetos por frame; animaciones infinitas
   por tarjeta si se integran sin presupuesto; memoria baja de la máquina de build.
 - APK: ~13 MB debug, ~3,3 MB release con R8 (R8 sigue opt-in). Sin baseline profiles
   ni módulo de macrobenchmark. Sin Compose UI test en dependencias.
@@ -242,7 +247,7 @@ crea con este plan).
 
 | Punto de la orden | Realidad del repo | Brecha |
 |---|---|---|
-| Botánica como lenguaje principal | Es 1 de 24 temas y una decoración de fondo, solo en claro | **Alta** |
+| Botánica como lenguaje principal | Es 1 de 23 temas y una decoración de fondo, solo en claro | **Alta** |
 | Dark Botanical + White Botanical | Solo `BOTANICAL` claro | **Alta** |
 | Colores centralizados en tokens | 126 literales en 11 archivos | **Alta** |
 | Tema persiste entre reinicios | Ya implementado (`AppPrefs`) | Cumple |
@@ -276,7 +281,7 @@ No se implementa nada de esta sección hasta que el usuario y QA la aprueben.
    colección, nunca sobre controles, con frecuencia y memoria acotadas.
 6. **Rendimiento primero en gama baja:** presupuesto por dispositivo, estilos de dibujo
    cacheados, cero allocaciones por frame, pausa fuera de pantalla/segundo plano.
-7. **No destructivo:** se conservan los 24 temas, la navegación y todas las funciones;
+7. **No destructivo:** se conservan los 23 temas y el personalizado, la navegación y todas las funciones;
    lo nuevo se suma y lo viejo se migra con mapeo.
 
 ### 3.2 Tokens semánticos (propuesta)
@@ -298,7 +303,7 @@ depth:  flat, raised, floating, glass (con borde y sin sombras grandes)
 - `DARK_BOTANICAL`: negro verdoso profundo, grafito, verde botánico, cristal translúcido.
 - `WHITE_BOTANICAL`: marfil cálido, salvia, musgo, sombras suaves.
 - Ambas comparten estructura, radios, tipografía y composición.
-- Los 24 presets heredados se conservan; se mapean a los mismos componentes. El tema
+- Los 23 presets heredados y el personalizado se conservan; se mapean a los mismos componentes. El tema
   personalizado sigue funcionando.
 
 ### 3.3 Motion propuesto
@@ -395,7 +400,7 @@ Los “archivos afectados” son una previsión; se confirman en el gate anterio
   - [ ] Ambos temas aplicados en las 9 superficies (Inicio, Jugar, Analizar, Entrenar,
         Biblioteca, Gatos, Ajustes, Onboarding, Arranque) sin componentes “de otro tema”.
   - [ ] Persistencia tras reinicio y tras muerte de proceso (test JVM de `AppPrefs`).
-  - [ ] Los 24 temas heredados siguen seleccionables y legibles.
+  - [ ] Los 23 temas heredados y el personalizado siguen seleccionables y legibles.
   - [ ] `grep` de `Color(0x` en primitivas compartidas: solo allowlist justificada
         (paletas de tablero, retratos de gatos, assets).
   - [ ] `:app:assembleDebug` + `:app:testDebugUnitTest` en verde (de a una tarea).
@@ -534,7 +539,7 @@ Para no inflar la promesa:
 | R3 | Vídeo de referencia ausente → dirección artística a ciegas | Alta | Medio | Pedirlo (Q1); si no llega, trabajar con la orden escrita y aprobar en G2. |
 | R4 | Colisión con la sesión de la camada en `ui/cats` | Media | Alto | No editar; F6 espera acuerdo/cierre; commits separados; declarar archivos. |
 | R5 | Nombres de gatos y “Mopa espejo” sin especificar | Alta | Medio | Q2/Q4; no implementar hasta respuesta; dejar ganchos. |
-| R6 | 24 temas vs 2 botánicos → expansión | Alta | Medio | Estrategia aditiva: nuevos temas de identidad + compatibilidad de los viejos; no borrar. |
+| R6 | 23 temas + personalizado vs 2 botánicos → expansión | Alta | Medio | Estrategia aditiva: nuevos temas de identidad + compatibilidad de los viejos; no borrar. |
 | R7 | Demasiada animación → jank/batería | Media | Alto | Tokens, presupuesto por tier, pausa, stop-motion, medición en release. |
 | R8 | `BotanicalDecor` asigna por frame | Alta | Medio | Refactor de paths cacheados antes de F7; test de presupuesto. |
 | R9 | Arranque de ~10 s por calentamiento | Media | Medio | Revisar con el usuario (Q10); medir; no añadir más costo en boot. |
@@ -570,7 +575,7 @@ partes verificables.
 | Q2 | ¿Los nombres canónicos son los de la orden (Rulo, Chismoso…) o los del código (Hyper, Michis Moso…)? | Cambia UI, tests, documentación y memoria del usuario. | Lista oficial id → nombre. |
 | Q3 | ¿“Doce personajes” = 11 del roster + Bola de Pelos del Apocalipsis, o falta un gato base? | Cambia el diseño del sistema y los tests. | Confirmación. |
 | Q4 | ¿Dónde está la especificación del “comportamiento espejo” de Mopa? | No existe en el repo; no se puede implementar sin inventarla. | Documento o descripción textual. |
-| Q5 | ¿Se conservan los 24 temas o la app debe quedarse solo con Dark/White Botanical? ¿Cuál es el tema por defecto? | Define la arquitectura de temas y el riesgo de romper preferencias. | Decisión. |
+| Q5 | ¿Se conservan los 23 temas y el personalizado, o la app debe quedarse solo con Dark/White Botanical? ¿Cuál es el tema por defecto? | Define la arquitectura de temas y el riesgo de romper preferencias. | Decisión. |
 | Q6 | ¿Se crean secciones Perfil, Estadísticas y Sistema de personajes, o se reworkea la navegación actual de 5 módulos? | Define la IA y el alcance de F4. | Decisión. |
 | Q7 | ¿Cuándo habrá dispositivo ADB (o emulador) para QA visual? | Sin él no se puede firmar G4/G5/G7/G9. | Fecha o alternativa aceptada. |
 | Q8 | ¿Los retratos de gatos serán vectoriales procedurales (como la camada) o el usuario aportará imágenes licenciadas? | Define F6 y los assets. | Preferencia. |
@@ -599,7 +604,7 @@ añaden secciones de navegación; no se integran los gatos del prototipo en prod
 - Capturas antes/después, comparación visual con el vídeo o con el diseño aprobado.
 - Pruebas instrumentadas y validación en dispositivo.
 - Medición de jank/batería en release.
-- Confirmar que los 24 temas se ven bien en pantalla (solo lectura de código).
+- Confirmar que los 23 temas y el personalizado se ven bien en pantalla (solo lectura de código).
 
 **Cuando haya dispositivo, la matriz mínima de QA visual será:**
 
