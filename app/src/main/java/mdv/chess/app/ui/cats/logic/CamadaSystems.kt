@@ -3,6 +3,7 @@ package mdv.chess.app.ui.cats.logic
 import mdv.chess.app.ui.cats.model.CamadaBudget
 import mdv.chess.app.ui.cats.model.CamadaBlurMode
 import mdv.chess.app.ui.cats.model.CamadaPerformanceTier
+import mdv.chess.app.ui.cats.model.ParticleKind
 import mdv.chess.app.ui.cats.model.ParticleSpec
 import kotlin.math.floor
 import kotlin.random.Random
@@ -166,10 +167,19 @@ object CamadaMotion {
         return 32 + 16 * (buckets - clamped + 1)
     }
 
-    fun ambientSpecs(seed: Int, count: Int): List<ParticleSpec> {
+    fun ambientSpecs(
+        seed: Int,
+        count: Int,
+        tier: CamadaPerformanceTier = CamadaPerformanceTier.MID,
+    ): List<ParticleSpec> {
         if (count <= 0) return emptyList()
         val random = Random(seed xor 0x2545F491)
-        return List(count) {
+        return List(count) { index ->
+            val kind = when {
+                tier == CamadaPerformanceTier.HIGH && index % 3 == 2 -> ParticleKind.PETAL
+                index % 2 == 1 -> ParticleKind.FIREFLY
+                else -> ParticleKind.DUST
+            }
             ParticleSpec(
                 angleDeg = random.nextFloat() * 360f,
                 speed = 0.2f + random.nextFloat() * 0.6f,
@@ -177,6 +187,8 @@ object CamadaMotion {
                 alpha = 0.06f + random.nextFloat() * 0.14f,
                 phase = random.nextFloat(),
                 colorIndex = random.nextInt(3),
+                kind = kind,
+                depth = random.nextFloat(),
             )
         }
     }
@@ -194,6 +206,8 @@ object CamadaMotion {
                 alpha = 0.5f + random.nextFloat() * 0.5f,
                 phase = random.nextFloat(),
                 colorIndex = random.nextInt(3),
+                kind = ParticleKind.SPARK,
+                depth = random.nextFloat(),
             )
         }
     }

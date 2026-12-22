@@ -125,6 +125,12 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **Decisión:** el trazo de tinta usa rim fade (el fallback previsto en el plan) en vez de `PathMeasure`, para no arriesgar sin verificación en dispositivo.
 - **Evidencia:** `CatRigMathTest` y suites de la camada en verde; `assembleDebug` en verde; suite completa 376 tests, 0 fallos, 1 saltado.
 
+#### F12.5 · Teaser vivo y partículas con intención (Ingeniería Compose)
+- **Plan:** familias de partícula (polvo, luciérnaga, chispa, pétalo), profundidad, grano de papel, hojas con parallax y fuga de color en el teaser.
+- **Hecho:** `ParticleKind` y `depth` en el modelo; specs por tier; dibujo por familia; `colorLeak` en la silueta; backdrop con grano en MID y hojas en HIGH.
+- **Decisión:** el radio de blur no se anima por frame; respira la pose y la fuga de color.
+- **Evidencia:** suites de la camada en verde; `assembleDebug` en verde; suite completa 377 tests, 0 fallos, 1 saltado.
+
 ## Cierre
 
 - [x] Suite completa en verde.

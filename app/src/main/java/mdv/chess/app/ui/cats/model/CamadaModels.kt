@@ -112,6 +112,9 @@ data class CamadaProgress(
     val allIntroduced: Boolean get() = complete && pending == 0
 }
 
+/** Familia visual de una partícula: cada una tiene una intención distinta. */
+enum class ParticleKind { DUST, FIREFLY, SPARK, PETAL }
+
 /**
  * Especificación inmutable de una partícula. Se calcula una vez y se reutiliza
  * en cada frame: el dibujo solo deriva posición/alpha de estos valores.
@@ -123,6 +126,8 @@ data class ParticleSpec(
     val alpha: Float,
     val phase: Float,
     val colorIndex: Int,
+    val kind: ParticleKind = ParticleKind.DUST,
+    val depth: Float = 0.5f,
 ) {
     init {
         require(speed > 0f)
@@ -130,6 +135,7 @@ data class ParticleSpec(
         require(alpha in 0f..1f)
         require(phase in 0f..1f)
         require(colorIndex >= 0)
+        require(depth in 0f..1f) { "depth fuera de 0..1: $depth" }
     }
 }
 

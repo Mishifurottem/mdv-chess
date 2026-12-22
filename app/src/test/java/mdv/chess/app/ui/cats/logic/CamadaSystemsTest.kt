@@ -3,6 +3,7 @@ package mdv.chess.app.ui.cats.logic
 import mdv.chess.app.ui.cats.model.CamadaBlurMode
 import mdv.chess.app.ui.cats.model.CamadaPerformanceTier
 import mdv.chess.app.ui.cats.model.CamadaStage
+import mdv.chess.app.ui.cats.model.ParticleKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertThrows
@@ -136,9 +137,24 @@ class CamadaSystemsTest {
             assertTrue(it.speed > 0f)
             assertTrue(it.radius > 0f)
             assertTrue(it.colorIndex in 0..2)
+            assertTrue(it.depth in 0f..1f)
         }
         assertTrue(CamadaMotion.ambientSpecs(seed, 0).isEmpty())
         assertTrue(CamadaMotion.burstSpecs(seed, -2).isEmpty())
+    }
+
+    @Test
+    fun `las particulas cambian de familia por tier`() {
+        val seed = CamadaMotion.seed("copito")
+        assertTrue(
+            CamadaMotion.ambientSpecs(seed, 5, CamadaPerformanceTier.MID)
+                .none { it.kind == ParticleKind.PETAL },
+        )
+        assertTrue(
+            CamadaMotion.ambientSpecs(seed, 5, CamadaPerformanceTier.HIGH)
+                .any { it.kind == ParticleKind.PETAL },
+        )
+        assertTrue(CamadaMotion.burstSpecs(seed, 8).all { it.kind == ParticleKind.SPARK })
     }
 
     @Test

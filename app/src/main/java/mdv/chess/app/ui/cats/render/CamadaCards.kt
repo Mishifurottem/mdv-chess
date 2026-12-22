@@ -314,6 +314,7 @@ fun CatTeaserCard(
         .roundToInt()
         .coerceIn(1, 4)
     val radius = (CamadaPerformance.maxTeaserBlurDp(budget.tier) * effectiveBucket / 4f).dp
+    val colorLeak = ((4 - effectiveBucket) / 3f).coerceIn(0f, 1f)
     val clock = rememberCamadaClock(animate, reducedMotion)
     val timeMs: () -> Long = {
         previewTimeMs ?: ((clock?.value ?: 0f) * CamadaBehavior.HORIZON_MS).toLong()
@@ -345,12 +346,14 @@ fun CatTeaserCard(
                     budget = budget,
                     timeMs = timeMs,
                     reducedMotion = reducedMotion,
+                    colorLeak = colorLeak,
                     modifier = Modifier.matchParentSize(),
                 )
                 CamadaBlurMode.PREBLURRED -> PreblurredTeaser(
                     catId = cat.id,
                     bucket = effectiveBucket,
                     budget = budget,
+                    colorLeak = colorLeak,
                     modifier = Modifier.matchParentSize(),
                 )
                 CamadaBlurMode.VEIL -> {
@@ -363,6 +366,7 @@ fun CatTeaserCard(
                         silhouetteInk = CamadaStage.TEASED.silhouetteInk,
                         timeMs = timeMs,
                         reducedMotion = reducedMotion,
+                        colorLeak = colorLeak,
                     )
                     Box(
                         Modifier
@@ -449,6 +453,7 @@ private fun NativeBlurredTeaser(
     budget: CamadaBudget,
     timeMs: () -> Long,
     reducedMotion: Boolean,
+    colorLeak: Float,
     modifier: Modifier = Modifier,
 ) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -462,11 +467,12 @@ private fun NativeBlurredTeaser(
                 silhouetteInk = CamadaStage.TEASED.silhouetteInk,
                 timeMs = timeMs,
                 reducedMotion = reducedMotion,
+                colorLeak = colorLeak,
             )
         }
     } else {
         // Defensa: nunca debería elegirse NATIVE por debajo de API 31.
-        PreblurredTeaser(catId, bucket = 3, budget = budget, modifier = modifier)
+        PreblurredTeaser(catId, bucket = 3, budget = budget, colorLeak = colorLeak, modifier = modifier)
     }
 }
 
@@ -475,11 +481,12 @@ private fun PreblurredTeaser(
     catId: String,
     bucket: Int,
     budget: CamadaBudget,
+    colorLeak: Float,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
     val bitmap = remember(catId, bucket, density) {
-        renderPreblurredCat(density, catId, bucket, budget)
+        renderPreblurredCat(density, catId, bucket, budget, colorLeak)
     }
     Canvas(modifier) {
         drawImage(
@@ -505,6 +512,7 @@ private fun renderPreblurredCat(
     catId: String,
     bucket: Int,
     budget: CamadaBudget,
+    colorLeak: Float,
 ): ImageBitmap {
     val side = CamadaMotion.preblurSidePx(bucket)
     val bitmap = ImageBitmap(side, side)
@@ -530,6 +538,7 @@ private fun renderPreblurredCat(
             particleColors = emptyList(),
             budget = budget,
             silhouetteInk = CamadaStage.TEASED.silhouetteInk,
+            colorLeak = colorLeak,
         )
     }
     return bitmap

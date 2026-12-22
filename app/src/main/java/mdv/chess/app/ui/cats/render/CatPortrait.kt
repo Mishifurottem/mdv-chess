@@ -21,7 +21,6 @@ import mdv.chess.app.ui.cats.character.CamadaBehavior
 import mdv.chess.app.ui.cats.character.CamadaBehaviorPlan
 import mdv.chess.app.ui.cats.character.CamadaDrivers
 import mdv.chess.app.ui.cats.character.CatPersonalities
-import mdv.chess.app.ui.cats.character.RigPart
 import mdv.chess.app.ui.cats.logic.CamadaMotion
 import mdv.chess.app.ui.cats.model.CamadaBudget
 import mdv.chess.app.ui.cats.model.CamadaLayer
@@ -176,6 +175,12 @@ class CatPortraitPaths {
 private val Ink = Color(0xFF2A2E27)
 private val RimStroke = Stroke(width = 1.1f)
 
+/** Grano de papel determinista: se calcula una vez, se dibuja por índice. */
+private val GrainOffsets: List<Offset> = run {
+    val random = kotlin.random.Random(0x5EED)
+    List(24) { Offset(4f + random.nextFloat() * 92f, 4f + random.nextFloat() * 92f) }
+}
+
 /** Offsets fijos: no se asigna nada por frame. */
 private val SpotOffsets = listOf(
     Offset(30f, 28f), Offset(58f, 24f), Offset(70f, 38f),
@@ -235,6 +240,7 @@ fun DrawScope.drawCatPortrait(
     tailEvent: Float = 0f,
     bodyBreath: Float = 0f,
     eventWeight: Float = 0f,
+    colorLeak: Float = 0f,
 ) {
     val bloom = bloomProgress.coerceIn(0f, 1f)
     val open = eyeOpen.coerceIn(0f, 1f)
@@ -249,9 +255,9 @@ fun DrawScope.drawCatPortrait(
                 scaleY = CatRigMath.bodyScaleY(bodyBreath, eventWeight),
                 pivot = Offset(50f, 85f),
             ) {
-                if (CamadaLayer.BACKDROP in layers) drawBackdrop(palette, headTiltDeg)
+                if (CamadaLayer.BACKDROP in layers) drawBackdrop(palette, headTiltDeg, budget.tier)
                 if (CamadaLayer.SILHOUETTE in layers) {
-                    drawSilhouette(paths, palette, silhouetteInk, tailIdle, tailEvent)
+                    drawSilhouette(paths, palette, silhouetteInk, tailIdle, tailEvent, colorLeak)
                 }
                 if (CamadaLayer.BLOOM in layers) {
                     drawBloom(
@@ -305,7 +311,11 @@ private inline fun DrawScope.withHead(
     }
 }
 
-private fun DrawScope.drawBackdrop(palette: CatPalette, headTilt: Float) {
+private fun DrawScope.drawBackdrop(
+    palette: CatPalette,
+    headTilt: Float,
+    tier: mdv.chess.app.ui.cats.model.CamadaPerformanceTier,
+) {
     drawCircle(palette.accent.copy(alpha = 0.05f), radius = 46f, center = Offset(50f, 56f))
     drawCircle(palette.accent.copy(alpha = 0.04f), radius = 34f, center = Offset(50f, 56f))
     rotate(degrees = -24f + headTilt * 0.4f, pivot = Offset(14f, 92f)) {
@@ -320,6 +330,24 @@ private fun DrawScope.drawBackdrop(palette: CatPalette, headTilt: Float) {
         topLeft = Offset(28f - headTilt * 0.6f, 95f),
         size = Size(44f, 6f),
     )
+    if (tier != mdv.chess.app.ui.cats.model.CamadaPerformanceTier.LOW) {
+        var grain = 0
+        while (grain < GrainOffsets.size) {
+            drawCircle(Ink.copy(alpha = 0.035f), radius = 0.55f, center = GrainOffsets[grain])
+            grain++
+        }
+    }
+    if (tier == mdv.chess.app.ui.cats.model.CamadaPerformanceTier.HIGH) {
+        // Hojas de primer plano con parallax mínimo.
+        translate(left = headTilt * 0.5f, top = 0f) {
+            rotate(degrees = -30f, pivot = Offset(8f, 100f)) {
+                drawOval(palette.accent.copy(alpha = 0.07f), topLeft = Offset(-6f, 92f), size = Size(30f, 10f))
+            }
+            rotate(degrees = 24f, pivot = Offset(92f, 100f)) {
+                drawOval(palette.accent.copy(alpha = 0.06f), topLeft = Offset(76f, 94f), size = Size(30f, 10f))
+            }
+        }
+    }
 }
 
 private fun DrawScope.drawTail(color: Color, tailIdle: Float, tailEvent: Float, alpha: Float = 1f) {
@@ -351,14 +379,20 @@ private fun DrawScope.drawSilhouette(
     ink: Float,
     tailIdle: Float,
     tailEvent: Float,
+    colorLeak: Float,
 ) {
     val strength = ink.coerceIn(0f, 1f)
+    val leak = colorLeak.coerceIn(0f, 1f)
     drawTail(Ink, tailIdle, tailEvent, alpha = 0.9f * strength)
     drawPath(paths.earLeft, Ink.copy(alpha = 0.92f * strength))
     drawPath(paths.earRight, Ink.copy(alpha = 0.92f * strength))
     drawPath(paths.chest, Ink.copy(alpha = 0.86f * strength))
     drawPath(paths.head, Ink.copy(alpha = 0.92f * strength))
-    drawPath(paths.head, palette.accent.copy(alpha = 0.55f * strength), style = RimStroke)
+    drawPath(
+        paths.head,
+        palette.accent.copy(alpha = (0.55f * strength + 0.35f * leak).coerceIn(0f, 1f)),
+        style = RimStroke,
+    )
 }
 
 private fun DrawScope.drawBloom(
@@ -532,13 +566,35 @@ private fun DrawScope.drawAmbientParticles(
         val spec = specs[index]
         val t = (phase + spec.phase) % 1f
         val angle = spec.angleDeg * PI.toFloat() / 180f
-        val x = 50f + cos(angle) * (spec.speed * 26f) + sin(t * 2f * PI.toFloat()) * 4f
-        val y = 62f + sin(angle) * (spec.speed * 18f) - t * 22f
-        drawCircle(
-            colors[spec.colorIndex % colors.size].copy(alpha = spec.alpha * (1f - t)),
-            radius = spec.radius,
-            center = Offset(x, y),
-        )
+        val color = colors[spec.colorIndex % colors.size]
+        val depth = 0.6f + 0.8f * spec.depth
+        when (spec.kind) {
+            mdv.chess.app.ui.cats.model.ParticleKind.DUST -> {
+                val x = 50f + cos(angle) * (spec.speed * 26f) + sin(t * 2f * PI.toFloat()) * 4f
+                val y = 62f + sin(angle) * (spec.speed * 18f) - t * 22f
+                drawCircle(color.copy(alpha = spec.alpha * (1f - t)), radius = spec.radius * depth, center = Offset(x, y))
+            }
+            mdv.chess.app.ui.cats.model.ParticleKind.FIREFLY -> {
+                val baseX = 50f + cos(angle) * 30f
+                val baseY = 72f + sin(angle) * 18f
+                val x = baseX + (50f - baseX) * t * 0.5f
+                val y = baseY + (52f - baseY) * t * 0.5f
+                val pulse = 0.55f + 0.45f * sin(t * 4f * PI.toFloat())
+                drawCircle(color.copy(alpha = spec.alpha * 1.8f * pulse), radius = spec.radius * depth, center = Offset(x, y))
+            }
+            mdv.chess.app.ui.cats.model.ParticleKind.PETAL -> {
+                val x = 50f + cos(angle) * 26f + sin(t * 2f * PI.toFloat()) * 6f
+                val y = 36f + t * 48f
+                drawOval(
+                    color.copy(alpha = spec.alpha * (1f - t * 0.7f)),
+                    topLeft = Offset(x, y),
+                    size = Size(spec.radius * 2.2f * depth, spec.radius * depth),
+                )
+            }
+            mdv.chess.app.ui.cats.model.ParticleKind.SPARK -> {
+                drawCircle(color.copy(alpha = spec.alpha * (1f - t)), radius = spec.radius * depth, center = Offset(50f, 52f))
+            }
+        }
         index++
     }
 }
@@ -558,11 +614,19 @@ private fun DrawScope.drawBurstParticles(
         val x = 50f + cos(angle) * distance
         val y = 52f + sin(angle) * distance + 9f * eased * eased
         val alpha = ((1f - progress) * spec.alpha).coerceIn(0f, 1f)
-        drawCircle(
-            colors[spec.colorIndex % colors.size].copy(alpha = alpha),
-            radius = (spec.radius * (1f - 0.35f * progress)).coerceAtLeast(0.4f),
-            center = Offset(x, y),
-        )
+        val color = colors[spec.colorIndex % colors.size].copy(alpha = alpha)
+        val radius = (spec.radius * (1f - 0.35f * progress)).coerceAtLeast(0.4f)
+        if (spec.kind == mdv.chess.app.ui.cats.model.ParticleKind.SPARK) {
+            val angleBack = angle + PI.toFloat()
+            drawLine(
+                color.copy(alpha = alpha * 0.5f),
+                Offset(x + cos(angleBack) * radius * 2.4f, y + sin(angleBack) * radius * 2.4f),
+                Offset(x, y),
+                strokeWidth = 1f,
+                cap = StrokeCap.Round,
+            )
+        }
+        drawCircle(color, radius = radius, center = Offset(x, y))
         index++
     }
 }
@@ -586,14 +650,15 @@ fun CatPortraitCanvas(
     behaviorPlan: CamadaBehaviorPlan = CamadaBehaviorPlan(),
     mood: CatEmotion = CatEmotion.CALM,
     reducedMotion: Boolean = false,
+    colorLeak: Float = 0f,
 ) {
     val paths = remember { CatPortraitPaths() }
     val palette = remember(catId) { CatPalettes.of(catId) }
     val seed = remember(catId) { CamadaMotion.seed(catId) }
     val personality = remember(catId) { CatPersonalities.of(catId) }
     val behaviorOut = remember { FloatArray(BehaviorKind.entries.size) }
-    val ambientSpecs = remember(seed, budget.ambientParticles) {
-        CamadaMotion.ambientSpecs(seed, budget.ambientParticles)
+    val ambientSpecs = remember(seed, budget.ambientParticles, budget.tier) {
+        CamadaMotion.ambientSpecs(seed, budget.ambientParticles, budget.tier)
     }
     val burstSpecs = remember(seed, budget.burstParticles) {
         CamadaMotion.burstSpecs(seed, budget.burstParticles)
@@ -618,7 +683,10 @@ fun CatPortraitCanvas(
         val blinkEvent = behaviorOut[BehaviorKind.SLOW_BLINK.ordinal]
         val tailEvent = behaviorOut[BehaviorKind.TAIL_FLICK.ordinal]
 
-        val headTilt = CatRigMath.headTiltDeg(breath, saccadeX, headEvent, personality.archetype)
+        val headTilt = (
+            CatRigMath.headTiltDeg(breath, saccadeX, headEvent, personality.archetype) +
+                CamadaDrivers.moodBias(mood) * 0.4f
+            ).coerceIn(-CatRigMath.MAX_HEAD_TILT_DEG, CatRigMath.MAX_HEAD_TILT_DEG)
         val eyeOpen = (1f - maxOf(blink, blinkEvent)).coerceIn(0f, 1f)
 
         drawCatPortrait(
@@ -646,6 +714,7 @@ fun CatPortraitCanvas(
             tailEvent = tailEvent,
             bodyBreath = breath,
             eventWeight = maxOf(headEvent, tailEvent),
+            colorLeak = colorLeak,
         )
     }
 }
