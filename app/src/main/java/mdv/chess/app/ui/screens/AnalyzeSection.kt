@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mdv.chess.app.data.AppPrefs
@@ -274,6 +276,15 @@ fun AnalyzeSection(
             null
         }
     }
+    // Marcadores costosos (generan movimientos): solo cambian con la partida.
+    val mateMarkers = remember(positions) {
+        positions.indices.filter { MoveGeneratorKt.isCheckmate(positions[it]) }.toSet()
+    }
+    val errorMarkers = remember(classification) {
+        classification.indices.filter {
+            classification.getOrNull(it) == MoveClass.MISTAKE || classification.getOrNull(it) == MoveClass.BLUNDER
+        }.toSet()
+    }
 
     Column(
         modifier
@@ -377,8 +388,22 @@ fun AnalyzeSection(
                     size = 10.sp,
                     color = cs.onSurfaceVariant,
                 )
-                val renderedLines = remember(info, position) {
-                    info.lines.map { line -> line to pvToSanText(position, line.pv, 6) }
+                // El motor emite `info` en ráfaga: el SAN se calcula cuando la
+                // línea se asienta y fuera del hilo principal, no en cada emisión.
+                val lines = info.lines
+                val renderedLines by produceState(
+                    initialValue = emptyList<Pair<EngineLine, String>>(),
+                    lines,
+                    position,
+                ) {
+                    if (lines.isEmpty()) {
+                        value = emptyList()
+                        return@produceState
+                    }
+                    delay(250)
+                    value = withContext(Dispatchers.Default) {
+                        lines.map { line -> line to pvToSanText(position, line.pv, 6) }
+                    }
                 }
                 renderedLines.forEach { (line, sanText) ->
                     Text(
@@ -406,10 +431,8 @@ fun AnalyzeSection(
                 evals = evals,
                 selected = currentPly,
                 onSelect = { currentPly = it.coerceIn(positions.indices) },
-                mateMarkers = positions.indices.filter { MoveGeneratorKt.isCheckmate(positions[it]) }.toSet(),
-                errorMarkers = classification.indices.filter {
-                    classification.getOrNull(it) == MoveClass.MISTAKE || classification.getOrNull(it) == MoveClass.BLUNDER
-                }.toSet(),
+                mateMarkers = mateMarkers,
+                errorMarkers = errorMarkers,
             )
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
