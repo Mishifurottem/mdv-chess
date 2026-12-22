@@ -179,6 +179,7 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **Presupuesto:** verificado `animatedIds` (héroe + visibles, máx. 1/2/4) y reloj creado solo con tarjeta visible.
 - **Verificación:** misma corrida aislada (397 tests, 0 fallos, 1 saltado). **Commit:** `67bf92f`.
 - **Árbol principal:** suite completa posterior → **413 tests, 0 fallos, 1 saltado**.
+- **Revisión de movimiento:** APROBAR con observaciones (`MOTION_REVIEW.md`): reveal de 1.200 ms frente al token de 520 ms, stagger de 70 ms frente a 24 ms y pausa por ciclo de vida no explícita.
 
 ### F16.3 · Medición release de la pestaña Gatos (Rendimiento)
 - **Plan:** instalar un release firmado con clave debug, navegar a Gatos, resetear `gfxinfo`, dejar animar y capturar `gfxinfo`/`framestats` en `docs/camada/`.
