@@ -2,6 +2,7 @@ package mdv.chess.app.ui.screens
 
 import android.graphics.BitmapFactory
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -61,8 +62,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import mdv.chess.app.data.AppPrefs
+import mdv.chess.app.data.ThemeFamily
+import mdv.chess.app.data.ThemePolicy
 import mdv.chess.app.engine.BotLevels
 import mdv.chess.app.ui.components.Mono
+import mdv.chess.app.ui.components.PrimaryThemeSelector
 import mdv.chess.app.ui.theme.GlobalThemeId
 import mdv.chess.app.ui.theme.globalThemeSpec
 import mdv.chess.app.ui.chess.BoardPalettes
@@ -222,20 +226,18 @@ private fun WelcomeStep(onContinue: () -> Unit) {
 
 @Composable
 private fun ThemeStep(prefs: AppPrefs, onContinue: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    var selected by remember { mutableStateOf(GlobalThemeId.fromKey(prefs.globalThemeKey)) }
-    var showCustom by remember { mutableStateOf(selected == GlobalThemeId.CUSTOM_HUD) }
+    val selected = GlobalThemeId.fromKey(prefs.globalThemeKey)
+    val showCustom = selected == GlobalThemeId.CUSTOM_HUD
+    var advanced by remember {
+        mutableStateOf(ThemePolicy.familyOf(prefs.globalThemeKey) != ThemeFamily.BOTANICAL)
+    }
 
     fun applyTheme(id: GlobalThemeId) {
-        selected = id
         prefs.updateGlobalThemeKey(id.key)
         val spec = globalThemeSpec(id)
         if (id != GlobalThemeId.CUSTOM_HUD) {
             prefs.updateBoardPalette(spec.boardPaletteIndex)
             prefs.updatePieceSet(spec.pieceSetIndex)
-            showCustom = false
-        } else {
-            showCustom = true
         }
     }
 
@@ -255,18 +257,39 @@ private fun ThemeStep(prefs: AppPrefs, onContinue: () -> Unit) {
         Text("Toda la interfaz cambia en tiempo real. Puedes cambiarlo luego en Ajustes.", style = MaterialTheme.typography.bodySmall, color = OnbColors.gray, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(16.dp))
 
-        val all = GlobalThemeId.presets + GlobalThemeId.CUSTOM_HUD
-        all.chunked(2).forEach { rowItems ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                rowItems.forEach { id ->
-                    ThemeCard(id = id, selected = selected == id, onClick = { applyTheme(id) }, modifier = Modifier.weight(1f))
+        PrimaryThemeSelector(
+            prefs = prefs,
+            labelColor = OnbColors.white,
+            mutedColor = OnbColors.gray,
+            borderColor = OnbColors.line,
+            surfaceColor = OnbColors.surface,
+            accentColor = OnbColors.white,
+        )
+
+        Spacer(Modifier.height(8.dp))
+        TextButton(onClick = { advanced = !advanced }) {
+            Mono(
+                if (advanced) "▾ Avanzado · temas heredados" else "▸ Avanzado · temas heredados",
+                size = 10.sp,
+                color = OnbColors.gray,
+            )
+        }
+        AnimatedVisibility(visible = advanced) {
+            Column(Modifier.fillMaxWidth()) {
+                val legacy = GlobalThemeId.presets.filterNot { it == GlobalThemeId.BOTANICAL } + GlobalThemeId.CUSTOM_HUD
+                legacy.chunked(2).forEach { rowItems ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        rowItems.forEach { id ->
+                            ThemeCard(id = id, selected = selected == id, onClick = { applyTheme(id) }, modifier = Modifier.weight(1f))
+                        }
+                        if (rowItems.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.height(10.dp))
                 }
-                if (rowItems.size == 1) Spacer(Modifier.weight(1f))
             }
-            Spacer(Modifier.height(10.dp))
         }
 
-        if (showCustom || selected == GlobalThemeId.CUSTOM_HUD) {
+        if (showCustom) {
             Spacer(Modifier.height(8.dp))
             Column(
                 Modifier

@@ -63,6 +63,7 @@ import mdv.chess.app.ui.chess.PieceSets
 import mdv.chess.app.ui.chess.pieceGlyph
 import mdv.chess.app.ui.components.Mono
 import mdv.chess.app.ui.components.PillSelector
+import mdv.chess.app.ui.components.PrimaryThemeSelector
 import mdv.chess.app.ui.theme.GlobalThemeId
 import mdv.chess.app.ui.theme.globalThemeSpec
 
@@ -79,6 +80,10 @@ fun SettingsDialog(
     val engineIds = remember { engineManager.engineIds() }
     val selectedEngineIndex = engineIds.indexOfFirst { it.key == engineManager.selectedEngineId().key }.coerceAtLeast(0)
     val selectedGlobal = GlobalThemeId.fromKey(prefs.globalThemeKey)
+    // La pareja botánica se presenta arriba; aquí quedan los 23 heredados + personalizado.
+    val legacyThemes = remember {
+        GlobalThemeId.presets.filterNot { it == GlobalThemeId.BOTANICAL } + GlobalThemeId.CUSTOM_HUD
+    }
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -160,14 +165,11 @@ fun SettingsDialog(
                 }
 
                 SettingGroup("Identidad visual") {
-                    Text(
-                        "Elige un tema global para toda la app, o personaliza piezas/tablero/base visual.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = cs.onSurfaceVariant,
-                    )
-                    Collapsible("Temas globales", initiallyOpen = false) {
+                    PrimaryThemeSelector(prefs = prefs)
+                    Spacer(Modifier.height(4.dp))
+                    Collapsible("Avanzado · temas heredados", initiallyOpen = false) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            (GlobalThemeId.entries.toList()).forEach { id ->
+                            legacyThemes.forEach { id ->
                                 val selected = selectedGlobal == id
                                 Row(
                                     Modifier
