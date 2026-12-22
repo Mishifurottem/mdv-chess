@@ -56,11 +56,23 @@
 
 ## Pendiente para la mañana
 
-- [ ] **Reconectar el teléfono** → instalar el APK final, correr la suite instrumentada y la medición de cierre.
+- [x] **Reconectar el teléfono** → APK final instalado, suite instrumentada 7/7 y medición de cierre (2026-12-22 10:03).
 - [ ] F6: gatos en producción con el sistema visual nuevo.
 - [ ] U1: decidir el calentamiento de arranque de 10 s.
 - [ ] Video promocional: falta material del usuario (video de referencia, grabación, música).
 - [ ] API 26 real no probada.
+
+## Verificación final en dispositivo · 2026-12-22 10:03
+
+El teléfono se reconectó por USB por la mañana y se completó lo pendiente:
+
+| Comprobación | Resultado |
+|---|---|
+| Suite instrumentada (`connectedDebugAndroidTest`) | **7/7 tests en verde** · BUILD SUCCESSFUL en 44 s |
+| APK final instalado | `dist/MDV-Chess-v12-night-release.apk` (release firmado con clave debug, datos conservados) |
+| Backup de datos previo a los tests | `/tmp/opencode/adb/mdv-data-20261222-100305.tar` (644 KiB) |
+| Arranque en frío final (5×) | 417 / 440 / 607 / 354 / 357 ms → **mediana 417 ms** |
+| Swipe final (120 frames) | UI p50 **0,96 ms** · p95 **1,89 ms** · peor 60,47 ms · jank 7,5 % por métrica total a 120 Hz |
 
 ## Cómo probar por ADB
 
