@@ -131,6 +131,11 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **Decisión:** el radio de blur no se anima por frame; respira la pose y la fuga de color.
 - **Evidencia:** suites de la camada en verde; `assembleDebug` en verde; suite completa 377 tests, 0 fallos, 1 saltado.
 
+#### F12.6 · Previews de carácter y retrato (Ingeniería Compose)
+- **Plan:** scrubber temporal, un preview nombrado por beat en su punto medio, 4 arquetipos, tiers, movimiento reducido, teaser, inspector de capas, 64/112/pantalla completa, comparativa LOW/HIGH e inspector de comportamiento.
+- **Hecho:** `CamadaPreviews.kt` ampliado; todos los previews usan tiempo fijo y `animate = false` para no correr loops infinitos.
+- **Evidencia:** `assembleDebug` en verde; suite completa 377 tests, 0 fallos, 1 saltado.
+
 ## Cierre
 
 - [x] Suite completa en verde.
