@@ -20,13 +20,28 @@ Todas las tareas Gradle bajo `flock -w 900 /tmp/opencode/gradle.lock` con
 | Métrica | Valor |
 |---|---|
 | Tests JVM (`testDebugUnitTest`) | **417 tests · 0 fallos · 0 errores · 1 omitido** (71 suites) |
-| APK debug | 13 MB |
-| APK release (sin firmar) | 9,6 MB |
+| APK debug | 13 476 884 B (13 MB) |
+| APK release (sin firmar) | 10 020 740 B (9,6 MB) |
 | Permiso `INTERNET` | Ausente |
 | Dependencias nuevas en el rework | Ninguna (no se tocó `build.gradle.kts` ni el catálogo) |
 | Emojis usados como icono fuera de `ui/cats` | 0 (set `MdvIcons`) |
 | Colores literales en primitivas compartidas | 2, ambos sombra del tablero en `ChessBoard.kt` (arte del tablero, allowlist) |
 | Vídeos/GIF en la app | Solo `res/raw/mdv_boot_intro.mp4`, sin referencia en código; se conserva por decisión Q9 |
+
+Verificación final repetida sobre el árbol estabilizado (HEAD `ab7c09b` + este
+informe): `assembleDebug`, `testDebugUnitTest` y `assembleRelease` en verde, con
+las cifras de arriba.
+
+## 2.1 Contraste y tokens
+
+`BotanicalTokensTest` (dentro de la suite) verifica:
+
+- Dark Botanical cumple **AA en todos los roles de texto**.
+- White Botanical cumple **AA en todos los roles de texto**.
+- El esquema Material se deriva de los roles botánicos (sin colores sueltos).
+
+Regla pendiente de la matriz de dispositivo: comprobar el resultado real en
+pantalla con ambos temas y escala de fuente hasta 200 %.
 
 ## 3. Estado por fase
 
