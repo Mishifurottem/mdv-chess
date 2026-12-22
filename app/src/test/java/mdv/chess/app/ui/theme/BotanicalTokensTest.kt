@@ -61,4 +61,42 @@ class BotanicalTokensTest {
         assertEquals(WhiteBotanicalPalette.leaf, white.primary)
         assertEquals(WhiteBotanicalPalette.text, white.onBackground)
     }
+
+    /**
+     * No basta con que la paleta declarada tenga contraste: se comprueba el
+     * esquema Material ya mapeado, rol por rol, para detectar un `onX` cruzado
+     * o invertido en cualquiera de los dos temas.
+     */
+    private fun assertSchemeContrast(name: String, scheme: androidx.compose.material3.ColorScheme) {
+        assertContrast("$name onBackground/background", scheme.onBackground, scheme.background, 4.5f)
+        assertContrast("$name onSurface/surface", scheme.onSurface, scheme.surface, 4.5f)
+        assertContrast("$name onPrimary/primary", scheme.onPrimary, scheme.primary, 4.5f)
+        assertContrast("$name onSecondary/secondary", scheme.onSecondary, scheme.secondary, 4.5f)
+        assertContrast("$name onTertiary/tertiary", scheme.onTertiary, scheme.tertiary, 4.5f)
+        assertContrast("$name onError/error", scheme.onError, scheme.error, 4.5f)
+        assertContrast(
+            "$name onSurfaceVariant/surfaceVariant",
+            scheme.onSurfaceVariant,
+            scheme.surfaceVariant,
+            4.5f,
+        )
+        assertContrast(
+            "$name onPrimaryContainer/primaryContainer",
+            scheme.onPrimaryContainer,
+            scheme.primaryContainer,
+            4.5f,
+        )
+        assertContrast(
+            "$name onSecondaryContainer/secondaryContainer",
+            scheme.onSecondaryContainer,
+            scheme.secondaryContainer,
+            4.5f,
+        )
+    }
+
+    @Test
+    fun `el esquema Material mantiene AA por rol en ambos temas`() {
+        assertSchemeContrast("dark", DarkBotanicalPalette.toColorScheme(dark = true))
+        assertSchemeContrast("white", WhiteBotanicalPalette.toColorScheme(dark = false))
+    }
 }

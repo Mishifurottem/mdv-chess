@@ -1,6 +1,7 @@
 package mdv.chess.app.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -279,6 +280,9 @@ fun MdvTheme(
         }
     }
     CompositionLocalProvider(
+        // Sin Surface que fije el color, el contenido hereda negro por defecto:
+        // en tema oscuro eso oculta el texto. El tema define el rol correcto.
+        LocalContentColor provides scheme.onBackground,
         LocalGlobalThemeId provides globalThemeId,
         LocalBotanicalPalette provides if (botanical) palette else WhiteBotanicalPalette,
         LocalBotanicalDark provides (botanical && customDark),

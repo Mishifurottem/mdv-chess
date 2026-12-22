@@ -13,9 +13,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,13 +60,14 @@ fun Panel(
     } else {
         shape
     }
-    Column(
-        modifier
-            .clip(effectiveShape)
-            .background(cs.surface)
-            .border(1.dp, accent?.copy(alpha = 0.45f) ?: cs.outline.copy(alpha = 0.55f), effectiveShape)
-            .padding(contentPadding),
-    ) {
+    CompositionLocalProvider(LocalContentColor provides cs.onSurface) {
+        Column(
+            modifier
+                .clip(effectiveShape)
+                .background(cs.surface)
+                .border(1.dp, accent?.copy(alpha = 0.45f) ?: cs.outline.copy(alpha = 0.55f), effectiveShape)
+                .padding(contentPadding),
+        ) {
         if (title != null) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = cs.onSurface)
             if (subtitle != null) {
@@ -76,7 +79,8 @@ fun Panel(
             }
             Spacer(Modifier.height(12.dp))
         }
-        content()
+            content()
+        }
     }
 }
 

@@ -17,10 +17,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -269,6 +271,7 @@ fun MdvDialog(
         label = "mdv-dialog-entry",
     )
     Dialog(onDismissRequest = onDismiss) {
+        CompositionLocalProvider(LocalContentColor provides cs.onSurface) {
         Column(
             modifier
                 .fillMaxWidth()
@@ -301,6 +304,7 @@ fun MdvDialog(
                     )
                 }
             }
+        }
         }
     }
 }
