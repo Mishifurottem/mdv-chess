@@ -32,4 +32,18 @@ class IdleNeighborPrefetchStrategyTest {
     fun `radio cero no pide nada`() {
         assertEquals(emptySet<Int>(), neighborIndexes(10, 10, radius = 0))
     }
+
+    @Test
+    fun `durante el scroll se pide la pagina entrante segun la direccion`() {
+        // Hacia delante: la siguiente a la última visible.
+        assertEquals(6, scrollPrefetchIndex(firstVisible = 4, lastVisible = 5, total = 10, forward = true))
+        // Hacia atrás: la anterior a la primera visible.
+        assertEquals(3, scrollPrefetchIndex(firstVisible = 4, lastVisible = 5, total = 10, forward = false))
+    }
+
+    @Test
+    fun `no se pide fuera de los limites de la lista`() {
+        assertEquals(null, scrollPrefetchIndex(firstVisible = 9, lastVisible = 9, total = 10, forward = true))
+        assertEquals(null, scrollPrefetchIndex(firstVisible = 0, lastVisible = 0, total = 10, forward = false))
+    }
 }

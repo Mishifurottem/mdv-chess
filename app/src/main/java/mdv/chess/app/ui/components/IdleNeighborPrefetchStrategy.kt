@@ -8,13 +8,16 @@ import androidx.compose.foundation.lazy.layout.LazyLayoutPrefetchState
 import androidx.compose.foundation.lazy.layout.NestedPrefetchScope
 
 /**
- * Prefetch de los vecinos de la cinta panorámica.
+ * Prefetch de la cinta panorámica, en dos momentos:
  *
- * LazyRow ya precompone durante el gesto, pero eso no evita el tirón del primer
- * frame: la sección se compone justo cuando entra en pantalla. Esta estrategia
- * guarda el ámbito de medida para que, al quedar la cinta en reposo, se pueda
- * pedir la precomposición de la página anterior y la siguiente. Cuando el gesto
- * empieza, la sección ya está compuesta y se reutiliza.
+ * - **Durante el gesto**: la página que entra en la dirección del scroll se
+ *   compone antes de que el fling termine (equivalente al prefetch de la
+ *   estrategia por defecto de Compose, que esta clase sustituye).
+ * - **En reposo**: se precomponen los vecinos del anillo visible para que el
+ *   primer frame tras una pausa no pague la composición.
+ *
+ * El anillo se pide una página por vez, repartiendo el trabajo entre frames
+ * ociosos en lugar de bloquear el hilo de UI de golpe.
  */
 @ExperimentalFoundationApi
 class IdleNeighborPrefetchStrategy(
@@ -26,15 +29,66 @@ class IdleNeighborPrefetchStrategy(
     private var lastScrollDelta = 0f
     private val handles = mutableMapOf<Int, LazyLayoutPrefetchState.PrefetchHandle>()
 
+    // Prefetch de la página entrante durante el gesto.
+    private var scrollHandle: LazyLayoutPrefetchState.PrefetchHandle? = null
+    private var scrollIndex = -1
+    private var scrollingForward = false
+
     override fun LazyListPrefetchScope.onScroll(scrollDelta: Float, layoutInfo: LazyListLayoutInfo) {
         this@IdleNeighborPrefetchStrategy.scope = this
         this@IdleNeighborPrefetchStrategy.info = layoutInfo
-        if (scrollDelta != 0f) lastScrollDelta = scrollDelta
+        if (scrollDelta == 0f) return
+        lastScrollDelta = scrollDelta
+        val visible = layoutInfo.visibleItemsInfo
+        if (visible.isEmpty()) return
+
+        val forward = scrollDelta < 0f
+        val next = scrollPrefetchIndex(
+            firstVisible = visible.first().index,
+            lastVisible = visible.last().index,
+            total = layoutInfo.totalItemsCount,
+            forward = forward,
+        ) ?: return
+
+        if (next != scrollIndex) {
+            if (forward != scrollingForward) scrollHandle?.cancel()
+            scrollingForward = forward
+            scrollIndex = next
+            // Si el anillo en reposo ya lo tenía pedido, se evita duplicarlo.
+            handles.remove(next)?.cancel()
+            scrollHandle = schedulePrefetch(next)
+        }
+
+        // Urgente cuando la página entrante está a punto de asomarse.
+        val distance = if (forward) {
+            val last = visible.last()
+            (last.offset + last.size + layoutInfo.mainAxisItemSpacing - layoutInfo.viewportEndOffset).toFloat()
+        } else {
+            (layoutInfo.viewportStartOffset - visible.first().offset).toFloat()
+        }
+        val threshold = if (forward) -scrollDelta else scrollDelta
+        if (distance < threshold) scrollHandle?.markAsUrgent()
     }
 
     override fun LazyListPrefetchScope.onVisibleItemsUpdated(layoutInfo: LazyListLayoutInfo) {
         this@IdleNeighborPrefetchStrategy.scope = this
         this@IdleNeighborPrefetchStrategy.info = layoutInfo
+        val visible = layoutInfo.visibleItemsInfo
+        if (visible.isEmpty()) return
+        val visibleRange = visible.first().index..visible.last().index
+
+        // Lo que ya entró en pantalla se compone de verdad: el prefetch sobra.
+        handles.keys.filter { it in visibleRange }.forEach { index ->
+            handles.remove(index)?.cancel()
+        }
+        if (scrollIndex != -1) {
+            val expected = if (scrollingForward) visible.last().index + 1 else visible.first().index - 1
+            if (scrollIndex != expected) {
+                scrollIndex = -1
+                scrollHandle?.cancel()
+                scrollHandle = null
+            }
+        }
     }
 
     override fun NestedPrefetchScope.onNestedPrefetch(index: Int) = Unit
@@ -59,7 +113,9 @@ class IdleNeighborPrefetchStrategy(
             handles.remove(index)?.cancel()
         }
         val ordered = if (lastScrollDelta >= 0f) wanted.sorted() else wanted.sortedDescending()
-        val fresh = ordered.filter { it !in handles }.take(maxNew)
+        val fresh = ordered
+            .filter { it !in handles && !(it == scrollIndex && scrollHandle != null) }
+            .take(maxNew)
         fresh.forEach { index -> handles[index] = scope.schedulePrefetch(index) }
         return fresh.isNotEmpty()
     }
@@ -67,6 +123,9 @@ class IdleNeighborPrefetchStrategy(
     fun cancelAll() {
         handles.values.forEach { it.cancel() }
         handles.clear()
+        scrollHandle?.cancel()
+        scrollHandle = null
+        scrollIndex = -1
     }
 }
 
@@ -76,4 +135,18 @@ internal fun neighborIndexes(firstVisible: Int, lastVisible: Int, radius: Int): 
     return (firstVisible - radius..lastVisible + radius)
         .filter { it >= 0 && it !in firstVisible..lastVisible }
         .toSet()
+}
+
+/**
+ * Índice a precomponer durante el scroll, en la dirección del gesto, o null si
+ * ya no queda página en esa dirección.
+ */
+internal fun scrollPrefetchIndex(
+    firstVisible: Int,
+    lastVisible: Int,
+    total: Int,
+    forward: Boolean,
+): Int? {
+    val index = if (forward) lastVisible + 1 else firstVisible - 1
+    return index.takeIf { it in 0 until total }
 }
