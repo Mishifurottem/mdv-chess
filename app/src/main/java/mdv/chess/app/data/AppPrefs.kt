@@ -24,8 +24,35 @@ class AppPrefs private constructor(context: Context) {
 
     private val prefs = context.getSharedPreferences("mdv_chess_prefs", Context.MODE_PRIVATE)
 
+    /**
+     * Migración única de tema al arrancar: White Botanical es el default y una
+     * preferencia heredada se conserva. Ver `ThemePolicy` y THEME_MIGRATION.md.
+     */
+    private val initialTheme: ThemeResolution = run {
+        val storedKey = prefs.getString("global_theme", null)
+        val storedMode = if (prefs.contains("theme_mode")) {
+            prefs.getInt("theme_mode", ThemePolicy.DEFAULT_MODE)
+        } else {
+            null
+        }
+        if (prefs.getBoolean(ThemePolicy.MIGRATION_FLAG, false)) {
+            ThemeResolution(
+                key = storedKey ?: ThemePolicy.BOTANICAL_KEY,
+                mode = storedMode ?: ThemePolicy.DEFAULT_MODE,
+            )
+        } else {
+            ThemePolicy.resolveInitial(storedKey, storedMode).also { resolved ->
+                prefs.edit()
+                    .putString("global_theme", resolved.key)
+                    .putInt("theme_mode", resolved.mode)
+                    .putBoolean(ThemePolicy.MIGRATION_FLAG, true)
+                    .apply()
+            }
+        }
+    }
+
     /** 0 = sistema, 1 = claro, 2 = oscuro, 3 = gótico. */
-    var themeMode by mutableIntStateOf(prefs.getInt("theme_mode", 0))
+    var themeMode by mutableIntStateOf(initialTheme.mode)
         private set
 
     var boardPalette by mutableIntStateOf(prefs.getInt("board_palette", 0))
@@ -46,10 +73,8 @@ class AppPrefs private constructor(context: Context) {
     var sounds by mutableStateOf(prefs.getBoolean("sounds", true))
         private set
 
-    /** Tema global unificado. */
-    var globalThemeKey by mutableStateOf(
-        prefs.getString("global_theme", "mdv_terminal") ?: "mdv_terminal"
-    )
+    /** Tema global unificado. Botánico por defecto (White Botanical). */
+    var globalThemeKey by mutableStateOf(initialTheme.key)
         private set
 
     /** Onboarding completado (no volver a mostrar). Default false: siempre se muestra al menos una vez. */
@@ -152,6 +177,17 @@ class AppPrefs private constructor(context: Context) {
     fun updateGlobalThemeKey(value: String) {
         globalThemeKey = value
         prefs.edit().putString("global_theme", value).apply()
+    }
+
+    /** Aplica una de las tres opciones principales (Sistema/White/Dark). */
+    fun updatePrimaryTheme(choice: PrimaryThemeChoice) {
+        val target = ThemePolicy.applyPrimary(choice)
+        globalThemeKey = target.key
+        themeMode = target.mode
+        prefs.edit()
+            .putString("global_theme", target.key)
+            .putInt("theme_mode", target.mode)
+            .apply()
     }
 
     fun updateOnboardingCompleted(value: Boolean) {
@@ -302,6 +338,11 @@ class AppPrefs private constructor(context: Context) {
 
         fun of(context: Context): AppPrefs = instance ?: synchronized(this) {
             instance ?: AppPrefs(context.applicationContext).also { instance = it }
+        }
+
+        /** Solo tests: relee SharedPreferences como si fuera un proceso nuevo. */
+        internal fun resetForTests() {
+            instance = null
         }
     }
 }

@@ -65,6 +65,7 @@ import mdv.chess.app.data.AppPrefs
 import mdv.chess.app.data.GameLibrary
 import mdv.chess.app.data.LibraryItem
 import mdv.chess.app.data.StatsStore
+import mdv.chess.app.data.ThemePolicy
 import mdv.chess.app.data.db.LocalData
 import mdv.chess.app.data.db.LegacyMigration
 import mdv.chess.app.engine.EngineManager
@@ -97,13 +98,6 @@ private const val VIRTUAL_PAGES = 50_000
 
 /** Nombres y orden de los módulos de la cinta. */
 private val SECTION_NAMES = listOf("Inicio", "Jugar", "Analizar", "Entrenar", "Biblioteca")
-
-/** Modo oscuro efectivo según la preferencia del tema. */
-private fun customDarkFor(themeMode: Int, systemDark: Boolean): Boolean = when (themeMode) {
-    1 -> false
-    2, 3 -> true
-    else -> systemDark
-}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -207,7 +201,7 @@ class MainActivity : ComponentActivity() {
                         if (warmupIndex >= 0 && prefs != null && stats != null && library != null && engine != null) {
                             MdvTheme(
                                 globalThemeId = GlobalThemeId.fromKey(prefs.globalThemeKey),
-                                customDark = customDarkFor(prefs.themeMode, isSystemInDarkTheme()),
+                                customDark = ThemePolicy.effectiveDark(prefs.themeMode, isSystemInDarkTheme()),
                                 customGothic = prefs.themeMode == 3,
                             ) {
                                 Box(Modifier.fillMaxSize().graphicsLayer { alpha = 0f }) {
@@ -247,7 +241,7 @@ class MainActivity : ComponentActivity() {
                     val e = engine ?: return@AnimatedContent
                     MdvTheme(
                         globalThemeId = GlobalThemeId.fromKey(p.globalThemeKey),
-                        customDark = customDarkFor(p.themeMode, isSystemInDarkTheme()),
+                        customDark = ThemePolicy.effectiveDark(p.themeMode, isSystemInDarkTheme()),
                         customGothic = p.themeMode == 3,
                     ) {
                         AppRoot(p, s, l, e)

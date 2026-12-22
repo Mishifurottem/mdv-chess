@@ -29,14 +29,14 @@ enum class GlobalThemeId(val key: String, val title: String, val subtitle: Strin
     MONO_GRAY("mono_gray", "Gris", "Monocromo medio"),
     MONO_CONTRAST("mono_contrast", "Alto Contraste", "Blanco y negro"),
     LIGHT_CLASSIC("light_classic", "Claro", "Luz limpia"),
-    BOTANICAL("botanical", "Botánico", "Hojas y stop-motion"),
+    BOTANICAL("botanical", "Botánico", "Claro u oscuro · hojas y stop-motion"),
     DARK_CLASSIC("dark_classic", "Oscuro", "Oscuro clásico"),
     GOTHIC_CLASSIC("gothic_classic", "Gótico clásico", "Gótico tradicional"),
     CUSTOM_HUD("custom_hud", "Personalizado", "Tu combinación");
 
     companion object {
         val presets = entries.filter { it != CUSTOM_HUD }
-        fun fromKey(key: String): GlobalThemeId = entries.firstOrNull { it.key == key } ?: MDV_TERMINAL
+        fun fromKey(key: String): GlobalThemeId = entries.firstOrNull { it.key == key } ?: BOTANICAL
     }
 }
 

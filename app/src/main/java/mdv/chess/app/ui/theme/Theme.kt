@@ -233,10 +233,7 @@ fun MdvTheme(
     content: @Composable () -> Unit,
 ) {
     MdvTheme(
-        globalThemeId = when {
-            gothic -> GlobalThemeId.CUSTOM_HUD
-            else -> GlobalThemeId.CUSTOM_HUD
-        },
+        globalThemeId = GlobalThemeId.CUSTOM_HUD,
         customDark = darkTheme,
         customGothic = gothic,
         content = content,
@@ -251,21 +248,25 @@ fun MdvTheme(
     content: @Composable () -> Unit,
 ) {
     val spec = globalThemeSpec(globalThemeId)
-    val scheme = if (globalThemeId == GlobalThemeId.CUSTOM_HUD) {
-        when {
+    val botanical = globalThemeId == GlobalThemeId.BOTANICAL
+    val palette = botanicalPalette(customDark)
+    val scheme = when {
+        botanical -> palette.toColorScheme(customDark)
+        globalThemeId == GlobalThemeId.CUSTOM_HUD -> when {
             customGothic -> GothicColors
             customDark -> DarkColors
             else -> LightColors
         }
-    } else {
-        spec.scheme
+        else -> spec.scheme
     }
     val shapes = when {
+        botanical -> BotanicalShapes
         globalThemeId == GlobalThemeId.CUSTOM_HUD && customGothic -> GothicShapes
         globalThemeId == GlobalThemeId.CUSTOM_HUD -> AppShapes
         else -> spec.shapes
     }
     val typo = when {
+        botanical -> BotanicalTypography
         globalThemeId == GlobalThemeId.CUSTOM_HUD && customGothic -> GothicTypography
         globalThemeId == GlobalThemeId.CUSTOM_HUD -> MdvTypography
         else -> when (spec.font) {
@@ -277,7 +278,11 @@ fun MdvTheme(
             ThemeFont.TACTICAL -> MdvTypography
         }
     }
-    CompositionLocalProvider(LocalGlobalThemeId provides globalThemeId) {
+    CompositionLocalProvider(
+        LocalGlobalThemeId provides globalThemeId,
+        LocalBotanicalPalette provides if (botanical) palette else WhiteBotanicalPalette,
+        LocalBotanicalDark provides (botanical && customDark),
+    ) {
         MaterialTheme(
             colorScheme = scheme,
             typography = typo,
