@@ -42,8 +42,10 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import mdv.chess.app.data.AppPrefs
 import mdv.chess.app.data.GameLibrary
 import mdv.chess.app.data.LibraryItem
@@ -137,69 +139,76 @@ fun AnalyzeSection(
     var engineInfo by remember { mutableStateOf<SearchInfo?>(null) }
     var analyzing by remember { mutableStateOf(false) }
     var analysisJob by remember { mutableStateOf<Job?>(null) }
+    // Un solo job para datos derivados (carga y re-puntuación): gana el último.
+    var dataJob by remember { mutableStateOf<Job?>(null) }
 
     fun recompute(positionsToScore: List<Position>) {
-        val scoreList = positionsToScore.map { p ->
-            if (MoveGeneratorKt.isCheckmate(p)) {
-                if (p.isWhiteTurn()) -MATE_CP else MATE_CP
-            } else {
-                val e = MdvSearch.evaluate(p)
-                if (p.isWhiteTurn()) e else -e
+        val sens = sensitivity
+        dataJob?.cancel()
+        dataJob = scope.launch {
+            val (scoreList, classes) = withContext(Dispatchers.Default) {
+                scorePositions(positionsToScore, sens)
             }
+            evals = scoreList
+            classification = classes
         }
-        val scale = when (sensitivity) {
-            0 -> 0.7f
-            2 -> 1.4f
-            else -> 1.0f
-        }
-        val classes = mutableListOf<MoveClass?>(null)
-        for (i in 0 until scoreList.size - 1) {
-            val beforeWhite = scoreList[i]
-            val afterWhite = scoreList[i + 1]
-            val whiteMoves = positionsToScore[i].isWhiteTurn()
-            val before = if (whiteMoves) beforeWhite else -beforeWhite
-            val after = if (whiteMoves) afterWhite else -afterWhite
-            val loss = ((before - after) / scale).toInt().coerceAtLeast(0)
-            classes += ClassificationThresholds.classify(loss)
-        }
-        evals = scoreList
-        classification = classes
     }
 
     fun loadPgn(text: String) {
-        val parsed = parsePgnGame(text)
-        if (parsed == null) {
-            errorText = "No se pudo leer el PGN."
-            return
+        val sens = sensitivity
+        dataJob?.cancel()
+        dataJob = scope.launch {
+            // Parsear y evaluar una partida entera es trabajo de fondo.
+            val parsed = withContext(Dispatchers.Default) { parsePgnGame(text) }
+            if (parsed == null) {
+                errorText = "No se pudo leer el PGN."
+                return@launch
+            }
+            val derivedUcis = withContext(Dispatchers.Default) { deriveUcis(parsed.positions) }
+            val (scoreList, classes) = withContext(Dispatchers.Default) {
+                scorePositions(parsed.positions, sens)
+            }
+            startFen = parsed.startFen
+            positions = parsed.positions
+            sans = parsed.sans
+            ucis = derivedUcis
+            currentPly = 0
+            originalPgn = text
+            errorText = null
+            statusText = "PGN importado · ${parsed.sans.size} jugadas"
+            engineInfo = null
+            evals = scoreList
+            classification = classes
         }
-        startFen = parsed.startFen
-        positions = parsed.positions
-        sans = parsed.sans
-        ucis = deriveUcis(parsed.positions)
-        currentPly = 0
-        originalPgn = text
-        errorText = null
-        statusText = "PGN importado · ${parsed.sans.size} jugadas"
-        engineInfo = null
-        recompute(parsed.positions)
     }
 
     fun loadFen(text: String) {
-        val position = runCatching { Position.INSTANCE.parse(text.trim()) }.getOrNull()
-        if (position == null) {
-            errorText = "FEN inválido."
-            return
+        val sens = sensitivity
+        dataJob?.cancel()
+        dataJob = scope.launch {
+            val trimmed = text.trim()
+            val parsed = withContext(Dispatchers.Default) {
+                runCatching { Position.INSTANCE.parse(trimmed) }.getOrNull()
+            }
+            if (parsed == null) {
+                errorText = "FEN inválido."
+                return@launch
+            }
+            val (scoreList, classes) = withContext(Dispatchers.Default) {
+                scorePositions(listOf(parsed), sens)
+            }
+            startFen = trimmed
+            positions = listOf(parsed)
+            sans = emptyList()
+            ucis = emptyList()
+            currentPly = 0
+            originalPgn = null
+            errorText = null
+            statusText = "Posición cargada"
+            engineInfo = null
+            evals = scoreList
+            classification = classes
         }
-        startFen = text.trim()
-        positions = listOf(position)
-        sans = emptyList()
-        ucis = emptyList()
-        currentPly = 0
-        originalPgn = null
-        errorText = null
-        statusText = "Posición cargada"
-        engineInfo = null
-        recompute(listOf(position))
     }
 
     LaunchedEffect(seed) {
@@ -481,8 +490,12 @@ fun AnalyzeSection(
                                 content = position.fen() + "\n",
                             )
                         }
-                        library.save(item)
-                        statusText = "Guardado en biblioteca"
+                        // La escritura va en IO; el estado se actualiza al volver.
+                        scope.launch {
+                            runCatching { library.saveAsync(item) }
+                                .onSuccess { statusText = "Guardado en biblioteca" }
+                                .onFailure { errorText = "No se pudo guardar: ${it.message}" }
+                        }
                     }.onFailure { errorText = "No se pudo guardar: ${it.message}" }
                 },
                 modifier = Modifier.weight(1f),
@@ -534,6 +547,40 @@ fun AnalyzeSection(
             dismissButton = { TextButton(onClick = { showFenDialog = false }) { Text("Cancelar") } },
         )
     }
+}
+
+/**
+ * Evalúa y clasifica una línea completa de posiciones.
+ * Función pura: se puede ejecutar fuera del hilo principal.
+ */
+internal fun scorePositions(
+    positionsToScore: List<Position>,
+    sensitivity: Int,
+): Pair<List<Int?>, List<MoveClass?>> {
+    val scoreList = positionsToScore.map { p ->
+        if (MoveGeneratorKt.isCheckmate(p)) {
+            if (p.isWhiteTurn()) -MATE_CP else MATE_CP
+        } else {
+            val e = MdvSearch.evaluate(p)
+            if (p.isWhiteTurn()) e else -e
+        }
+    }
+    val scale = when (sensitivity) {
+        0 -> 0.7f
+        2 -> 1.4f
+        else -> 1.0f
+    }
+    val classes = mutableListOf<MoveClass?>(null)
+    for (i in 0 until scoreList.size - 1) {
+        val beforeWhite = scoreList[i]
+        val afterWhite = scoreList[i + 1]
+        val whiteMoves = positionsToScore[i].isWhiteTurn()
+        val before = if (whiteMoves) beforeWhite else -beforeWhite
+        val after = if (whiteMoves) afterWhite else -afterWhite
+        val loss = ((before - after) / scale).toInt().coerceAtLeast(0)
+        classes += ClassificationThresholds.classify(loss)
+    }
+    return scoreList to classes
 }
 
 @Composable

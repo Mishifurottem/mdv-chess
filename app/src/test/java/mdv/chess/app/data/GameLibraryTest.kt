@@ -1,5 +1,6 @@
 package mdv.chess.app.data
 
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -53,5 +54,14 @@ class GameLibraryTest {
         val saved = library.save(LibraryItem(title = "Borrar", content = "x"))
         assertTrue(library.delete(saved.id))
         assertEquals(0, library.list().size)
+    }
+
+    @Test
+    fun `las variantes async guardan, listan y borran`() = runBlocking {
+        val library = GameLibrary(tmp.newFolder("library"))
+        val saved = library.saveAsync(LibraryItem(title = "Async", content = "1. e4"))
+        assertEquals(listOf(saved.id), library.listAsync().map { it.id })
+        assertTrue(library.deleteAsync(saved.id))
+        assertEquals(0, library.listAsync().size)
     }
 }

@@ -42,6 +42,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -147,6 +148,7 @@ fun PlaySection(
     var resignOpen by remember { mutableStateOf(false) }
     var drawOpen by remember { mutableStateOf(false) }
     var abandonSaved by remember { mutableStateOf(false) }
+    var beginJob by remember { mutableStateOf<Job?>(null) }
 
     // Gato rival de la partida y registro de auditoría en vivo.
     val scope = rememberCoroutineScope()
@@ -200,7 +202,8 @@ fun PlaySection(
             if (!isTimeOut) sounds.drawLoss()
         }
         runCatching {
-            library.save(
+            // Escritura en scope de proceso: no bloquea el frame final.
+            library.saveDetached(
                 LibraryItem(
                     type = LibraryType.PGN,
                     title = "Partida ${if (twoPlayers) "local" else "vs bot"} · ${sans.size} jugadas",
@@ -266,7 +269,7 @@ fun PlaySection(
         if (!GameAutoSave.shouldSave(started, sans.size, resultMessage != null, abandonSaved)) return
         abandonSaved = true
         runCatching {
-            library.save(
+            library.saveDetached(
                 LibraryItem(
                     type = LibraryType.PGN,
                     title = GameAutoSave.title(sans.size),
@@ -298,40 +301,48 @@ fun PlaySection(
             else -> Random.nextBoolean()
         }
         val baseFen = fromFen ?: Position.START_FEN
-        val loaded = runCatching {
-            positionsAfter(baseFen, fromUcis) ?: listOf(Position.INSTANCE.parse(baseFen))
-        }.getOrElse {
-            listOf(runCatching { Position.INSTANCE.parse(Position.START_FEN) }.getOrElse { Position.INSTANCE.start() })
+        val startFenSafe = if (runCatching { Position.INSTANCE.parse(baseFen) }.isSuccess) baseFen else Position.START_FEN
+        beginJob?.cancel()
+        beginJob = scope.launch {
+            // Reconstruir una partida larga no puede bloquear el frame del toque.
+            val loaded = withContext(Dispatchers.Default) {
+                runCatching {
+                    positionsAfter(startFenSafe, fromUcis) ?: listOf(Position.INSTANCE.parse(startFenSafe))
+                }.getOrElse {
+                    listOf(runCatching { Position.INSTANCE.parse(Position.START_FEN) }.getOrElse { Position.INSTANCE.start() })
+                }
+            }
+            val restoredSans = withContext(Dispatchers.Default) { sansForMoves(startFenSafe, fromUcis) }
+            twoPlayers = twoP
+            playerWhite = pw
+            startFen = startFenSafe
+            positions = loaded
+            position = loaded.last()
+            ucis = fromUcis
+            sans = restoredSans
+            lastMove = null
+            selected = null
+            targets = emptySet()
+            resultMessage = null
+            pendingPromotion = null
+            thinking = false
+            flipped = if (twoP && prefs.autoFlip) !position.isWhiteTurn() else !pw
+            val base = if (clockEnabled) clockMinutes * 60_000L else 0L
+            incrementMs = restoreIncrementMs ?: if (clockEnabled) clockIncrementSeconds * 1_000L else 0L
+            whiteMs = restoreWhiteMs ?: base
+            blackMs = restoreBlackMs ?: base
+            clockHistory = listOf(whiteMs to blackMs)
+            val restoredClock = restoreWhiteMs != null && restoreBlackMs != null
+            clockEnabled = if (restoredClock) (whiteMs > 0L || blackMs > 0L || (restoreIncrementMs ?: 0L) > 0L) else clockEnabled
+            clockRunning = if (restoredClock) (whiteMs > 0L && blackMs > 0L) && resultMessage == null else base > 0
+            rival = CatIntroDirector.featured(stats.gamesPlayed, playerSnapshot())
+            auditNote = null
+            abandonSaved = false
+            scope.launch(Dispatchers.IO) {
+                runCatching { catRepository.ensureRoster(listOf(rival)) }
+            }
+            started = true
         }
-        twoPlayers = twoP
-        playerWhite = pw
-        startFen = if (runCatching { Position.INSTANCE.parse(baseFen) }.isSuccess) baseFen else Position.START_FEN
-        positions = loaded
-        position = loaded.last()
-        ucis = fromUcis
-        sans = sansForMoves(startFen, fromUcis)
-        lastMove = null
-        selected = null
-        targets = emptySet()
-        resultMessage = null
-        pendingPromotion = null
-        thinking = false
-        flipped = if (twoP && prefs.autoFlip) !position.isWhiteTurn() else !pw
-        val base = if (clockEnabled) clockMinutes * 60_000L else 0L
-        incrementMs = restoreIncrementMs ?: if (clockEnabled) clockIncrementSeconds * 1_000L else 0L
-        whiteMs = restoreWhiteMs ?: base
-        blackMs = restoreBlackMs ?: base
-        clockHistory = listOf(whiteMs to blackMs)
-        val restoredClock = restoreWhiteMs != null && restoreBlackMs != null
-        clockEnabled = if (restoredClock) (whiteMs > 0L || blackMs > 0L || (restoreIncrementMs ?: 0L) > 0L) else clockEnabled
-        clockRunning = if (restoredClock) (whiteMs > 0L && blackMs > 0L) && resultMessage == null else base > 0
-        rival = CatIntroDirector.featured(stats.gamesPlayed, playerSnapshot())
-        auditNote = null
-        abandonSaved = false
-        scope.launch(Dispatchers.IO) {
-            runCatching { catRepository.ensureRoster(listOf(rival)) }
-        }
-        started = true
     }
 
     LaunchedEffect(continueGame) {

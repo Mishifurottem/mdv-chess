@@ -31,10 +31,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,6 +68,9 @@ import mdv.chess.app.ui.components.TagChip
 import mdv.chess.core.MoveGeneratorKt
 import mdv.chess.core.MoveKt
 import mdv.chess.core.Position
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -81,34 +86,49 @@ fun LibrarySection(
 ) {
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var tab by remember { mutableIntStateOf(0) }
-    var items by remember { mutableStateOf(library.list()) }
+    var items by remember { mutableStateOf(emptyList<LibraryItem>()) }
+    var loaded by remember { mutableStateOf(false) }
     var exportItem by remember { mutableStateOf<LibraryItem?>(null) }
     var showPasteDialog by remember { mutableStateOf(false) }
     var pasteDraft by remember { mutableStateOf("") }
     var pasteType by remember { mutableIntStateOf(0) }
 
+    LaunchedEffect(library) {
+        items = library.listAsync()
+        loaded = true
+    }
+
     fun refresh() {
-        items = library.list()
+        scope.launch { items = library.listAsync() }
     }
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            val text = context.contentResolver.openInputStream(uri)?.bufferedReader()?.readText().orEmpty()
-            if (text.isNotBlank()) {
-                val type = if (text.contains("[Event") || text.contains("1.")) LibraryType.PGN else LibraryType.FEN
-                library.importText(type, text, "Importado ${if (type == LibraryType.PGN) "PGN" else "FEN"}")
-                refresh()
+            scope.launch {
+                val text = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty()
+                }
+                if (text.isNotBlank()) {
+                    val type = if (text.contains("[Event") || text.contains("1.")) LibraryType.PGN else LibraryType.FEN
+                    library.importTextAsync(type, text, "Importado ${if (type == LibraryType.PGN) "PGN" else "FEN"}")
+                    refresh()
+                }
             }
         }
     }
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         val item = exportItem
-        if (uri != null && item != null) {
-            context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(item.content) }
-        }
         exportItem = null
+        if (uri != null && item != null) {
+            scope.launch {
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(item.content) }
+                }
+            }
+        }
     }
 
     Column(
@@ -155,7 +175,7 @@ fun LibrarySection(
                         Text("Pegar texto")
                     }
                 }
-                if (filtered.isEmpty()) {
+                if (loaded && filtered.isEmpty()) {
                     EmptyState(
                         "Sin elementos",
                         "Importá un ${if (type == LibraryType.PGN) "PGN" else "FEN"} o guardá desde Análisis/Jugar.",
@@ -166,8 +186,10 @@ fun LibrarySection(
                         item = item,
                         onOpen = { onOpenInAnalyze(AnalysisSeed(item.type, item.content)) },
                         onFavorite = {
-                            library.toggleFavorite(item)
-                            refresh()
+                            scope.launch {
+                                library.toggleFavoriteAsync(item)
+                                items = library.listAsync()
+                            }
                         },
                         onShare = {
                             val intent = Intent(Intent.ACTION_SEND).apply {
@@ -182,8 +204,10 @@ fun LibrarySection(
                             exportLauncher.launch("${item.title.take(40).replace(' ', '-')}.$ext")
                         },
                         onDelete = {
-                            library.delete(item.id)
-                            refresh()
+                            scope.launch {
+                                library.deleteAsync(item.id)
+                                items = library.listAsync()
+                            }
                         },
                     )
                 }
@@ -196,8 +220,10 @@ fun LibrarySection(
                         onAnalyze = onOpenInAnalyze,
                         onPlay = onPlayFen,
                         onSave = { fen ->
-                            library.importText(LibraryType.FEN, fen, "Estudio de posición")
-                            refresh()
+                            scope.launch {
+                                library.importTextAsync(LibraryType.FEN, fen, "Estudio de posición")
+                                items = library.listAsync()
+                            }
                         },
                     )
                 }
@@ -219,15 +245,15 @@ fun LibrarySection(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    if (pasteDraft.isNotBlank()) {
-                        library.importText(
-                            if (pasteType == 0) LibraryType.PGN else LibraryType.FEN,
-                            pasteDraft,
-                            "Pegado manual",
-                        )
-                        refresh()
-                    }
+                    val draft = pasteDraft
+                    val type = if (pasteType == 0) LibraryType.PGN else LibraryType.FEN
                     showPasteDialog = false
+                    if (draft.isNotBlank()) {
+                        scope.launch {
+                            library.importTextAsync(type, draft, "Pegado manual")
+                            items = library.listAsync()
+                        }
+                    }
                 }) { Text("Guardar") }
             },
             dismissButton = { TextButton(onClick = { showPasteDialog = false }) { Text("Cancelar") } },

@@ -1,6 +1,11 @@
 package mdv.chess.app.data
 
 import android.content.Context
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
@@ -71,6 +76,28 @@ class GameLibrary(private val dir: File) {
 
     fun exportText(item: LibraryItem): String = item.content
 
+    // --- Variantes para la UI: el disco nunca corre en el hilo principal. ---
+
+    suspend fun listAsync(): List<LibraryItem> = withContext(Dispatchers.IO) { list() }
+
+    suspend fun saveAsync(item: LibraryItem): LibraryItem = withContext(Dispatchers.IO) { save(item) }
+
+    suspend fun deleteAsync(id: String): Boolean = withContext(Dispatchers.IO) { delete(id) }
+
+    suspend fun toggleFavoriteAsync(item: LibraryItem): LibraryItem =
+        withContext(Dispatchers.IO) { toggleFavorite(item) }
+
+    suspend fun importTextAsync(type: LibraryType, text: String, title: String): LibraryItem =
+        withContext(Dispatchers.IO) { importText(type, text, title) }
+
+    /**
+     * Guarda sin esperar, en un scope de proceso.
+     * Para `onDispose`, donde el scope de la pantalla ya está cancelado.
+     */
+    fun saveDetached(item: LibraryItem) {
+        detachedScope.launch { save(item) }
+    }
+
     private fun defaultTitle(type: LibraryType): String =
         when (type) {
             LibraryType.PGN -> "Partida importada"
@@ -87,6 +114,11 @@ class GameLibrary(private val dir: File) {
         appendLine("CONTENT_LENGTH ${item.content.toByteArray(Charsets.UTF_8).size}")
         appendLine("CONTENT")
         append(item.content)
+    }
+
+    private companion object {
+        /** Scope de proceso para escrituras que deben sobrevivir a la pantalla. */
+        val detachedScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }
 
     private fun read(file: File): LibraryItem {

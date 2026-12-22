@@ -42,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -64,6 +65,7 @@ import mdv.chess.app.data.AppPrefs
 import mdv.chess.app.data.GameLibrary
 import mdv.chess.app.data.LibraryItem
 import mdv.chess.app.data.StatsStore
+import mdv.chess.app.data.db.LocalData
 import mdv.chess.app.data.db.LegacyMigration
 import mdv.chess.app.engine.EngineManager
 import mdv.chess.app.ui.components.PanoramaIndicator
@@ -146,6 +148,9 @@ class MainActivity : ComponentActivity() {
                         val s = StatsStore.of(appContext)
                         val l = GameLibrary(appContext)
                         val e = EngineManager.of(appContext)
+                        // Abre Room una vez, fuera del hilo principal: las
+                        // pantallas que la usan solo leen el singleton.
+                        LocalData.database(appContext)
                         object { val prefs=p; val stats=s; val library=l; val engine=e }
                     }
 
@@ -457,16 +462,22 @@ private fun SectionPage(
     onPlayFen: (String) -> Unit = {},
 ) {
     when (index) {
-        0 -> HomeSection(
-            prefs = prefs,
-            stats = stats,
-            engineManager = engineManager,
-            libraryItems = remember { library.list() },
-            onNavigate = onNavigate,
-            onContinue = onContinue,
-            onOpenItem = onOpenItem,
-            modifier = modifier,
-        )
+        0 -> {
+            // El disco va en IO: la composición nunca espera a los archivos.
+            val libraryItems by produceState(initialValue = emptyList<LibraryItem>(), library) {
+                value = library.listAsync()
+            }
+            HomeSection(
+                prefs = prefs,
+                stats = stats,
+                engineManager = engineManager,
+                libraryItems = libraryItems,
+                onNavigate = onNavigate,
+                onContinue = onContinue,
+                onOpenItem = onOpenItem,
+                modifier = modifier,
+            )
+        }
         1 -> PlaySection(
             prefs = prefs,
             stats = stats,
