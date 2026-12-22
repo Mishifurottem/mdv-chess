@@ -56,6 +56,33 @@ fun plantForSection(section: Int): PlantKind = when (Math.floorMod(section, 5)) 
 }
 
 /**
+ * Carácter ambiental de cada módulo: cuánto sopla el viento, cuánto “hierve”
+ * la imperfección del trazo y cuándo asoma el gato. Se devuelven constantes ya
+ * construidas, así que leerlas en fase de dibujo no asigna nada.
+ */
+internal data class PlantSpec(
+    val windAmplitude: Float,
+    val windPhase: Float,
+    val boilAmplitude: Float,
+    val catThreshold: Float,
+)
+
+private val SpecHome = PlantSpec(windAmplitude = 1.8f, windPhase = 0.00f, boilAmplitude = 1.6f, catThreshold = 0.70f)
+private val SpecPlay = PlantSpec(windAmplitude = 0.6f, windPhase = 0.18f, boilAmplitude = 0.8f, catThreshold = 0.80f)
+private val SpecAnalyze = PlantSpec(windAmplitude = 1.0f, windPhase = 0.36f, boilAmplitude = 0.4f, catThreshold = 0.86f)
+private val SpecTrain = PlantSpec(windAmplitude = 1.4f, windPhase = 0.54f, boilAmplitude = 1.2f, catThreshold = 0.74f)
+private val SpecLibrary = PlantSpec(windAmplitude = 1.1f, windPhase = 0.72f, boilAmplitude = 1.0f, catThreshold = 0.64f)
+
+/** Spec del módulo: Inicio invernadero, Jugar en calma, Analizar preciso… */
+internal fun plantSpecFor(section: Int): PlantSpec = when (Math.floorMod(section, 5)) {
+    0 -> SpecHome
+    1 -> SpecPlay
+    2 -> SpecAnalyze
+    3 -> SpecTrain
+    else -> SpecLibrary
+}
+
+/**
  * Decoración botánica de una página de la cinta. Se dibuja detrás del contenido
  * del módulo y su crecimiento sigue la posición de la página en el visor.
  */
@@ -92,10 +119,11 @@ fun BotanicalPageDecor(
                 // Lectura en fase de dibujo: el crecimiento sigue al scroll sin recomponer.
                 val growth = if (reduceMotion) 1f else steppedGrowth.value
                 // Viento en pasos de 12 fps; con movimiento reducido queda en reposo.
+                val spec = plantSpecFor(section)
                 val wind = if (reduceMotion) 0f else MdvMotion.sway(
                     phase = MdvMotion.stopMotionPhase(windPhase.value),
-                    offset = section * 0.11f,
-                    amplitude = 1.3f,
+                    offset = spec.windPhase,
+                    amplitude = spec.windAmplitude,
                 )
                 drawPlant(
                     section = section,
@@ -195,8 +223,10 @@ private fun DrawScope.drawPlant(
     val w = size.width
     val h = size.height
     val g = growth
-    // "Boil": imperfección estática y determinista del stop-motion.
-    val boil = sin(section * 12.9898f) * 1.4f
+    // "Boil": imperfección estática y determinista del stop-motion, con el
+    // carácter de cada módulo (más viva en Inicio, casi quieta en Analizar).
+    val spec = plantSpecFor(section)
+    val boil = sin(section * 12.9898f) * spec.boilAmplitude
     val kind = plantForSection(section)
     // Anclaje fijo por módulo, sin listas ni Pair por frame.
     val corner = Math.floorMod(section, 4)
@@ -233,8 +263,8 @@ private fun DrawScope.drawPlant(
     }
 
     // El gato acompaña la planta ya crecida, siempre menor que ella.
-    if (g > 0.72f) {
-        val catP = (g - 0.72f) / 0.28f
+    if (g > spec.catThreshold) {
+        val catP = (g - spec.catThreshold) / (1f - spec.catThreshold)
         drawCat(
             center = Offset(main.x + w * 0.10f * catP, main.y - h * 0.02f * catP),
             radius = w * 0.026f * catP,
