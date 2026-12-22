@@ -79,7 +79,10 @@ fun CatsSection(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val repository = remember { CatStateRepository(LocalData.database(context).characterDao()) }
+    // Room se abre en IO: nunca en composición. Mientras carga, la UI muestra
+    // el ánimo base de cada gato (el mismo estado visible que antes).
+    var repository by remember { mutableStateOf<CatStateRepository?>(null) }
+    var loading by remember { mutableStateOf(true) }
     var moods by remember { mutableStateOf<Map<String, CatEmotion>>(emptyMap()) }
     var taps by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var busy by remember { mutableStateOf(false) }
@@ -104,10 +107,14 @@ fun CatsSection(
     }
 
     LaunchedEffect(Unit) {
-        moods = withContext(Dispatchers.IO) {
-            repository.ensureRoster()
-            CatRoster.all.associate { it.id to repository.emotion(it.id) }
+        val loaded = withContext(Dispatchers.IO) {
+            val repo = CatStateRepository(LocalData.database(context).characterDao())
+            repo.ensureRoster()
+            repo to CatRoster.all.associate { it.id to repo.emotion(it.id) }
         }
+        repository = loaded.first
+        moods = loaded.second
+        loading = false
     }
 
     val events = remember {
@@ -123,13 +130,14 @@ fun CatsSection(
     }
 
     fun simulate(cat: CatProfile) {
-        if (busy) return
+        val repo = repository ?: return
+        if (busy || loading) return
         val index = taps[cat.id] ?: 0
         val event = events[index % events.size]
         taps = taps + (cat.id to index + 1)
         busy = true
         scope.launch {
-            val next = withContext(Dispatchers.IO) { repository.applyEvent(cat.id, event) }
+            val next = withContext(Dispatchers.IO) { repo.applyEvent(cat.id, event) }
             moods = moods + (cat.id to next)
             busy = false
         }
