@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZYVRAX · preview de tokens botánicos</title>
+<style>
+  :root {
+    --bg: #070B08;
+    --surface: #0E1510;
+    --elevated: #162019;
+    --glass: rgba(18, 28, 21, 0.70);
+    --glass-border: rgba(169, 195, 162, 0.12);
+    --outline: #27352B;
+    --text: #E9EFE5;
+    --muted: #9AAE96;
+    --faint: #6C7A69;
+    --leaf: #8FC47A;
+    --moss: #5F7F52;
+    --sage: #A9C3A2;
+    --crystal: #9FD8C4;
+    --amber: #D8A751;
+    --success: #7FA85E;
+    --warning: #D8A751;
+    --error: #D96A76;
+    --on-leaf: #0B1508;
+    --radius: 14px;
+    --serif: "Cinzel", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --sans: "Inter", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+  [data-theme="white"] {
+    --bg: #F4F1E8;
+    --surface: #FBF9F2;
+    --elevated: #ECE7DA;
+    --glass: rgba(255, 255, 255, 0.55);
+    --glass-border: rgba(63, 107, 70, 0.14);
+    --outline: #C7CBB4;
+    --text: #23291F;
+    --muted: #5E6656;
+    --faint: #7A8172;
+    --leaf: #3F6B46;
+    --moss: #5E7F4F;
+    --sage: #8FA982;
+    --crystal: #3F6B60;
+    --amber: #8A6414;
+    --success: #4E7A45;
+    --warning: #8A6414;
+    --error: #B3263B;
+    --on-leaf: #FFFFFF;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+  }
+  header {
+    position: sticky; top: 0; z-index: 2;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    padding: 14px 20px;
+    background: var(--glass);
+    border-bottom: 1px solid var(--glass-border);
+    backdrop-filter: none;
+  }
+  header h1 { font-family: var(--serif); font-size: 18px; margin: 0; font-weight: 600; letter-spacing: .04em; }
+  header .spacer { flex: 1; }
+  header small { color: var(--muted); }
+  .toggle { display: flex; gap: 6px; }
+  .toggle button {
+    font: 600 12px var(--sans); color: var(--muted);
+    background: transparent; border: 1px solid var(--outline);
+    border-radius: 10px; padding: 6px 12px; cursor: pointer;
+  }
+  .toggle button[aria-pressed="true"] { color: var(--on-leaf); background: var(--leaf); border-color: var(--leaf); }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 20px 64px; }
+  section { margin: 32px 0; }
+  h2 { font-family: var(--serif); font-size: 22px; font-weight: 600; margin: 0 0 6px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 22px 0 8px; }
+  p { color: var(--muted); margin: 4px 0 12px; max-width: 70ch; }
+  code { font-family: var(--mono); font-size: 12px; color: var(--crystal); }
+  .note { font-size: 12px; color: var(--faint); }
+  .grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .swatch { border: 1px solid var(--outline); border-radius: 10px; overflow: hidden; background: var(--surface); }
+  .swatch .chip { height: 54px; border-bottom: 1px solid var(--outline); }
+  .swatch .meta { padding: 8px 10px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .swatch .meta b { display: block; color: var(--text); font-weight: 500; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--outline); }
+  th { color: var(--muted); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  td.num { font-family: var(--mono); text-align: right; }
+  .type-sample { padding: 12px 0; border-bottom: 1px dashed var(--outline); }
+  .type-sample .label { font-family: var(--mono); font-size: 10px; color: var(--faint); }
+  .display { font-family: var(--serif); font-size: 32px; line-height: 1.2; font-weight: 600; }
+  .headline { font-family: var(--serif); font-size: 24px; font-weight: 600; }
+  .title { font-size: 18px; font-weight: 600; }
+  .body { font-size: 15px; }
+  .label-t { font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
+  .data { font-family: var(--mono); font-size: 13px; color: var(--crystal); }
+  .panel {
+    background: var(--surface); border: 1px solid var(--outline);
+    border-radius: var(--radius); padding: 16px; margin: 10px 0;
+  }
+  .panel.glass { background: var(--glass); border-color: var(--glass-border); }
+  .panel.hero { border-radius: 4px 18px 4px 18px; border-color: var(--leaf); }
+  .panel h4 { margin: 0 0 4px; font-size: 16px; }
+  .panel p { margin: 0; font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .btn {
+    font: 600 13px var(--sans); border-radius: 10px; padding: 10px 16px;
+    min-height: 44px; cursor: pointer; border: 1px solid transparent;
+  }
+  .btn.filled { background: var(--leaf); color: var(--on-leaf); }
+  .btn.outline { background: transparent; color: var(--text); border-color: var(--outline); }
+  .btn.ghost { background: transparent; color: var(--leaf); }
+  .btn.danger { background: transparent; color: var(--error); border-color: var(--error); }
+  .pill { display: inline-flex; border: 1px solid var(--outline); border-radius: 10px; overflow: hidden; }
+  .pill span { padding: 7px 14px; font-size: 12px; color: var(--muted); }
+  .pill span.on { background: var(--leaf); color: var(--on-leaf); font-weight: 600; }
+  .dots { display: flex; align-items: center; gap: 8px; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); opacity: .35; display: block; }
+  .dots i.on { width: 9px; height: 9px; background: var(--leaf); opacity: 1; }
+  .dots em { font: 11px var(--mono); color: var(--muted); font-style: normal; }
+  .metric {
+    border: 1px solid var(--outline); border-radius: 10px; padding: 10px 12px;
+    background: var(--surface); min-width: 110px;
+  }
+  .metric span { display: block; font: 9px var(--mono); letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+  .metric b { font: 19px var(--mono); color: var(--leaf); }
+  .badge { font: 10px var(--sans); font-weight: 600; padding: 3px 7px; border-radius: 4px; background: color-mix(in srgb, var(--leaf) 14%, transparent); color: var(--leaf); }
+  .bar { height: 6px; border-radius: 3px; background: var(--elevated); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 64%; border-radius: 3px; background: var(--leaf); }
+  .cat-card {
+    width: 190px; border: 1px solid var(--outline); border-radius: 14px;
+    background: var(--surface); padding: 10px;
+  }
+  .cat-card svg { display: block; width: 100%; height: 92px; }
+  .cat-card b { display: block; font-size: 13px; margin-top: 4px; }
+  .cat-card small { color: var(--muted); font-size: 11px; }
+  .plant-demo { display: flex; gap: 28px; align-items: flex-end; flex-wrap: wrap; margin-top: 10px; }
+  .plant-demo figure { margin: 0; text-align: center; }
+  .plant-demo figcaption { font: 10px var(--mono); color: var(--faint); margin-top: 6px; }
+  .leaf-sway { transform-origin: 40px 90px; animation: sway 8s steps(12) infinite; }
+  @keyframes sway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .leaf-sway { animation: none; }
+  }
+  footer { border-top: 1px solid var(--outline); margin-top: 40px; padding-top: 16px; font-size: 12px; color: var(--faint); }
+</style>
+</head>
+<body>
+<header>
+  <h1>ZYVRAX · Jardín de cristal</h1>
+  <small>preview estático de tokens · F2</small>
+  <span class="spacer"></span>
+  <div class="toggle" role="group" aria-label="Modo de color">
+    <button id="btn-dark" aria-pressed="true" onclick="setTheme('dark')">Dark Botanical</button>
+    <button id="btn-white" aria-pressed="false" onclick="setTheme('white')">White Botanical</button>
+  </div>
+</header>
+
+<main>
+  <p>Este archivo es una <b>maqueta de tokens</b>, no la app: no compila, no usa Gradle y no
+  se empaqueta. Sirve para revisar color, tipografía, forma y estados en G2. Las fuentes
+  reales de la app son Inter, JetBrains Mono y Cinzel (OFL); aquí se usan pilas del sistema
+  como aproximación.</p>
+
+  <section>
+    <h2>1 · Paleta</h2>
+    <p>Roles semánticos. Los valores cambian con la luz; los nombres no.</p>
+    <div class="grid" id="swatches"></div>
+  </section>
+
+  <section>
+    <h2>2 · Contraste medido</h2>
+    <p>Fórmula WCAG 2.x sobre los hex de cada modo. En F3 un test JVM lo recalcula y falla por debajo de AA.</p>
+    <table>
+      <thead><tr><th>Par</th><th>Dark</th><th>White</th><th>Mínimo</th></tr></thead>
+      <tbody>
+        <tr><td>texto / fondo</td><td class="num">16,92:1</td><td class="num">13,20:1</td><td>AAA</td></tr>
+        <tr><td>texto / panel</td><td class="num">15,83:1</td><td class="num">14,15:1</td><td>AAA</td></tr>
+        <tr><td>texto secundario / fondo</td><td class="num">8,36:1</td><td class="num">5,30:1</td><td>AA</td></tr>
+        <tr><td>acento hoja / fondo</td><td class="num">9,76:1</td><td class="num">5,46:1</td><td>AA</td></tr>
+        <tr><td>cristal / fondo</td><td class="num">12,35:1</td><td class="num">5,34:1</td><td>AA</td></tr>
+        <tr><td>error / fondo</td><td class="num">5,92:1</td><td class="num">5,71:1</td><td>AA</td></tr>
+        <tr><td>texto sobre hoja</td><td class="num">9,20:1</td><td class="num">6,17:1</td><td>AA</td></tr>
+        <tr><td>borde / fondo</td><td class="num">1,54:1</td><td class="num">1,47:1</td><td>solo forma</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>3 · Tipografía</h2>
+    <div class="type-sample"><div class="label">display · Cinzel 600 · 32/38</div><div class="display">Jardín de cristal</div></div>
+    <div class="type-sample"><div class="label">headline · Cinzel 600 · 24/30</div><div class="headline">Centro de análisis</div></div>
+    <div class="type-sample"><div class="label">title · Inter 600 · 18/24</div><div class="title">La camada</div></div>
+    <div class="type-sample"><div class="label">body · Inter 400 · 15/22</div><div class="body">Un espacio tranquilo, privado y 100 % tuyo para pensar cada jugada.</div></div>
+    <div class="type-sample"><div class="label">label · Inter 500 · 12/16</div><div class="label-t">Biblioteca · Gatos</div></div>
+    <div class="type-sample"><div class="label">data · JetBrains Mono · 13/18</div><div class="data">prof 14/21 · 182 340 nodos · +1,24</div></div>
+  </section>
+
+  <section>
+    <h2>4 · Componentes</h2>
+    <h3>Paneles</h3>
+    <div class="panel"><h4>Panel plano</h4><p>Superficie base con borde de 1 dp. Sin sombras.</p></div>
+    <div class="panel glass"><h4>Cristal</h4><p>Translúcido con borde; sin blur costoso.</p></div>
+    <div class="panel hero"><h4>Héroe · leaf cut</h4><p>La forma asimétrica se reserva para un solo elemento por pantalla.</p></div>
+
+    <h3>Botones</h3>
+    <div class="row">
+      <button class="btn filled">Jugar</button>
+      <button class="btn outline">Analizar</button>
+      <button class="btn ghost">Ver biblioteca</button>
+      <button class="btn danger">Reiniciar</button>
+    </div>
+
+    <h3>Selector y navegación</h3>
+    <div class="row">
+      <div class="pill"><span class="on">Inicio</span><span>Jugar</span><span>Analizar</span></div>
+      <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i><em>Inicio</em></div>
+    </div>
+
+    <h3>Datos</h3>
+    <div class="row">
+      <div class="metric"><span>Partidas</span><b>128</b></div>
+      <div class="metric"><span>Precisión</span><b>74 %</b></div>
+      <div class="metric"><span>Racha</span><b>9</b></div>
+      <span class="badge">PGN</span>
+    </div>
+    <div class="bar" aria-label="Progreso de la camada"><i></i></div>
+    <p class="note">Progreso de la camada · 7 de 11 conocidos</p>
+
+    <h3>Gato (marcador)</h3>
+    <div class="cat-card">
+      <svg viewBox="0 0 100 92" role="img" aria-label="Marcador de retrato de gato">
+        <circle cx="50" cy="52" r="34" fill="var(--elevated)" stroke="var(--outline)"/>
+        <path d="M26 30 L30 10 L45 24 Z M74 30 L70 10 L55 24 Z" fill="var(--elevated)" stroke="var(--outline)"/>
+        <circle cx="50" cy="54" r="24" fill="var(--sage)" opacity=".55"/>
+        <circle cx="41" cy="50" r="3" fill="var(--text)"/><circle cx="59" cy="50" r="3" fill="var(--text)"/>
+        <path d="M47 59 L53 59 L50 62 Z" fill="var(--muted)"/>
+        <path d="M50 62 q-4 4 -8 1 M50 62 q4 4 8 1" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+      </svg>
+      <b>Hyper</b><small>Juguetón · ánimo feliz</small>
+    </div>
+
+    <h3>Planta</h3>
+    <div class="plant-demo">
+      <figure>
+        <svg width="120" height="120" viewBox="0 0 80 100" role="img" aria-label="Planta en reposo animada por pasos">
+          <line x1="40" y1="95" x2="40" y2="55" stroke="var(--moss)" stroke-width="2"/>
+          <g class="leaf-sway">
+            <path d="M40 62 C20 58 16 38 26 28 C38 36 42 48 40 62 Z" fill="var(--leaf)" opacity=".55"/>
+            <path d="M40 55 C60 52 66 34 58 24 C46 32 40 42 40 55 Z" fill="var(--leaf)" opacity=".40"/>
+          </g>
+          <ellipse cx="40" cy="96" rx="26" ry="4" fill="var(--moss)" opacity=".30"/>
+        </svg>
+        <figcaption>viento · 12 fps</figcaption>
+      </figure>
+      <figure>
+        <svg width="120" height="120" viewBox="0 0 80 100" role="img" aria-label="Planta estática">
+          <line x1="40" y1="95" x2="40" y2="50" stroke="var(--moss)" stroke-width="2"/>
+          <path d="M40 64 C18 58 14 34 28 22 C40 34 44 50 40 64 Z" fill="var(--leaf)" opacity=".55"/>
+          <path d="M40 54 C62 50 68 30 58 18 C44 28 38 42 40 54 Z" fill="var(--leaf)" opacity=".40"/>
+          <ellipse cx="40" cy="96" rx="26" ry="4" fill="var(--moss)" opacity=".30"/>
+        </svg>
+        <figcaption>movimiento reducido</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>5 · Forma y profundidad</h2>
+    <table>
+      <thead><tr><th>Token</th><th>Valor</th><th>Uso</th></tr></thead>
+      <tbody>
+        <tr><td>radiusDatum</td><td>4 dp</td><td>Chips de datos, barras</td></tr>
+        <tr><td>radiusControl</td><td>10 dp</td><td>Botones, campos, pills</td></tr>
+        <tr><td>radiusPanel</td><td>14 dp</td><td>Paneles y tarjetas</td></tr>
+        <tr><td>radiusHero</td><td>20 dp</td><td>Un héroe por pantalla</td></tr>
+        <tr><td>leafCut</td><td>4 / 18 / 4 / 18</td><td>Héroe y llegada de gato</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    Fuente: <code>docs/rework/DESIGN_SYSTEM.md</code> · movimiento:
+    <code>MOTION.md</code> · plantas: <code>PLANT_SYSTEM.md</code> · gatos:
+    <code>CAT_SYSTEM.md</code>. Sin recursos externos; se puede abrir sin conexión.
+  </footer>
+</main>
+
+<script>
+  const TOKENS = [
+    ["background", "Fondo de app"], ["surface", "Paneles base"],
+    ["surfaceElevated", "Elevados / diálogos"], ["outline", "Bordes"],
+    ["text", "Texto principal"], ["textMuted", "Texto secundario"],
+    ["leaf", "Acento primario"], ["moss", "Acento profundo"],
+    ["sage", "Decoración"], ["crystal", "Datos / tecnología"],
+    ["amber", "Mate / advertencia"], ["error", "Error"]
+  ];
+  const VALUES = {
+    dark: { background:"#070B08", surface:"#0E1510", surfaceElevated:"#162019", outline:"#27352B",
+            text:"#E9EFE5", textMuted:"#9AAE96", leaf:"#8FC47A", moss:"#5F7F52",
+            sage:"#A9C3A2", crystal:"#9FD8C4", amber:"#D8A751", error:"#D96A76" },
+    white: { background:"#F4F1E8", surface:"#FBF9F2", surfaceElevated:"#ECE7DA", outline:"#C7CBB4",
+             text:"#23291F", textMuted:"#5E6656", leaf:"#3F6B46", moss:"#5E7F4F",
+             sage:"#8FA982", crystal:"#3F6B60", amber:"#8A6414", error:"#B3263B" }
+  };
+  function renderSwatches(mode) {
+    const host = document.getElementById("swatches");
+    host.innerHTML = TOKENS.map(([key, use]) => {
+      const hex = VALUES[mode][key];
+      return `<div class="swatch">
+        <div class="chip" style="background:${hex}"></div>
+        <div class="meta"><b>${key}</b>${hex} · ${use}</div>
+      </div>`;
+    }).join("");
+  }
+  function setTheme(mode) {
+    document.documentElement.dataset.theme = mode;
+    document.getElementById("btn-dark").setAttribute("aria-pressed", String(mode === "dark"));
+    document.getElementById("btn-white").setAttribute("aria-pressed", String(mode === "white"));
+    renderSwatches(mode);
+  }
+  renderSwatches("dark");
+</script>
+</body>
+</html>
