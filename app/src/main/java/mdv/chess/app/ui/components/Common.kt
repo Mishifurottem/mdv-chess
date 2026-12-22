@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +27,7 @@ fun SectionHeader(
 ) {
     val cs = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth()) {
-        Mono(kicker.uppercase(), color = cs.primary, size = 10.sp)
+        Mono("❧ ${kicker.uppercase()}", color = cs.primary, size = 10.sp)
         Text(title, style = MaterialTheme.typography.headlineSmall, color = cs.onBackground)
         if (subtitle != null) {
             Text(
@@ -48,11 +47,12 @@ fun MetricTile(
     accent: Color = MaterialTheme.colorScheme.primary,
 ) {
     val cs = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.small
     Column(
         modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(shape)
             .background(cs.surface)
-            .border(1.dp, cs.outline.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
+            .border(1.dp, cs.outline.copy(alpha = 0.5f), shape)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Mono(label.uppercase(), size = 9.sp, color = cs.onSurfaceVariant)
@@ -83,7 +83,7 @@ fun EmptyState(title: String, message: String, modifier: Modifier = Modifier) {
         modifier.fillMaxWidth().padding(vertical = 28.dp, horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("◇", fontSize = 30.sp, color = cs.onSurfaceVariant)
+        Text("❧", fontSize = 28.sp, color = cs.primary.copy(alpha = 0.75f))
         Text(title, style = MaterialTheme.typography.titleSmall, color = cs.onSurface)
         Text(
             message,
@@ -104,7 +104,7 @@ fun TagChip(text: String, accent: Boolean = false) {
         style = MaterialTheme.typography.labelSmall,
         color = fg,
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(MaterialTheme.shapes.extraSmall)
             .background(bg)
             .padding(horizontal = 7.dp, vertical = 3.dp),
     )
