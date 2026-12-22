@@ -17,11 +17,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -131,57 +130,63 @@ fun LibrarySection(
         }
     }
 
-    Column(
-        modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 20.dp),
+    LazyColumn(
+        modifier.fillMaxSize().padding(bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        SectionHeader(
-            kicker = "Biblioteca",
-            title = "Biblioteca",
-            subtitle = if (UiFeatures.LABORATORY_ENABLED) {
-                "Partidas, posiciones, gatos y laboratorio · todo local"
-            } else {
-                "Partidas, posiciones y gatos · todo local"
-            },
-            modifier = Modifier.padding(horizontal = 20.dp),
-        )
-        PillSelector(
-            options = UiFeatures.libraryTabs(),
-            selectedIndex = tab,
-            onSelect = { tab = it },
-            compact = true,
-        )
+        item {
+            SectionHeader(
+                kicker = "Biblioteca",
+                title = "Biblioteca",
+                subtitle = if (UiFeatures.LABORATORY_ENABLED) {
+                    "Partidas, posiciones, gatos y laboratorio · todo local"
+                } else {
+                    "Partidas, posiciones y gatos · todo local"
+                },
+                modifier = Modifier.padding(horizontal = 20.dp),
+            )
+        }
+        item {
+            PillSelector(
+                options = UiFeatures.libraryTabs(),
+                selectedIndex = tab,
+                onSelect = { tab = it },
+                compact = true,
+            )
+        }
 
         when (UiFeatures.libraryTabs().getOrElse(tab) { "" }) {
             "Partidas", "Posiciones" -> {
                 val pgnTab = tab == 0
                 val type = if (pgnTab) LibraryType.PGN else LibraryType.FEN
                 val filtered = items.filter { it.type == type }
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    OutlinedButton(onClick = { importLauncher.launch(arrayOf("*/*")) }, modifier = Modifier.weight(1f)) {
-                        Text("Importar archivo")
-                    }
-                    OutlinedButton(onClick = {
-                        pasteType = tab
-                        pasteDraft = ""
-                        showPasteDialog = true
-                    }, modifier = Modifier.weight(1f)) {
-                        Text("Pegar texto")
+                item {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedButton(onClick = { importLauncher.launch(arrayOf("*/*")) }, modifier = Modifier.weight(1f)) {
+                            Text("Importar archivo")
+                        }
+                        OutlinedButton(onClick = {
+                            pasteType = tab
+                            pasteDraft = ""
+                            showPasteDialog = true
+                        }, modifier = Modifier.weight(1f)) {
+                            Text("Pegar texto")
+                        }
                     }
                 }
                 if (loaded && filtered.isEmpty()) {
-                    EmptyState(
-                        "Sin elementos",
-                        "Importá un ${if (type == LibraryType.PGN) "PGN" else "FEN"} o guardá desde Análisis/Jugar.",
-                    )
+                    item {
+                        EmptyState(
+                            "Sin elementos",
+                            "Importá un ${if (type == LibraryType.PGN) "PGN" else "FEN"} o guardá desde Análisis/Jugar.",
+                        )
+                    }
                 }
-                filtered.forEach { item ->
+                // Solo las tarjetas visibles se componen y se miden.
+                items(filtered, key = { it.id }) { item ->
                     LibraryCard(
                         item = item,
                         onOpen = { onOpenInAnalyze(AnalysisSeed(item.type, item.content)) },
@@ -212,8 +217,10 @@ fun LibrarySection(
                     )
                 }
             }
-            "Gatos" -> CatsSection(prefs = prefs, stats = stats, scrollable = false)
-            else -> {
+            "Gatos" -> item {
+                CatsSection(prefs = prefs, stats = stats, scrollable = false)
+            }
+            else -> item {
                 if (UiFeatures.LABORATORY_ENABLED) {
                     PositionLab(
                         prefs = prefs,
