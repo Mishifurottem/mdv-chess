@@ -21,6 +21,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import mdv.chess.app.ui.motion.MdvMotion
 import mdv.chess.app.ui.motion.mdvPressable
+import mdv.chess.app.ui.motion.rememberMdvMotionEnabled
 
 /**
  * Controles propios del sistema “jardín de cristal” (ver DESIGN_SYSTEM §8).
@@ -252,10 +258,26 @@ fun MdvDialog(
 ) {
     val cs = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.large
+    // Entrada con tokens (MOTION §3.2): 0.96 → 1 + fade en `base`; se apaga
+    // con movimiento reducido o modo congelado.
+    val motion = rememberMdvMotionEnabled()
+    var appeared by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { appeared = true }
+    val entry by animateFloatAsState(
+        targetValue = if (appeared || !motion) 1f else 0f,
+        animationSpec = tween(MdvMotion.BASE, easing = MdvMotion.Emphasized),
+        label = "mdv-dialog-entry",
+    )
     Dialog(onDismissRequest = onDismiss) {
         Column(
             modifier
                 .fillMaxWidth()
+                .graphicsLayer {
+                    alpha = entry
+                    val scale = 0.96f + 0.04f * entry
+                    scaleX = scale
+                    scaleY = scale
+                }
                 .clip(shape)
                 .background(cs.surface)
                 .border(1.dp, cs.outline.copy(alpha = 0.5f), shape)
