@@ -1,5 +1,9 @@
 package mdv.chess.app.ui.components
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,15 +16,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import mdv.chess.app.ui.motion.MdvMotion
 
 /**
  * Indicador compacto de la cinta panorámica: un punto por apartado, el activo
@@ -43,26 +50,51 @@ fun PanoramaIndicator(
     ) {
         labels.forEachIndexed { index, label ->
             val selected = index == selectedIndex
+            // Solo se anima dibujo: escala del punto interior; el layout queda fijo.
+            val dotScale by animateFloatAsState(
+                targetValue = if (selected) 1f else 0.67f,
+                animationSpec = tween(MdvMotion.BASE),
+                label = "panorama-dot-scale",
+            )
+            val dotColor by animateColorAsState(
+                targetValue = if (selected) cs.primary else cs.onSurfaceVariant.copy(alpha = 0.35f),
+                animationSpec = tween(MdvMotion.FAST),
+                label = "panorama-dot-color",
+            )
             Box(
                 Modifier
-                    .size(if (selected) 9.dp else 6.dp)
-                    .clip(CircleShape)
-                    .background(
-                        if (selected) cs.primary else cs.onSurfaceVariant.copy(alpha = 0.35f),
-                    )
+                    .size(24.dp)
                     .clickable { onSelect(index) }
                     .semantics { contentDescription = "Ir a $label" }
                     .onGloballyPositioned { coordinates ->
                         onItemBounds?.invoke(index, coordinates.boundsInRoot())
                     },
-            )
-            if (index != labels.lastIndex) Spacer(Modifier.width(8.dp))
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    Modifier
+                        .size(9.dp)
+                        .graphicsLayer {
+                            scaleX = dotScale
+                            scaleY = dotScale
+                        }
+                        .clip(CircleShape)
+                        .background(dotColor),
+                )
+            }
+            Spacer(Modifier.width(2.dp))
         }
         Spacer(Modifier.width(12.dp))
-        Text(
-            labels.getOrElse(selectedIndex) { "" },
-            style = MaterialTheme.typography.labelSmall,
-            color = cs.onSurfaceVariant,
-        )
+        Crossfade(
+            targetState = labels.getOrElse(selectedIndex) { "" },
+            animationSpec = tween(MdvMotion.FAST),
+            label = "panorama-label",
+        ) { label ->
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                color = cs.onSurfaceVariant,
+            )
+        }
     }
 }

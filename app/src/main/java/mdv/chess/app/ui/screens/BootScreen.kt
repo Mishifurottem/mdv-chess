@@ -43,7 +43,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.floor
+import mdv.chess.app.ui.motion.MdvMotion
+import mdv.chess.app.ui.motion.rememberMdvMotionEnabled
 import kotlin.math.sin
 
 /**
@@ -70,12 +71,29 @@ fun BootScreen(
     val mono = FontFamily.Monospace
 
     val animated = remember { Animatable(0f) }
-    LaunchedEffect(progress, animate) {
-        if (animate) animated.animateTo(progress.coerceIn(0f, 1f), tween(220, easing = LinearEasing))
+    // Movimiento reducido / modo congelado de QA: sin viento y con progreso instantáneo.
+    val motionEnabled = rememberMdvMotionEnabled(enabled = animate)
+    LaunchedEffect(progress, animate, motionEnabled) {
+        if (animate) animated.animateTo(
+            progress.coerceIn(0f, 1f),
+            tween(if (motionEnabled) MdvMotion.SLOW else 0, easing = LinearEasing),
+        )
         else animated.snapTo(progress.coerceIn(0f, 1f))
     }
+    // Viento ambiental: un único Animatable, congelado con movimiento reducido.
+    val wind = remember { Animatable(0.5f) }
+    LaunchedEffect(motionEnabled) {
+        if (!motionEnabled) {
+            wind.snapTo(0.5f)
+            return@LaunchedEffect
+        }
+        while (true) {
+            wind.animateTo(1f, tween(MdvMotion.AMBIENT_CYCLE_MS, easing = LinearEasing))
+            wind.animateTo(0f, tween(MdvMotion.AMBIENT_CYCLE_MS, easing = LinearEasing))
+        }
+    }
     // Stop-motion: las plantas avanzan en pasos discretos, no en cada frame.
-    val stepped by remember { derivedStateOf { floor(animated.value * 12f) / 12f } }
+    val stepped by remember { derivedStateOf { MdvMotion.quantize(animated.value) } }
 
     Box(
         Modifier
@@ -86,7 +104,7 @@ fun BootScreen(
             .padding(24.dp),
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            drawBootGarden(stepped, leaf, lime)
+            drawBootGarden(stepped, leaf, lime, phase = wind.value)
         }
 
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
@@ -119,7 +137,7 @@ fun BootScreen(
             }
 
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                BootSeed(progress = stepped, leaf = leaf, lime = lime, paper = paper, line = line)
+                BootSeed(progress = stepped, leaf = leaf, lime = lime, paper = paper, line = line, phase = { wind.value })
                 Spacer(Modifier.height(22.dp))
                 Text("ZYVRAX", color = ink, fontSize = 28.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
                 Spacer(Modifier.height(6.dp))
@@ -192,11 +210,13 @@ fun BootScreen(
 
 /** Semilla que abre hojas alrededor a medida que avanza la carga. */
 @Composable
-private fun BootSeed(progress: Float, leaf: Color, lime: Color, paper: Color, line: Color) {
+private fun BootSeed(progress: Float, leaf: Color, lime: Color, paper: Color, line: Color, phase: () -> Float) {
     Box(Modifier.size(132.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
+            val p = phase()
             val c = Offset(size.width / 2f, size.height / 2f)
-            val r = size.width * 0.45f
+            // Respiración leve: el sello se abre y cierra sin mover el layout.
+            val r = size.width * 0.45f * (1f + MdvMotion.sway(p, 0f, 0.02f))
             drawCircle(paper, r, c)
             drawCircle(line.copy(alpha = 0.9f), r, c, style = Stroke(width = 1.5f))
             val total = 12
@@ -204,7 +224,7 @@ private fun BootSeed(progress: Float, leaf: Color, lime: Color, paper: Color, li
                 if (i / total.toFloat() > progress) break
                 rotate(i * 360f / total, pivot = c) {
                     drawOval(
-                        lime.copy(alpha = 0.55f),
+                        lime.copy(alpha = (0.55f + MdvMotion.sway(p, i * 0.08f, 0.12f)).coerceIn(0.2f, 0.8f)),
                         topLeft = Offset(c.x - r * 0.10f, c.y - r * 1.02f),
                         size = Size(r * 0.20f, r * 0.34f),
                     )
@@ -237,23 +257,25 @@ private fun BootLine(key: String, value: String, mono: FontFamily, keyColor: Col
     }
 }
 
-/** Jardín de fondo: helecho fijo arriba y enredadera que crece con el progreso. */
-private fun DrawScope.drawBootGarden(progress: Float, leaf: Color, lime: Color) {
+/** Jardín de fondo: helecho que brota arriba y enredadera que crece con el progreso. */
+private fun DrawScope.drawBootGarden(progress: Float, leaf: Color, lime: Color, phase: Float) {
     val w = size.width
     val h = size.height
 
-    // Helecho en la esquina superior derecha.
+    // Helecho en la esquina superior derecha: crece y se mece con el viento.
     val fernBase = Offset(w * 0.98f, h * 0.04f)
-    rotate(200f, pivot = fernBase) {
-        drawLine(lime.copy(alpha = 0.20f), fernBase, Offset(fernBase.x, fernBase.y - w * 0.30f), strokeWidth = 2f, cap = StrokeCap.Round)
+    val fernLen = w * 0.30f * (0.35f + 0.65f * progress)
+    rotate(200f + MdvMotion.sway(phase, 0f, 2f), pivot = fernBase) {
+        drawLine(lime.copy(alpha = 0.20f), fernBase, Offset(fernBase.x, fernBase.y - fernLen), strokeWidth = 2f, cap = StrokeCap.Round)
         for (i in 1..7) {
             val t = i / 8f
-            val y = fernBase.y - w * 0.30f * t
+            if (t > 0.15f + progress * 0.85f) break
+            val y = fernBase.y - fernLen * t
             val leaflet = w * 0.08f * (1f - t * 0.5f)
-            rotate(-30f, pivot = Offset(fernBase.x, y)) {
+            rotate(-30f + MdvMotion.sway(phase, t, 2.5f), pivot = Offset(fernBase.x, y)) {
                 drawOval(lime.copy(alpha = 0.16f), topLeft = Offset(fernBase.x, y - leaflet * 0.18f), size = Size(leaflet, leaflet * 0.36f))
             }
-            rotate(30f, pivot = Offset(fernBase.x, y)) {
+            rotate(30f + MdvMotion.sway(phase, t + 0.3f, 2.5f), pivot = Offset(fernBase.x, y)) {
                 drawOval(lime.copy(alpha = 0.16f), topLeft = Offset(fernBase.x - leaflet, y - leaflet * 0.18f), size = Size(leaflet, leaflet * 0.36f))
             }
         }
@@ -279,15 +301,19 @@ private fun DrawScope.drawBootGarden(progress: Float, leaf: Color, lime: Color) 
             drawLine(leaf.copy(alpha = 0.20f), prev, pt, strokeWidth = 2f, cap = StrokeCap.Round)
             prev = pt
             if (i % 3 == 0) {
-                drawOval(leaf.copy(alpha = 0.16f), topLeft = Offset(pt.x - 6f, pt.y - 3f), size = Size(14f, 7f))
+                rotate(MdvMotion.sway(phase, i * 0.11f, 4f), pivot = pt) {
+                    drawOval(leaf.copy(alpha = 0.16f), topLeft = Offset(pt.x - 6f, pt.y - 3f), size = Size(14f, 7f))
+                }
             }
         }
     }
 
-    // Boil estático: pequeñas motas de polen deterministas.
+    // Polen determinista: aparece con la carga y deriva con el viento.
     for (i in 0..5) {
-        val x = w * (0.15f + 0.14f * i) + sin(i * 12.9898f) * 8f
-        val y = h * (0.55f + 0.08f * sin(i * 4.7f))
+        val reveal = 0.15f + i * 0.05f
+        if (progress < reveal) continue
+        val x = w * (0.15f + 0.14f * i) + sin(i * 12.9898f) * 8f + MdvMotion.sway(phase, i * 0.17f, 5f)
+        val y = h * (0.55f + 0.08f * sin(i * 4.7f)) + MdvMotion.sway(phase, i * 0.23f, 3f)
         drawCircle(lime.copy(alpha = 0.10f), radius = 2.5f, center = Offset(x, y))
     }
 }

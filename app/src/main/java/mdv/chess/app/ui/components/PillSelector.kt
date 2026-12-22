@@ -30,6 +30,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import mdv.chess.app.ui.motion.MdvMotion
 
 /**
  * Fila de pastillas horizontales estilo WhatsApp: la activa se rellena con el acento
@@ -64,17 +65,17 @@ fun PillSelector(
             val selected = index == selectedIndex
             val bg by animateColorAsState(
                 targetValue = if (selected) cs.primary else cs.surface,
-                animationSpec = tween(180),
+                animationSpec = tween(MdvMotion.FAST),
                 label = "pill-bg",
             )
             val fg by animateColorAsState(
                 targetValue = if (selected) cs.onPrimary else cs.onSurfaceVariant,
-                animationSpec = tween(180),
+                animationSpec = tween(MdvMotion.FAST),
                 label = "pill-fg",
             )
             val scale by animateFloatAsState(
                 if (selected) 1f else 0.97f,
-                animationSpec = tween(180),
+                animationSpec = tween(MdvMotion.FAST),
                 label = "pill-scale",
             )
             Box(

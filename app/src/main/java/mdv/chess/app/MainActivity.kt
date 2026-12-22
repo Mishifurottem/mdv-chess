@@ -5,11 +5,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -75,6 +74,8 @@ import mdv.chess.app.ui.components.BotanicalPageDecor
 import mdv.chess.app.ui.components.BotanicalPageFrame
 import mdv.chess.app.ui.components.IdleNeighborPrefetchStrategy
 import mdv.chess.app.ui.components.rememberBoundedFlingBehavior
+import mdv.chess.app.ui.motion.MdvMotion
+import mdv.chess.app.ui.motion.rememberMdvMotionEnabled
 import mdv.chess.app.ui.screens.AnalysisSeed
 import mdv.chess.app.ui.screens.AnalyzeSection
 import mdv.chess.app.ui.screens.HomeSection
@@ -185,11 +186,18 @@ class MainActivity : ComponentActivity() {
             val stats = statsState
             val library = libraryState
             val engine = engineState
+            val motionEnabled = rememberMdvMotionEnabled()
             AnimatedContent(
                 targetState = (!bootDone || prefs == null || stats == null || library == null || engine == null),
                 transitionSpec = {
-                    (fadeIn(tween(450)) + slideInVertically(tween(450)) { it / 8 }) togetherWith
-                        (fadeOut(tween(350)) + slideOutVertically(tween(350)) { -it / 10 })
+                    if (motionEnabled) {
+                        (fadeIn(tween(MdvMotion.SLOW, easing = MdvMotion.Emphasized)) +
+                            scaleIn(tween(MdvMotion.SLOW, easing = MdvMotion.Emphasized), initialScale = 0.985f)) togetherWith
+                            (fadeOut(tween(MdvMotion.BASE)) +
+                                scaleOut(tween(MdvMotion.BASE), targetScale = 1.012f))
+                    } else {
+                        fadeIn(tween(MdvMotion.FAST)) togetherWith fadeOut(tween(MdvMotion.FAST))
+                    }
                 },
                 label = "boot"
             ) { loading ->
