@@ -5,7 +5,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +32,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import mdv.chess.app.ui.motion.MdvMotion
+import mdv.chess.app.ui.motion.mdvPressable
 
 /**
  * Controles propios del sistema “jardín de cristal” (ver DESIGN_SYSTEM §8).
@@ -89,7 +89,7 @@ fun MdvButton(
             .clip(shape)
             .background(background)
             .border(1.dp, border, shape)
-            .clickable(enabled = active, role = Role.Button, onClick = onClick)
+            .mdvPressable(onClick = onClick, enabled = active)
             .padding(horizontal = horizontal),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
@@ -308,7 +308,7 @@ fun MdvListRow(
             .background(if (selected) cs.primary.copy(alpha = 0.08f) else Color.Transparent)
             .then(
                 if (onClick != null) {
-                    Modifier.clickable(role = Role.Button, onClick = onClick)
+                    Modifier.mdvPressable(onClick = onClick)
                 } else {
                     Modifier
                 },

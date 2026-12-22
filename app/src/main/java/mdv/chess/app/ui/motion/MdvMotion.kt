@@ -1,5 +1,8 @@
 package mdv.chess.app.ui.motion
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.provider.Settings
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
@@ -36,7 +39,22 @@ object MdvMotion {
     /** Oscilación determinista y acotada: fase 0..1, amplitud en el eje pedido. */
     fun sway(phase: Float, offset: Float = 0f, amplitude: Float = 1f): Float =
         sin((phase + offset) * 2f * PI.toFloat()) * amplitude
+
+    /**
+     * Decisión pura de movimiento: se anima solo si la pantalla lo permite, no
+     * estamos en preview, la escala del sistema no es cero y no hay congelado
+     * de QA. Separada de Compose para poder testearla en JVM.
+     */
+    fun motionEnabled(
+        enabled: Boolean,
+        systemScale: Float,
+        frozen: Boolean = false,
+        inspection: Boolean = false,
+    ): Boolean = enabled && !inspection && !frozen && systemScale > 0f
 }
+
+/** Extra de intent para congelar el movimiento (QA, capturas, uiautomator). */
+const val EXTRA_FREEZE_MOTION = "mdv.freeze_motion"
 
 /**
  * ¿Se permite animar? Combina la preferencia de la pantalla, la escala de
@@ -54,5 +72,19 @@ fun rememberMdvMotionEnabled(enabled: Boolean = true): Boolean {
             1f,
         )
     }
-    return enabled && !inspection && scale > 0f
+    val activity = remember(context) { context.findActivity() }
+    val frozen = remember(activity) {
+        activity?.intent?.getBooleanExtra(EXTRA_FREEZE_MOTION, false) == true
+    }
+    return MdvMotion.motionEnabled(enabled, scale, frozen, inspection)
+}
+
+/** Sube por los `ContextWrapper` hasta la Activity real (el contexto puede envolverla). */
+private fun Context.findActivity(): Activity? {
+    var current: Context = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current
+        current = current.baseContext
+    }
+    return null
 }
