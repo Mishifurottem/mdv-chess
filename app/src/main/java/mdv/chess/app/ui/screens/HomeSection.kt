@@ -12,11 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +25,8 @@ import mdv.chess.app.data.AppPrefs
 import mdv.chess.app.data.LibraryItem
 import mdv.chess.app.data.StatsStore
 import mdv.chess.app.engine.EngineManager
+import mdv.chess.app.ui.components.MdvButton
+import mdv.chess.app.ui.components.MdvButtonVariant
 import mdv.chess.app.ui.components.MetricTile
 import mdv.chess.app.ui.components.Mono
 import mdv.chess.app.ui.components.Panel
@@ -82,15 +81,19 @@ fun HomeSection(
             contentPadding = PaddingValues(16.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { onNavigate(Sections.PLAY) }, modifier = Modifier.weight(1f)) {
-                    Text("Jugar")
-                }
-                OutlinedButton(onClick = { onNavigate(Sections.ANALYZE) }, modifier = Modifier.weight(1f)) {
-                    Text("Analizar")
-                }
-                OutlinedButton(onClick = { onNavigate(Sections.TRAIN) }, modifier = Modifier.weight(1f)) {
-                    Text("Entrenar")
-                }
+                MdvButton("Jugar", onClick = { onNavigate(Sections.PLAY) }, modifier = Modifier.weight(1f))
+                MdvButton(
+                    "Analizar",
+                    onClick = { onNavigate(Sections.ANALYZE) },
+                    modifier = Modifier.weight(1f),
+                    variant = MdvButtonVariant.Outline,
+                )
+                MdvButton(
+                    "Entrenar",
+                    onClick = { onNavigate(Sections.TRAIN) },
+                    modifier = Modifier.weight(1f),
+                    variant = MdvButtonVariant.Outline,
+                )
             }
         }
 
@@ -112,8 +115,12 @@ fun HomeSection(
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onContinue, modifier = Modifier.weight(1f)) { Text("Continuar") }
-                    OutlinedButton(onClick = { prefs.clearLastGame() }) { Text("Descartar") }
+                    MdvButton("Continuar", onClick = onContinue, modifier = Modifier.weight(1f))
+                    MdvButton(
+                        "Descartar",
+                        onClick = { prefs.clearLastGame() },
+                        variant = MdvButtonVariant.Outline,
+                    )
                 }
             }
         }
@@ -165,7 +172,11 @@ fun HomeSection(
                         TagChip(item.type.name, accent = true)
                     }
                 }
-                TextButton(onClick = { onNavigate(Sections.LIBRARY) }) { Text("Ver toda la biblioteca") }
+                MdvButton(
+                    "Ver toda la biblioteca",
+                    onClick = { onNavigate(Sections.LIBRARY) },
+                    variant = MdvButtonVariant.Ghost,
+                )
             }
         }
 
