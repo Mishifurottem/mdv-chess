@@ -64,6 +64,9 @@ import mdv.chess.app.ui.components.Panel
 import mdv.chess.app.ui.components.PillSelector
 import mdv.chess.app.ui.components.SectionHeader
 import mdv.chess.app.ui.components.TagChip
+import mdv.chess.app.ui.components.MdvButtonVariant
+import mdv.chess.app.ui.components.MdvIcon
+import mdv.chess.app.ui.components.MdvIconButton
 import mdv.chess.core.MoveGeneratorKt
 import mdv.chess.core.MoveKt
 import mdv.chess.core.Position
@@ -290,9 +293,12 @@ private fun LibraryCard(
                 Text(item.title, style = MaterialTheme.typography.titleSmall)
                 Mono(date, size = 10.sp, color = cs.onSurfaceVariant)
             }
-            TextButton(onClick = onFavorite) {
-                Text(if (item.favorite) "★" else "☆", color = if (item.favorite) cs.tertiary else cs.onSurfaceVariant)
-            }
+            MdvIconButton(
+                icon = if (item.favorite) MdvIcon.StarFilled else MdvIcon.Star,
+                contentDescription = if (item.favorite) "Quitar de favoritos" else "Marcar como favorito",
+                onClick = onFavorite,
+                variant = MdvButtonVariant.Ghost,
+            )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             TagChip(item.type.name, accent = true)

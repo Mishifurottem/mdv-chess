@@ -69,6 +69,8 @@ import mdv.chess.app.ui.components.Mono
 import mdv.chess.app.ui.components.Panel
 import mdv.chess.app.ui.components.PillSelector
 import mdv.chess.app.ui.components.SectionHeader
+import mdv.chess.app.ui.components.MdvIcon
+import mdv.chess.app.ui.components.MdvIconButton
 import mdv.chess.core.MoveGeneratorKt
 import mdv.chess.core.MoveKt
 import mdv.chess.core.Position
@@ -306,7 +308,7 @@ fun AnalyzeSection(
         ) {
             OutlinedButton(onClick = { showPgnDialog = true }, modifier = Modifier.weight(1f)) { Text("PGN") }
             OutlinedButton(onClick = { showFenDialog = true }, modifier = Modifier.weight(1f)) { Text("FEN") }
-            OutlinedButton(onClick = { flipped = (flipped == false) }) { Text("⇅") }
+            MdvIconButton(MdvIcon.Flip, "Girar tablero", onClick = { flipped = (flipped == false) })
         }
 
         if (errorText != null) {

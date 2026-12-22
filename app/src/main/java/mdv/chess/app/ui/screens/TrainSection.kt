@@ -62,6 +62,8 @@ import mdv.chess.app.ui.components.MetricTile
 import mdv.chess.app.ui.components.Panel
 import mdv.chess.app.ui.components.PillSelector
 import mdv.chess.app.ui.components.SectionHeader
+import mdv.chess.app.ui.components.MdvIcon
+import mdv.chess.app.ui.components.MdvIconButton
 import mdv.chess.core.Move
 import mdv.chess.core.MoveGeneratorKt
 import mdv.chess.core.Position
@@ -501,7 +503,7 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
             ) {
                 TextButton(onClick = ::reset) { Text("Reiniciar") }
                 TextButton(onClick = ::hint) { Text("Pista") }
-                OutlinedButton(onClick = { flipped = (flipped == false) }) { Text("⇅") }
+                MdvIconButton(MdvIcon.Flip, "Girar tablero", onClick = { flipped = (flipped == false) })
                 Button(
                     onClick = {
                         if (!solved && puzzle.title !in seenTitles) seenTitles.add(puzzle.title)

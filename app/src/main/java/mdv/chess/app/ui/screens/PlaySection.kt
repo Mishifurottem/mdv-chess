@@ -83,6 +83,11 @@ import mdv.chess.app.ui.chess.sansForMoves
 import mdv.chess.app.ui.rememberHaptics
 import mdv.chess.app.ui.rememberMdvSounds
 import mdv.chess.app.ui.components.ChessBoard
+import mdv.chess.app.ui.components.MdvButton
+import mdv.chess.app.ui.components.MdvButtonSize
+import mdv.chess.app.ui.components.MdvButtonVariant
+import mdv.chess.app.ui.components.MdvIcon
+import mdv.chess.app.ui.components.MdvIconButton
 import mdv.chess.app.ui.components.blockHorizontalDrags
 import mdv.chess.app.ui.components.Mono
 import mdv.chess.app.ui.components.Panel
@@ -701,14 +706,13 @@ fun PlaySection(
                     style = MaterialTheme.typography.labelSmall,
                     color = cs.onSurfaceVariant,
                 )
-                OutlinedButton(
-                    onClick = { toolsOpen = true },
-                    contentPadding = PaddingValues(horizontal = 10.dp),
-                ) { Text("🔧") }
-                OutlinedButton(
+                MdvIconButton(MdvIcon.Tools, "Herramientas de la partida", onClick = { toolsOpen = true })
+                MdvIconButton(
+                    MdvIcon.Close,
+                    "Salir de pantalla completa",
                     onClick = { immersive = false },
-                    contentPadding = PaddingValues(horizontal = 10.dp),
-                ) { Text("✕") }
+                    variant = MdvButtonVariant.Ghost,
+                )
             }
         }
         if (toolsOpen) {
@@ -754,21 +758,20 @@ fun PlaySection(
             if (thinking) {
                 CircularProgressIndicator(Modifier.height(18.dp), strokeWidth = 2.dp, color = cs.primary)
             }
-            OutlinedButton(
-                onClick = { toolsOpen = true },
-                contentPadding = PaddingValues(horizontal = 10.dp),
-            ) { Text("🔧") }
+            MdvIconButton(MdvIcon.Tools, "Herramientas de la partida", onClick = { toolsOpen = true })
             Spacer(Modifier.height(4.dp))
-            OutlinedButton(
-                onClick = { immersive = true },
-                contentPadding = PaddingValues(horizontal = 10.dp),
-            ) { Text("⛶") }
-            TextButton(onClick = {
-                saveAbandoned()
-                started = false
-                clockRunning = false
-                resultMessage = null
-            }) { Text("Nueva") }
+            MdvIconButton(MdvIcon.Fullscreen, "Pantalla completa", onClick = { immersive = true })
+            MdvButton(
+                "Nueva",
+                onClick = {
+                    saveAbandoned()
+                    started = false
+                    clockRunning = false
+                    resultMessage = null
+                },
+                variant = MdvButtonVariant.Ghost,
+                size = MdvButtonSize.Sm,
+            )
         }
 
         if (clockEnabled) {
@@ -800,21 +803,23 @@ fun PlaySection(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OutlinedButton(
+            MdvButton(
+                "Deshacer",
                 onClick = ::undo,
                 enabled = resultMessage == null && positions.size > if (!twoPlayers) 2 else 1,
                 modifier = Modifier.weight(1f),
-            ) { Text("Deshacer") }
-            OutlinedButton(onClick = { flipped = (flipped == false) }) { Text("⇅") }
-            OutlinedButton(
+                variant = MdvButtonVariant.Outline,
+            )
+            MdvIconButton(MdvIcon.Flip, "Girar tablero", onClick = { flipped = (flipped == false) })
+            MdvButton(
+                "Rendirse",
                 onClick = { resignOpen = true },
                 enabled = resultMessage == null,
                 modifier = Modifier.weight(1f),
-            ) { Text("🏳 Rendirse") }
-            OutlinedButton(
-                onClick = { drawOpen = true },
-                enabled = resultMessage == null,
-            ) { Text("½") }
+                variant = MdvButtonVariant.Outline,
+                leading = { MdvIcon(MdvIcon.Flag, size = 16.dp) },
+            )
+            MdvIconButton(MdvIcon.Draw, "Tablas", onClick = { drawOpen = true }, enabled = resultMessage == null)
         }
 
         Panel(

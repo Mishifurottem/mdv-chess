@@ -88,6 +88,7 @@ import mdv.chess.app.ui.screens.TrainSection
 import mdv.chess.app.ui.rememberMdvSounds
 import mdv.chess.app.ui.theme.GlobalThemeId
 import mdv.chess.app.ui.theme.MdvTheme
+import mdv.chess.app.ui.components.MdvIcon
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
@@ -585,7 +586,7 @@ private fun AppHeader(onSettings: () -> Unit, onSettingsBounds: ((Rect) -> Unit)
                     .border(1.dp, cs.outline.copy(alpha = 0.7f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("⚙", fontSize = 18.sp, color = cs.onBackground)
+                MdvIcon(MdvIcon.Settings, tint = cs.onBackground, size = 18.dp)
             }
         }
     }
