@@ -5,6 +5,7 @@ import mdv.chess.app.ui.cats.model.CamadaPerformanceTier
 import mdv.chess.app.ui.cats.model.CamadaStage
 import mdv.chess.app.ui.cats.model.ParticleKind
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -52,6 +53,26 @@ class CamadaSystemsTest {
             CamadaPerformance.maxTeaserBlurDp(CamadaPerformanceTier.LOW) <
                 CamadaPerformance.maxTeaserBlurDp(CamadaPerformanceTier.HIGH),
         )
+    }
+
+    // ---- Visibilidad y accesibilidad ---------------------------------------
+
+    @Test
+    fun `el movimiento reducido viene del usuario, del sistema o del preview`() {
+        assertFalse(CamadaVisibility.reducedMotionRequested(false, 1f, false))
+        assertTrue(CamadaVisibility.reducedMotionRequested(true, 1f, false))
+        assertTrue(CamadaVisibility.reducedMotionRequested(false, 0f, false))
+        assertTrue(CamadaVisibility.reducedMotionRequested(false, 1f, true))
+    }
+
+    @Test
+    fun `la visibilidad del retrato intersecta el viewport`() {
+        assertTrue(CamadaVisibility.isPortraitVisible(0f, 100f, 1_000f))
+        assertTrue(CamadaVisibility.isPortraitVisible(-50f, 50f, 1_000f))
+        assertTrue(CamadaVisibility.isPortraitVisible(950f, 1_050f, 1_000f))
+        assertFalse(CamadaVisibility.isPortraitVisible(1_000f, 1_100f, 1_000f))
+        assertFalse(CamadaVisibility.isPortraitVisible(-100f, -1f, 1_000f))
+        assertFalse(CamadaVisibility.isPortraitVisible(0f, 100f, 0f))
     }
 
     // ---- Movimiento --------------------------------------------------------

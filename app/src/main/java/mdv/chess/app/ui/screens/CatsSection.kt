@@ -1,6 +1,5 @@
 package mdv.chess.app.ui.screens
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,9 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -53,6 +49,9 @@ import mdv.chess.app.data.characters.CatStateRepository
 import mdv.chess.app.data.characters.EmotionEngine
 import mdv.chess.app.data.db.LocalData
 import mdv.chess.app.engine.audit.BlindSpotRegistry
+import mdv.chess.app.ui.cats.model.CamadaBudget
+import mdv.chess.app.ui.cats.render.CamadaPortrait
+import mdv.chess.app.ui.cats.render.rememberCamadaBudget
 import mdv.chess.app.ui.components.SectionHeader
 
 /** Color de cada humor: provisional, a juego con el tema oscuro. */
@@ -94,6 +93,14 @@ fun CatsSection(
     val teaser = remember(games) { CatIntroDirector.nextTeaser(games) }
     val featured = remember(games) {
         CatIntroDirector.featured(games, CatRival.snapshot(stats))
+    }
+    val budget = rememberCamadaBudget()
+    val animatedIds = remember(visible, arriving, pending, budget.animatedCards) {
+        val ordered = buildList {
+            if (pending > 0 && arriving != null) add(arriving.id)
+            visible.forEach { add(it.id) }
+        }
+        ordered.distinct().take(budget.animatedCards).toSet()
     }
 
     LaunchedEffect(Unit) {
@@ -146,6 +153,8 @@ fun CatsSection(
                 cat = arriving,
                 emotion = moods[arriving.id] ?: arriving.baseEmotion,
                 pending = pending,
+                budget = budget,
+                animate = arriving.id in animatedIds,
                 onMeet = { prefs.updateCatsIntroduced(introduced + 1) },
             )
         }
@@ -167,6 +176,8 @@ fun CatsSection(
                         cat = cat,
                         emotion = moods[cat.id] ?: cat.baseEmotion,
                         featured = cat.id == featured.id,
+                        budget = budget,
+                        animate = cat.id in animatedIds,
                         modifier = Modifier.weight(1f),
                         onClick = { simulate(cat) },
                     )
@@ -229,6 +240,8 @@ fun CatsSection(
 private fun CatCard(
     cat: CatProfile,
     emotion: CatEmotion,
+    budget: CamadaBudget,
+    animate: Boolean,
     featured: Boolean = false,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
@@ -243,7 +256,7 @@ private fun CatCard(
             .padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        CatRectangle(color = color)
+        CatPortraitBadge(catId = cat.id, emotion = emotion, budget = budget, animate = animate)
         Spacer(Modifier.height(6.dp))
         Text(cat.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         Text(
@@ -297,6 +310,8 @@ private fun CatArrivalCard(
     cat: CatProfile,
     emotion: CatEmotion,
     pending: Int,
+    budget: CamadaBudget,
+    animate: Boolean,
     onMeet: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -319,7 +334,7 @@ private fun CatArrivalCard(
             color = color,
         )
         Spacer(Modifier.height(10.dp))
-        CatRectangle(color = color)
+        CatPortraitBadge(catId = cat.id, emotion = emotion, budget = budget, animate = animate)
         Spacer(Modifier.height(8.dp))
         Text(cat.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         Text(cat.specialty, style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
@@ -337,33 +352,19 @@ private fun CatArrivalCard(
     }
 }
 
-/** Gato mínimo hecho de rectángulos: cuerpo, orejas, ojos y hocico. */
+/** Retrato vectorial del gato, con presupuesto por tier y sin loops fuera de pantalla. */
 @Composable
-private fun CatRectangle(color: Color) {
-    Canvas(Modifier.fillMaxWidth().height(54.dp)) {
-        val bodyWidth = 72.dp.toPx()
-        val bodyHeight = 40.dp.toPx()
-        val left = (size.width - bodyWidth) / 2f
-        val top = size.height - bodyHeight
-        val corner = CornerRadius(12.dp.toPx())
-
-        // Orejas (rectángulos) detrás del cuerpo.
-        drawRect(color, Offset(left + 8.dp.toPx(), top - 9.dp.toPx()), Size(14.dp.toPx(), 12.dp.toPx()))
-        drawRect(color, Offset(left + bodyWidth - 22.dp.toPx(), top - 9.dp.toPx()), Size(14.dp.toPx(), 12.dp.toPx()))
-
-        // Cuerpo.
-        drawRoundRect(color, Offset(left, top), Size(bodyWidth, bodyHeight), corner)
-
-        // Ojos.
-        val eyeY = top + 15.dp.toPx()
-        drawCircle(Color(0xFF10161A), radius = 3.5.dp.toPx(), center = Offset(left + 22.dp.toPx(), eyeY))
-        drawCircle(Color(0xFF10161A), radius = 3.5.dp.toPx(), center = Offset(left + bodyWidth - 22.dp.toPx(), eyeY))
-
-        // Hocico.
-        drawRect(
-            Color(0xFF10161A).copy(alpha = 0.7f),
-            Offset(left + bodyWidth / 2f - 4.dp.toPx(), top + 24.dp.toPx()),
-            Size(8.dp.toPx(), 3.dp.toPx()),
-        )
-    }
+private fun CatPortraitBadge(
+    catId: String,
+    emotion: CatEmotion,
+    budget: CamadaBudget,
+    animate: Boolean,
+) {
+    CamadaPortrait(
+        catId = catId,
+        mood = emotion,
+        budget = budget,
+        animate = animate,
+        modifier = Modifier.fillMaxWidth().height(54.dp),
+    )
 }

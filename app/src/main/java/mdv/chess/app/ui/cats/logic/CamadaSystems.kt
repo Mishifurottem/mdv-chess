@@ -91,6 +91,24 @@ object CamadaPerformance {
 }
 
 /**
+ * Decisiones de visibilidad y accesibilidad sin tocar Android: se pueden
+ * probar en JVM y las usa tanto la pestaña de producción como el prototipo.
+ */
+object CamadaVisibility {
+
+    /** Movimiento reducido pedido por el usuario, el sistema o un preview. */
+    fun reducedMotionRequested(
+        userRequested: Boolean,
+        systemAnimatorScale: Float,
+        inspection: Boolean,
+    ): Boolean = userRequested || inspection || systemAnimatorScale <= 0f
+
+    /** Un retrato está visible si su rango vertical intersecta el viewport. */
+    fun isPortraitVisible(topPx: Float, bottomPx: Float, viewportHeightPx: Float): Boolean =
+        viewportHeightPx > 0f && bottomPx > 0f && topPx < viewportHeightPx
+}
+
+/**
  * Movimiento determinista.
  *
  * Misma semilla (id del gato) → mismo plan de parpadeo, misma fase de

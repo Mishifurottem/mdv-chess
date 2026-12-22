@@ -156,6 +156,13 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **No hecho (declarado):** API 26 real, verificación en dispositivo de esta fase, jank con `gfxinfo` y contraste medido. Movimiento reducido y semántica están cubiertos por tests y diseño.
 - **Riesgo residual:** medio en rendimiento/calidad visual si se integra sin re-QA en gama baja; bajo en memoria, peso y privacidad.
 
+### F15 · Entrega 1: retrato vectorial en la pestaña Gatos (Producción)
+- **Plan:** sustituir el dibujo rectangular de `CatsSection` por el retrato vectorial de `ui/cats`, conservando layout, textos, estados y comportamiento; sin tocar ritmo, directores, Room ni assets.
+- **Hecho:** host reutilizable `CamadaPortrait` (reloj solo si la tarjeta está visible y el tier lo permite, plan por gato y movimiento reducido del sistema); `CamadaVisibility` puro con tests; `CatsSection` usa el retrato en la tarjeta y en la llegada.
+- **Presupuesto:** `rememberCamadaBudget()` decide cuántas tarjetas animan (1/2/4 por tier); el resto conserva el retrato estático.
+- **Evidencia:** `assembleDebug` en verde; suites de la camada en verde; suite completa 394 tests, 0 fallos, 1 saltado.
+- **No hecho (declarado):** verificación en dispositivo (el teléfono está desconectado) y API 26.
+
 ## Cierre
 
 - [x] Suite completa en verde.
