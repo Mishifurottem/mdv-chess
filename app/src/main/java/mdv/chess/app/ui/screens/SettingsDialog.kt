@@ -22,12 +22,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -61,6 +57,11 @@ import mdv.chess.app.engine.EngineManager
 import mdv.chess.app.ui.chess.BoardPalettes
 import mdv.chess.app.ui.chess.PieceSets
 import mdv.chess.app.ui.chess.pieceGlyph
+import mdv.chess.app.ui.components.MdvButton
+import mdv.chess.app.ui.components.MdvButtonSize
+import mdv.chess.app.ui.components.MdvButtonVariant
+import mdv.chess.app.ui.components.MdvDialog
+import mdv.chess.app.ui.components.MdvToggleRow
 import mdv.chess.app.ui.components.Mono
 import mdv.chess.app.ui.components.PillSelector
 import mdv.chess.app.ui.components.PrimaryThemeSelector
@@ -148,21 +149,26 @@ fun SettingsDialog(
     }
 
     Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = cs.background,
-            modifier = Modifier.fillMaxWidth().fillMaxHeight(0.92f),
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.92f)
+                .clip(RoundedCornerShape(18.dp))
+                .background(cs.background)
+                .border(1.dp, cs.outline.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
+                .verticalScroll(rememberScrollState())
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Column(
-                Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Ajustes", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-                    TextButton(onClick = onDismiss) { Text("Cerrar") }
-                }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Ajustes", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+                MdvButton(
+                    "Cerrar",
+                    onClick = onDismiss,
+                    variant = MdvButtonVariant.Ghost,
+                    size = MdvButtonSize.Sm,
+                )
+            }
 
                 SettingGroup("Identidad visual") {
                     PrimaryThemeSelector(prefs = prefs)
@@ -272,10 +278,10 @@ fun SettingsDialog(
                 }
 
                 SettingGroup("Interfaz") {
-                    ToggleRow("Coordenadas", "Letras y números en el tablero", prefs.showCoordinates, prefs::updateShowCoordinates)
-                    ToggleRow("Flecha del último movimiento", "Se dibuja sobre el tablero", prefs.showArrow, prefs::updateShowArrow)
-                    ToggleRow("Vibración", "Respuesta táctil al mover", prefs.haptics, prefs::updateHaptics)
-                    ToggleRow("Sonidos", "Audio al mover y navegar", prefs.sounds, prefs::updateSounds)
+                    MdvToggleRow("Coordenadas", "Letras y números en el tablero", prefs.showCoordinates, prefs::updateShowCoordinates)
+                    MdvToggleRow("Flecha del último movimiento", "Se dibuja sobre el tablero", prefs.showArrow, prefs::updateShowArrow)
+                    MdvToggleRow("Vibración", "Respuesta táctil al mover", prefs.haptics, prefs::updateHaptics)
+                    MdvToggleRow("Sonidos", "Audio al mover y navegar", prefs.sounds, prefs::updateSounds)
                 }
 
                 SettingGroup("Motor") {
@@ -299,9 +305,9 @@ fun SettingsDialog(
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )
-                    ToggleRow("Bienvenida activada", "Mostrar asistente en la primera ejecución", prefs.welcomeEnabled) { prefs.updateWelcomeEnabled(it) }
-                    ToggleRow("Animaciones de bienvenida", "Transiciones dentro del asistente", prefs.welcomeAnimations) { prefs.updateWelcomeAnimations(it) }
-                    ToggleRow("Animaciones de arranque", "Animación de progreso en el inicio", prefs.bootAnimations) { prefs.updateBootAnimations(it) }
+                    MdvToggleRow("Bienvenida activada", "Mostrar asistente en la primera ejecución", prefs.welcomeEnabled, onCheckedChange = { prefs.updateWelcomeEnabled(it) })
+                    MdvToggleRow("Animaciones de bienvenida", "Transiciones dentro del asistente", prefs.welcomeAnimations, onCheckedChange = { prefs.updateWelcomeAnimations(it) })
+                    MdvToggleRow("Animaciones de arranque", "Animación de progreso en el inicio", prefs.bootAnimations, onCheckedChange = { prefs.updateBootAnimations(it) })
                     Text("Variante visual (monocroma)", style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
                     PillSelector(
                         options = listOf("Negro", "Gris", "Contraste"),
@@ -310,7 +316,12 @@ fun SettingsDialog(
                         compact = true,
                         contentPadding = PaddingValues(0.dp),
                     )
-                    TextButton(onClick = onRepeatTour) { Text("Repetir asistente de bienvenida") }
+                    MdvButton(
+                        "Repetir asistente de bienvenida",
+                        onClick = onRepeatTour,
+                        variant = MdvButtonVariant.Ghost,
+                        size = MdvButtonSize.Sm,
+                    )
                 }
 
                 SettingGroup("Datos") {
@@ -319,8 +330,18 @@ fun SettingsDialog(
                         size = 11.sp,
                         color = cs.onSurfaceVariant,
                     )
-                    TextButton(onClick = { confirmReset = true }) { Text("Reiniciar estadísticas", color = cs.error) }
-                    TextButton(onClick = { prefs.clearLastGame() }) { Text("Borrar partida reciente") }
+                    MdvButton(
+                        "Reiniciar estadísticas",
+                        onClick = { confirmReset = true },
+                        variant = MdvButtonVariant.Danger,
+                        size = MdvButtonSize.Sm,
+                    )
+                    MdvButton(
+                        "Borrar partida reciente",
+                        onClick = { prefs.clearLastGame() },
+                        variant = MdvButtonVariant.Ghost,
+                        size = MdvButtonSize.Sm,
+                    )
 
                     Text(
                         "Respaldo de la base local (ZIP)",
@@ -335,14 +356,22 @@ fun SettingsDialog(
                         contentPadding = PaddingValues(0.dp),
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = {
-                            exportLauncher.launch(
-                                if (exportMode == 0) "mdv-chess-respaldo.zip" else "mdv-chess-personajes.zip",
-                            )
-                        }) { Text("Exportar") }
-                        TextButton(onClick = { confirmRestore = true }) {
-                            Text("Importar", color = cs.error)
-                        }
+                        MdvButton(
+                            "Exportar",
+                            onClick = {
+                                exportLauncher.launch(
+                                    if (exportMode == 0) "mdv-chess-respaldo.zip" else "mdv-chess-personajes.zip",
+                                )
+                            },
+                            variant = MdvButtonVariant.Outline,
+                            size = MdvButtonSize.Sm,
+                        )
+                        MdvButton(
+                            "Importar",
+                            onClick = { confirmRestore = true },
+                            variant = MdvButtonVariant.Danger,
+                            size = MdvButtonSize.Sm,
+                        )
                     }
                     backupMessage?.let {
                         Mono(it, size = 10.sp, color = cs.onSurfaceVariant)
@@ -370,42 +399,40 @@ fun SettingsDialog(
                         color = cs.onSurfaceVariant,
                     )
                 }
-            }
         }
     }
 
     if (confirmRestore) {
-        AlertDialog(
-            onDismissRequest = { confirmRestore = false },
-            containerColor = cs.surface,
-            title = { Text("Restaurar respaldo") },
-            text = {
-                Text(
-                    "Se reemplazan los datos de la base local por los del archivo elegido. " +
-                        "Si algo falla, no se cambia nada. La biblioteca de archivos y los ajustes no se tocan.",
-                )
+        MdvDialog(
+            title = "Restaurar respaldo",
+            onDismiss = { confirmRestore = false },
+            confirmLabel = "Elegir archivo",
+            onConfirm = {
+                confirmRestore = false
+                importLauncher.launch(arrayOf("*/*"))
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmRestore = false
-                    importLauncher.launch(arrayOf("*/*"))
-                }) { Text("Elegir archivo", color = cs.error) }
-            },
-            dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text("Cancelar") } },
-        )
+            danger = true,
+        ) {
+            Text(
+                "Se reemplazan los datos de la base local por los del archivo elegido. " +
+                    "Si algo falla, no se cambia nada. La biblioteca de archivos y los ajustes no se tocan.",
+            )
+        }
     }
 
     if (confirmReset) {
-        AlertDialog(
-            onDismissRequest = { confirmReset = false },
-            containerColor = cs.surface,
-            title = { Text("Reiniciar estadísticas") },
-            text = { Text("Se borran partidas, victorias y puzzles. La biblioteca no se toca.") },
-            confirmButton = {
-                TextButton(onClick = { stats.reset(); confirmReset = false }) { Text("Reiniciar", color = cs.error) }
+        MdvDialog(
+            title = "Reiniciar estadísticas",
+            onDismiss = { confirmReset = false },
+            confirmLabel = "Reiniciar",
+            onConfirm = {
+                stats.reset()
+                confirmReset = false
             },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancelar") } },
-        )
+            danger = true,
+        ) {
+            Text("Se borran partidas, victorias y puzzles. La biblioteca no se toca.")
+        }
     }
 }
 
@@ -440,14 +467,3 @@ private fun SettingGroup(title: String, content: @Composable () -> Unit) {
     }
 }
 
-@Composable
-private fun ToggleRow(title: String, subtitle: String, value: Boolean, onChange: (Boolean) -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-        }
-        Switch(checked = value, onCheckedChange = onChange)
-    }
-}

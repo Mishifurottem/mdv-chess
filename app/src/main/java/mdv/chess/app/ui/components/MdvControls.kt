@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import mdv.chess.app.ui.motion.MdvMotion
 
 /**
@@ -234,6 +235,51 @@ fun MdvToggleRow(
         Spacer(Modifier.width(12.dp))
         // El switch visual no captura el toque: la fila entera ya lo hace.
         MdvSwitch(checked = checked, onCheckedChange = {}, enabled = enabled)
+    }
+}
+
+/** Diálogo propio: superficie elevada, título, cuerpo y acciones. */
+@Composable
+fun MdvDialog(
+    title: String,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    confirmLabel: String? = null,
+    onConfirm: (() -> Unit)? = null,
+    dismissLabel: String = "Cancelar",
+    danger: Boolean = false,
+    body: @Composable () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.large
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .background(cs.surface)
+                .border(1.dp, cs.outline.copy(alpha = 0.5f), shape)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text(title, style = MaterialTheme.typography.titleLarge, color = cs.onSurface)
+            body()
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MdvButton(dismissLabel, onClick = onDismiss, variant = MdvButtonVariant.Ghost, size = MdvButtonSize.Sm)
+                if (confirmLabel != null && onConfirm != null) {
+                    MdvButton(
+                        confirmLabel,
+                        onClick = onConfirm,
+                        variant = if (danger) MdvButtonVariant.Danger else MdvButtonVariant.Filled,
+                        size = MdvButtonSize.Sm,
+                    )
+                }
+            }
+        }
     }
 }
 
