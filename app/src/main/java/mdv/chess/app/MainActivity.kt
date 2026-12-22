@@ -547,7 +547,7 @@ private fun AppHeader(onSettings: () -> Unit, onSettingsBounds: ((Rect) -> Unit)
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                "ZYVRAX",
+                "MDVchess",
                 fontSize = 26.sp,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = (-0.6).sp,
@@ -567,7 +567,7 @@ private fun AppHeader(onSettings: () -> Unit, onSettingsBounds: ((Rect) -> Unit)
         )
         Image(
             painter = painterResource(R.drawable.ic_launcher_photo),
-            contentDescription = "ZYVRAX",
+            contentDescription = "MDVchess",
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(40.dp)

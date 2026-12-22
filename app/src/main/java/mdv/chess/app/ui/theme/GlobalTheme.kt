@@ -9,7 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 
 enum class GlobalThemeId(val key: String, val title: String, val subtitle: String) {
-    MDV_TERMINAL("mdv_terminal", "ZYVRAX Terminal", "Cian táctico"),
+    MDV_TERMINAL("mdv_terminal", "MDVchess Terminal", "Cian táctico"),
     TACTICAL_AMBER("tactical_amber", "Tactical Amber", "Ámbar fósforo"),
     PHOSPHOR_GREEN("phosphor_green", "Phosphor Green", "Verde matriz"),
     PURE_PAPER("pure_paper", "Pure Paper", "Tinta sobre papel"),

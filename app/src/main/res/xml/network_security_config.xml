@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ZYVRAX es 100% local: no se permite tráfico de red, ni siquiera en claro.
+  MDVchess es 100% local: no se permite tráfico de red, ni siquiera en claro.
   La app además no declara el permiso INTERNET en el manifest.
 -->
 <network-security-config>

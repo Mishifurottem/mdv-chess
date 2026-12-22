@@ -448,9 +448,11 @@ fun ChessBoard(
                 }
             }
 
-            // Pieza(s) en movimiento (incluye torre del enroque)
+            // Pieza(s) en movimiento (incluye torre del enroque). También se
+            // dibuja con animation == 1: la capa estática oculta su destino, y
+            // si aquí se dejara de pintar, la pieza desaparecería al asentarse.
             val animation = progress.value
-            if (movingSquares.isNotEmpty() && animation < 1f) {
+            if (movingSquares.isNotEmpty()) {
                 movingSquares.forEach { mv ->
                     val from = centerOf(mv.first)
                     val to = centerOf(mv.second)

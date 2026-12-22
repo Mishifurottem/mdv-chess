@@ -378,7 +378,7 @@ fun SettingsDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(
                             painter = painterResource(R.drawable.ic_launcher_photo),
-                            contentDescription = "ZYVRAX",
+                            contentDescription = "MDVchess",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(44.dp)
@@ -386,7 +386,7 @@ fun SettingsDialog(
                         )
                         Column(Modifier.padding(start = 10.dp)) {
                             Text(
-                                "ZYVRAX ${BuildConfig.VERSION_NAME}",
+                                "MDVchess ${BuildConfig.VERSION_NAME}",
                                 style = MaterialTheme.typography.titleSmall,
                                 modifier = Modifier.mdvPressable(
                                     role = null,
@@ -400,7 +400,7 @@ fun SettingsDialog(
                         }
                     }
                     Text(
-                        "ZYVRAX: Apache-2.0 · Fuentes (SIL OFL): Inter, JetBrains Mono, Orbitron, VT323, Cinzel, Fredoka.",
+                        "MDVchess: Apache-2.0 · Fuentes (SIL OFL): Inter, JetBrains Mono, Orbitron, VT323, Cinzel, Fredoka.",
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )
