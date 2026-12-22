@@ -189,3 +189,15 @@ La regla de mantenimiento está en `AGENTS.md`. Añade entradas al final.
 - Causa: describir la UI y hacer efectos secundarios en el mismo lugar.
 - Corrección: LaunchedEffect en IO + estado de carga.
 - Regla: la composición no abre bases de datos ni lee archivos.
+
+## 2026-12-22 — Los SFX viven en assets/sfx, no en res/raw
+- Síntoma: se buscó el audio en `app/src/main/res/raw/` y solo había un MP4.
+- Causa: el briefing hablaba de `res/raw`, pero `Sounds.kt` carga `assets/sfx/*` con `assets.openFd`.
+- Corrección: trabajar en `app/src/main/assets/sfx/` conservando los nombres del enum `Sfx`.
+- Regla: seguir la ruta que abre el código, no la que sugiere el briefing.
+
+## 2026-12-22 — Medir la envolvente contra su propio máximo
+- Síntoma: el analizador de SFX daba ataque 0 ms y t-20 0 ms en casi todos los archivos.
+- Causa: el umbral (90 %/10 %) se comparaba con el pico de muestra, pero la envolvente suavizada nunca alcanza ese pico en señales tonales.
+- Corrección: normalizar la envolvente por su propio máximo antes de buscar ataque y caída.
+- Regla: para medir ataque/decaimiento usar la envolvente normalizada; el pico de muestra no sirve de referencia.
