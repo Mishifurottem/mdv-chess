@@ -61,6 +61,7 @@ import mdv.chess.app.ui.components.MdvButton
 import mdv.chess.app.ui.components.MdvButtonSize
 import mdv.chess.app.ui.components.MdvButtonVariant
 import mdv.chess.app.ui.components.MdvDialog
+import mdv.chess.app.ui.components.MdvListRow
 import mdv.chess.app.ui.components.MdvToggleRow
 import mdv.chess.app.ui.components.Mono
 import mdv.chess.app.ui.components.PillSelector
@@ -177,22 +178,12 @@ fun SettingsDialog(
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             legacyThemes.forEach { id ->
                                 val selected = selectedGlobal == id
-                                Row(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .border(1.dp, if (selected) cs.primary else cs.outline.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
-                                        .background(if (selected) cs.primary.copy(alpha = 0.08f) else Color.Transparent)
-                                        .clickable { applyGlobalTheme(id) }
-                                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Column(Modifier.weight(1f)) {
-                                        Text(id.title, style = MaterialTheme.typography.bodyMedium, color = if (selected) cs.primary else cs.onSurface)
-                                        Text(id.subtitle, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
-                                    }
-                                    if (selected) Text("●", color = cs.primary)
-                                }
+                                MdvListRow(
+                                    title = id.title,
+                                    subtitle = id.subtitle,
+                                    selected = selected,
+                                    onClick = { applyGlobalTheme(id) },
+                                )
                             }
                         }
                     }
@@ -213,39 +204,35 @@ fun SettingsDialog(
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             PieceSets.forEachIndexed { i, ps ->
                                 val selected = prefs.pieceSet == i
-                                Row(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .border(1.dp, if (selected) cs.primary else cs.outline.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
-                                        .background(if (selected) cs.primary.copy(alpha = 0.08f) else Color.Transparent)
-                                        .clickable { prefs.updatePieceSet(i) }
-                                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(ps.name, style = MaterialTheme.typography.bodySmall, color = if (selected) cs.primary else cs.onSurface, modifier = Modifier.weight(1f))
-                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        if (ps.assetFolder != null) {
-                                            val ctx = androidx.compose.ui.platform.LocalContext.current
-                                            val preview = remember(ps.assetFolder) {
-                                                listOf("wk","wq","bk","bq").mapNotNull { name ->
-                                                    runCatching {
-                                                        ctx.assets.open("pieces/${ps.assetFolder}/$name.png").use {
-                                                            android.graphics.BitmapFactory.decodeStream(it)?.asImageBitmap()
-                                                        }
-                                                    }.getOrNull()
+                                MdvListRow(
+                                    title = ps.name,
+                                    selected = selected,
+                                    compact = true,
+                                    onClick = { prefs.updatePieceSet(i) },
+                                    trailing = {
+                                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            if (ps.assetFolder != null) {
+                                                val ctx = androidx.compose.ui.platform.LocalContext.current
+                                                val preview = remember(ps.assetFolder) {
+                                                    listOf("wk","wq","bk","bq").mapNotNull { name ->
+                                                        runCatching {
+                                                            ctx.assets.open("pieces/${ps.assetFolder}/$name.png").use {
+                                                                android.graphics.BitmapFactory.decodeStream(it)?.asImageBitmap()
+                                                            }
+                                                        }.getOrNull()
+                                                    }
+                                                }
+                                                preview.forEach { bmp ->
+                                                    Image(bitmap = bmp, contentDescription = null, modifier = Modifier.size(18.dp))
+                                                }
+                                            } else {
+                                                listOf('K','Q','R','N').forEach { pch ->
+                                                    Text(pieceGlyph(pch, ps), color = cs.onSurface, fontSize = 16.sp)
                                                 }
                                             }
-                                            preview.forEach { bmp ->
-                                                Image(bitmap = bmp, contentDescription = null, modifier = Modifier.size(18.dp))
-                                            }
-                                        } else {
-                                            listOf('K','Q','R','N').forEach { pch ->
-                                                Text(pieceGlyph(pch, ps), color = cs.onSurface, fontSize = 16.sp)
-                                            }
                                         }
-                                    }
-                                }
+                                    },
+                                )
                             }
                         }
                         }
@@ -254,23 +241,19 @@ fun SettingsDialog(
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             BoardPalettes.forEachIndexed { i, pal ->
                                 val selected = prefs.boardPalette == i
-                                Row(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .border(1.dp, if (selected) cs.primary else cs.outline.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
-                                        .background(if (selected) cs.primary.copy(alpha = 0.08f) else Color.Transparent)
-                                        .clickable { prefs.updateBoardPalette(i) }
-                                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(pal.name, style = MaterialTheme.typography.bodySmall, color = if (selected) cs.primary else cs.onSurface, modifier = Modifier.weight(1f))
-                                    Row {
-                                        listOf(pal.light, pal.dark, pal.light, pal.dark).forEach { c ->
-                                            Box(Modifier.size(16.dp).background(c))
+                                MdvListRow(
+                                    title = pal.name,
+                                    selected = selected,
+                                    compact = true,
+                                    onClick = { prefs.updateBoardPalette(i) },
+                                    trailing = {
+                                        Row {
+                                            listOf(pal.light, pal.dark, pal.light, pal.dark).forEach { c ->
+                                                Box(Modifier.size(16.dp).background(c))
+                                            }
                                         }
-                                    }
-                                }
+                                    },
+                                )
                             }
                         }
                         }
