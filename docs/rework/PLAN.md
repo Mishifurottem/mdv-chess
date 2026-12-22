@@ -1,4 +1,4 @@
-# PLAN DE REWORK · MDV Chess / ZYVRAX
+# PLAN DE REWORK · MDV Chess / MDVchess
 
 **Estado:** PROPUESTO · fase de auditoría y planificación (sin cambios de código).
 **Fecha:** 2026-12-21 · **Rama:** `feat/ecosystem-v4` · **Entrada:** [`ORDEN_MAESTRA.md`](ORDEN_MAESTRA.md).
@@ -66,7 +66,7 @@ Este plan recorta la orden en 9 fases con gates verificables, declara qué NO se
 - **Navegación real:** `MainActivity` → `AppRoot` → un `LazyRow` infinito (50 000
   páginas virtuales mapeadas con `floorMod`) con 5 módulos: `Inicio`, `Jugar`,
   `Analizar`, `Entrenar`, `Biblioteca`. Abajo, `PanoramaIndicator` (puntos +
-  etiqueta). Arriba, cabecera `ZYVRAX / Osis / versión / icono / ajustes`.
+  etiqueta). Arriba, cabecera `MDVchess / Osis / versión / icono / ajustes`.
 - **Ajustes** es un diálogo a pantalla casi completa, no una sección.
 - **Onboarding** es un overlay de 4 pasos (`OnboardingFlow`).
 - **Arranque:** `BootScreen` + precomposición de las 5 secciones durante ~2 s cada

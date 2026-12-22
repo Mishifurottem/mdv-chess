@@ -1,4 +1,4 @@
-# Registro de sesiones · MDV Chess / ZYVRAX
+# Registro de sesiones · MDV Chess / MDVchess
 
 **Actualizado:** 2026-12-21 23:47
 **Regla:** los IDs sirven para coordinar; los modelos se anotan cuando se conocen y pueden cambiar por terminal. Nunca se registran credenciales ni datos personales.

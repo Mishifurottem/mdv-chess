@@ -1,6 +1,6 @@
 # La camada · documentación
 
-Sistema de revelación progresiva de los 11 gatos de MDV Chess/ZYVRAX
+Sistema de revelación progresiva de los 11 gatos de MDV Chess/MDVchess
 (`mdv.chess.app`), en Jetpack Compose y por capas.
 
 ## Estado

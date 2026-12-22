@@ -1,4 +1,4 @@
-# ORDEN MAESTRA · REWORK BOTÁNICO DE MDV CHESS / ZYVRAX
+# ORDEN MAESTRA · REWORK BOTÁNICO DE MDV CHESS / MDVchess
 
 **Recibida:** 2026-12-21 · **Rama:** `feat/ecosystem-v4` · **Estado:** vigente.
 **Procesamiento:** [`PLAN.md`](PLAN.md) (auditoría, fases y gates).

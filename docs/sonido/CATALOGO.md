@@ -1,6 +1,6 @@
 # Catálogo de sonido (SFX)
 
-Set completo de efectos **originales** de ZYVRAX / MDV Chess, sintetizados en el
+Set completo de efectos **originales** de MDVchess / MDV Chess, sintetizados en el
 propio repo. Sustituye a los 24 WAV antiguos, que estaban `BLOCKED` por
 procedencia no declarada.
 

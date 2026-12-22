@@ -1,6 +1,6 @@
 # Compilación y verificación
 
-Proceso para compilar ZYVRAX de forma determinista y comprobar que el APK
+Proceso para compilar MDVchess de forma determinista y comprobar que el APK
 es lo que dice ser.
 
 ## Toolchain fijado

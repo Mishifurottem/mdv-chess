@@ -17,7 +17,7 @@ cambiar todo lo visual**, no solo animarlos.
 Un **retrato de personaje**, no un icono: anatomía felina creíble, pelaje por
 capas, marcas propias por gato y una luz consistente, legible a 64 dp, 112 dp y
 pantalla completa. Estilo: **tinta + acuarela botánica sobre papel**, coherente
-con la identidad ZYVRAX.
+con la identidad MDVchess.
 
 ## 2. Principios
 

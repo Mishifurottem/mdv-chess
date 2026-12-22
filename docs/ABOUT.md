@@ -1,23 +1,23 @@
-# Acerca de ZYVRAX
+# Acerca de MDVchess
 
 ## Identidad
 
 | Campo | Valor |
 |---|---|
 | Nombre | **Osis** |
-| Desarrollador | **ZYVRAX** |
+| Desarrollador | **MDVchess** |
 | Rol | Independent Software Developer |
 | Naturaleza | Proyecto independiente desarrollado individualmente |
 | Filosofía | Privacy First |
 | Lema | Independently Developed. Privacy First. |
 
-ZYVRAX fue concebido y desarrollado por una sola persona. **Osis** es el nombre
+MDVchess fue concebido y desarrollado por una sola persona. **Osis** es el nombre
 del estudio independiente bajo el que se publican los proyectos; **no es una
 empresa ni un equipo con empleados**, y no representa a ningún equipo de desarrollo.
 
 ## El desarrollador
 
-Soy ZYVRAX, un desarrollador independiente **principiante**, en proceso de
+Soy MDVchess, un desarrollador independiente **principiante**, en proceso de
 aprendizaje. Este proyecto individual representa una etapa de aprendizaje y
 experimentación: construyo, pruebo y corrijo el software yo mismo.
 

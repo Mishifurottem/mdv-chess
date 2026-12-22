@@ -1,6 +1,6 @@
 # Privacidad
 
-Política técnica de privacidad de ZYVRAX (`mdv.chess.app`, `v12-beta`).
+Política técnica de privacidad de MDVchess (`mdv.chess.app`, `v12-beta`).
 Cada afirmación se verifica en el código y en el APK compilado; lo no
 comprobable se marca como **UNKNOWN**.
 
