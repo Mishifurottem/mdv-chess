@@ -3,6 +3,7 @@ package mdv.chess.app.ui.screens
 import android.graphics.BitmapFactory
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -66,6 +67,7 @@ import mdv.chess.app.data.ThemeFamily
 import mdv.chess.app.data.ThemePolicy
 import mdv.chess.app.engine.BotLevels
 import mdv.chess.app.ui.components.Mono
+import mdv.chess.app.ui.motion.MdvMotion
 import mdv.chess.app.ui.components.PrimaryThemeSelector
 import mdv.chess.app.ui.theme.GlobalThemeId
 import mdv.chess.app.ui.theme.globalThemeSpec
@@ -132,8 +134,12 @@ fun OnboardingFlow(
             targetState = step,
             transitionSpec = {
                 if (animate) {
-                    (slideInHorizontally { it / 3 } + fadeIn()) togetherWith
-                        (slideOutHorizontally { -it / 3 } + fadeOut())
+                    // Tokens de MDV Motion: entrada por la derecha y salida por la
+                    // izquierda, con la curva estándar del sistema.
+                    (slideInHorizontally(tween(MdvMotion.SLOW, easing = MdvMotion.Emphasized)) { it / 3 } +
+                        fadeIn(tween(MdvMotion.BASE))) togetherWith
+                        (slideOutHorizontally(tween(MdvMotion.BASE, easing = MdvMotion.Standard)) { -it / 3 } +
+                            fadeOut(tween(MdvMotion.FAST)))
                 } else {
                     fadeIn(androidx.compose.animation.core.tween(0)) togetherWith fadeOut(androidx.compose.animation.core.tween(0))
                 }
