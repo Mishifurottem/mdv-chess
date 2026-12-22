@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,8 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,7 +51,13 @@ import mdv.chess.app.engine.audit.BlindSpotRegistry
 import mdv.chess.app.ui.cats.model.CamadaBudget
 import mdv.chess.app.ui.cats.render.CamadaPortrait
 import mdv.chess.app.ui.cats.render.rememberCamadaBudget
+import mdv.chess.app.ui.components.MdvBadge
+import mdv.chess.app.ui.components.MdvBadgeTone
+import mdv.chess.app.ui.components.MdvButton
+import mdv.chess.app.ui.components.MdvProgress
+import mdv.chess.app.ui.components.Panel
 import mdv.chess.app.ui.components.SectionHeader
+import mdv.chess.app.ui.motion.mdvPressable
 
 /** Color de cada humor: provisional, a juego con el tema oscuro. */
 fun CatEmotion.uiColor(): Color = when (this) {
@@ -166,13 +171,10 @@ fun CatsSection(
                 onMeet = { prefs.updateCatsIntroduced(introduced + 1) },
             )
         }
-        LinearProgressIndicator(
-            progress = { introduced / CatRoster.all.size.toFloat() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .height(6.dp)
-                .clip(RoundedCornerShape(3.dp)),
+        MdvProgress(
+            progress = introduced / CatRoster.all.size.toFloat(),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+            height = 6.dp,
         )
         visible.chunked(2).forEach { pair ->
             Row(
@@ -219,13 +221,9 @@ fun CatsSection(
             )
         } else {
             families.take(8).forEach { family ->
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
-                        .padding(10.dp),
+                Panel(
+                    Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                    contentPadding = PaddingValues(10.dp),
                 ) {
                     Text(
                         "Familia ${family.id.takeLast(8)} · ${family.members.size} variante(s)",
@@ -260,7 +258,7 @@ private fun CatCard(
             .clip(RoundedCornerShape(14.dp))
             .background(color.copy(alpha = 0.16f))
             .border(1.dp, if (featured) color else color.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
+            .mdvPressable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -274,13 +272,7 @@ private fun CatCard(
         )
         Text(emotion.label, fontSize = 11.sp, color = color, fontWeight = FontWeight.Medium)
         if (featured) {
-            Text(
-                "RIVAL ACTUAL",
-                fontSize = 9.sp,
-                fontWeight = FontWeight.Bold,
-                color = color,
-                letterSpacing = 1.sp,
-            )
+            MdvBadge("RIVAL ACTUAL", tone = MdvBadgeTone.Accent)
         }
     }
 }
@@ -354,9 +346,10 @@ private fun CatArrivalCard(
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
         Spacer(Modifier.height(14.dp))
-        Button(onClick = onMeet) {
-            Text(if (pending > 1) "Conocer · quedan ${pending - 1}" else "Conocer")
-        }
+        MdvButton(
+            text = if (pending > 1) "Conocer · quedan ${pending - 1}" else "Conocer",
+            onClick = onMeet,
+        )
     }
 }
 
