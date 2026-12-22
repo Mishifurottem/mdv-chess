@@ -1,6 +1,6 @@
 # Plan de caracterización viva · La camada (v2)
 
-**Estado:** v2 · pendiente de QA
+**Estado:** v3 · v2 aprobado con correcciones + fase Retrato v2 · pendiente de QA del retrato
 **Autor:** sesión del prototipo (Ingeniería Compose + Diseño de experiencia)
 **Base:** `BRIEF_CARACTER.md` v0.1 + `QA_PLAN_CARACTER.md` (commit `523f3f3`)
 **Fecha:** 2026-12-21
@@ -23,6 +23,7 @@ frame, sin dependencias nuevas, sin assets binarios y con presupuesto por tier.
 | Composición | eventos “en paralelo al idle” | Prioridad explícita y **máx. 1 micro-evento**; partes con dueño |
 | Timeline | tabla mezclada con el diseño | **Timeline canónico** que sustituye `DESIGN.md` §4, con solapes y partes |
 | Presupuesto | tabla parcial | Tarjetas animadas, eventos concurrentes, transforms y capas de profundidad, con test |
+| Retrato | icono vectorial plano | anatomía, pelaje por capas, marcas, ojos, posturas y profundidad (`BRIEF_RETRATO_V2.md`) |
 | Gates | criterios de aceptación | Gates ejecutables (build, release, suite, producción intacta, reduced motion, API 26 declarada) |
 
 ## 3. Lo que sigue pareciendo excesivo o poco valioso
@@ -36,6 +37,7 @@ frame, sin dependencias nuevas, sin assets binarios y con presupuesto por tier.
 | 11 personalidades con animaciones propias | 4 arquetipos | QA exige máximo 4; los 11 gatos se asignan a esos perfiles. |
 | Blur del teaser respirando por frame | Pose, no radio | En `PREBLURRED` cada radio regenera bitmap; QA acepta animar la pose y cuantizar el radio solo en `NATIVE` si se mide que es barato. |
 | ≥ 6 micro-comportamientos en v1 | **No alcanzable en v1** | Con 4 clases y rig sin boca/patas no hay 6. El criterio pasa a: ≥ 3 eventos con peso > 0 por gato en v1; ≥ 6 en P1. Se dice en vez de inflarlo. |
+| 11 geometrías de marca únicas | 8 primitivas parametrizadas | Cada gato conserva una combinación única sin multiplicar paths. |
 
 ## 4. Arquitectura
 
@@ -53,6 +55,7 @@ app/src/main/java/mdv/chess/app/ui/cats/
 │   └── CamadaRevealTimeline.kt       # beats canónicos
 └── render/
     ├── CatRigMath.kt                # pose escalar acotada por parte (puro)
+    ├── CatPortraitSpec.kt           # datos por gato: paleta, marca, postura, detalle
     ├── CatPortrait.kt               # geometría articulada y dibujo
     ├── CatParticles.kt              # polvo, luciérnaga, chispa, pétalo
     ├── CamadaCards.kt               # orquesta drivers, comportamientos y beats
@@ -220,12 +223,12 @@ propósito.
 | 100–450 | Trazo | `ink` 0..1 | cabeza, orejas (entran +80 ms) | presencia |
 | 250–800 | Bloom | `bloom` 0..1 desde el pecho; ojo a 700 | pecho, cabeza, ojos | trazo |
 | 590–700 | Anticipación | inhala y se agacha 1–2 % | cuerpo, cola | bloom |
-| 700–820 | Pop | squash 0,94 → 1,06 → 1; latigazo de cola | cuerpo, cola | bloom |
 | 600–900 | Chrome | nombre, ánimo, huellas | texto (fuera del Canvas) | bloom |
+| 700–820 | Pop | squash 0,94 → 1,06 → 1; latigazo de cola | cuerpo, cola | bloom |
 | 820–1200 | Vida | slow blink a 1200; coletazo; burst desde el borde | ojos, cola, partículas | pop |
 
 Preview estático obligatorio en el **punto medio** de cada beat:
-`75, 275, 525, 645, 760, 750, 1000` ms.
+`75, 275, 525, 645, 750, 760, 1000` ms (ordenados).
 
 ## 10. Teaser vivo
 
@@ -244,6 +247,118 @@ Preview estático obligatorio en el **punto medio** de cada beat:
 - Profundidad: tamaño/alpha por `depth`; hojas delanteras 1–2 px; sombra en
   oposición al cuerpo.
 - Specs precalculadas, un reloj, recorrido por índice.
+
+## Fase Retrato v2
+
+**Base:** `BRIEF_RETRATO_V2.md` v0.1. No sustituye el rig ni el motor: les da
+una anatomía mejor. La identidad del gato nunca depende del tier.
+
+### Alcance
+
+- Rehacer la geometría del retrato: anatomía, pelaje por capas, marcas, ojos,
+  posturas y profundidad.
+- Una sola luz (arriba-izquierda) y tres valores: tinta, tono medio y luz.
+- Sin bitmaps ni dependencias: todo `Path`/`draw*` con objetos memorizados.
+
+### Orden de dibujo (fijo, inspeccionable por capas)
+
+```
+1 cola (detrás, con mechones)      6 ojos: esclerótica, iris, pupila, brillo, párpado
+2 orejas exteriores + interior    7 nariz, boca, raíces de bigotes
+3 cuerpo / cuello / pecho         8 pelaje: contorno, mejillas, ruff
+4 cabeza: mejillas, mentón, hocico 9 sombra bajo el mentón + oclusión
+5 marcas                         10 rim light
+```
+
+El inspector de previews puede aislar cada paso.
+
+### Anatomía y pelaje
+
+- Silueta con mechones irregulares: nunca un círculo perfecto.
+- 2–3 capas de tono (base, sombra, luz); mechones ≥ 2 px a 112 dp.
+- Zonas: mejillas, pecho, base de orejas y cola.
+- 2–3 planos (orejas detrás, cabeza, pecho delante). El parallax mínimo solo
+  en HIGH y reutiliza las transformaciones del rig.
+
+### Marcas
+
+- 8 primitivas parametrizadas: rayas, máscara, parche, calicó, moteado,
+  atigrado, liso y difuso; cada gato combina posición, escala, rotación y tono.
+- Única combinación por gato sin 11 geometrías bespoke.
+- Se clipean a la forma del cuerpo/cabeza: siguen el volumen, no son pegatinas.
+
+### Ojos
+
+- Iris de dos tonos, pupila vertical con dilatación, brillo especular y
+  párpado con peso.
+- Tres estados: abierto, entrecerrado y cerrado; los controla el blink del rig.
+- La pupila dilata en el reveal y el primer parpadeo es slow blink.
+
+### Posturas por arquetipo
+
+| Arquetipo | Silueta |
+|---|---|
+| `ENERGETIC` | erguido, orejas altas, cola tensa |
+| `CURIOUS` | cabeza ladeada, un ojo más abierto |
+| `CALM` | párpados pesados, cola en curva |
+| `SLEEPY` | acurrucado, ojos estirados |
+
+La postura se implementa como parámetros de geometría (tilt, orejas, squash,
+curva de cola), no como cuatro retratos distintos: cambia la **silueta**, no
+solo la cara.
+
+### Gates de tamaño
+
+| Tamaño | Debe verse | Se simplifica |
+|---|---|---|
+| 64 dp (grilla) | gato + marca + postura | bigotes, iris de dos tonos y mechones finos |
+| 112 dp (héroe) | ojos y pelaje | detalle completo |
+| Pantalla completa | no se rompe ni se pixela | todo |
+
+`PortraitDetail` se deriva del **tamaño**, no del tier: LOW conserva la
+identidad completa; lo que se apaga en LOW son partículas y eventos.
+
+### Presupuesto de paths
+
+- ≤ 40 paths por retrato, contados en `CatPortraitSpec`.
+- Paths precalculados por gato; nada de `Path()` por frame.
+- Test: 11 specs ≤ 40, siluetas únicas y detalle monótono por tamaño.
+- 0 bitmaps.
+
+### Previews (3 tamaños × normal/reducido)
+
+- Contact sheet de los 11 a 64 dp.
+- 112 dp de los 4 arquetipos.
+- Pantalla completa de un gato.
+- Movimiento reducido en los 3 tamaños.
+- Antes/después al mismo tiempo y tamaño.
+- Orden: 64 → 112 → completa.
+
+### Tests
+
+| Suite | Casos |
+|---|---|
+| `CatPortraitSpecTest` | 11 specs únicos, ≤ 40 paths, detalle monótono, postura por arquetipo, tier no cambia la identidad |
+| `CatEyeStateTest` | 3 estados, transición, dilatación acotada, sin NaN |
+| `CatMarkingTest` | 11 combinaciones únicas, primitivas válidas, sin NaN |
+
+### Criterios de aceptación
+
+- [ ] Los 11 retratos se distinguen por silueta + marca + postura.
+- [ ] Legibles a 64 dp, 112 dp y pantalla completa.
+- [ ] Movimiento reducido conserva el retrato estático.
+- [ ] Comparativa antes/después en previews, mismo tiempo y tamaño.
+- [ ] ≤ 40 paths, 0 bitmaps, 0 dependencias, 0 allocaciones por frame.
+
+### Riesgos
+
+| Riesgo | Mitigación |
+|---|---|
+| Explosión de paths | 8 primitivas + parámetros + test ≤ 40 |
+| Ruido a 64 dp | `PortraitDetail` por tamaño |
+| Refactor visual rompe el look | flag `portraitV2Enabled` y comparativa |
+| 66 previews (11 × 3 × 2) | contact sheet + 4 arquetipos + 1 completa |
+| Posturas indistinguibles | test de silueta distinta por arquetipo |
 
 ## 12. Presupuesto medible por tier
 
@@ -280,6 +395,9 @@ release **o se declara no medido** (sin host debug no hay UI en dispositivo).
 | `CamadaRevealTimelineTest` | orden por inicio; solapes declarados; rangos; overshoot del pop; anticipación antes del pop; estado final; reducido |
 | `CatRigMathTest` | límites de cabeza/orejas/ojos/bigotes/cola/cuerpo; valores finitos con tiempo extremo; semilla 0 |
 | `CamadaTierBudgetTest` | tabla completa, monotonía, LOW sin eventos/ambientales |
+| `CatPortraitSpecTest` | 11 únicos, ≤ 40 paths, detalle por tamaño, tier no cambia identidad |
+| `CatEyeStateTest` | 3 estados, transición, dilatación acotada |
+| `CatMarkingTest` | 11 combinaciones únicas, sin NaN |
 
 Nada tautológico: cada caso falla si se cambia una constante.
 
@@ -294,6 +412,11 @@ Nada tautológico: cada caso falla si se cambia una constante.
 7. `Character · comparativa` — plano vs habitado, mismo tiempo.
 8. `Character · inspector` — eventos activos y pesos.
 9. `Character · fuente grande`.
+10. `Retrato · 64 dp` — contact sheet de los 11.
+11. `Retrato · 112 dp` — 4 arquetipos.
+12. `Retrato · pantalla completa`.
+13. `Retrato · movimiento reducido` en los 3 tamaños.
+14. `Retrato · antes/después` al mismo tiempo y tamaño.
 
 Todos con tiempo fijo y sin transiciones infinitas. El scrubber vive **solo en la pantalla**, no como preview permanente de comparación.
 
@@ -316,10 +439,12 @@ Todos con tiempo fijo y sin transiciones infinitas. El scrubber vive **solo en l
 2. `feat(camada): arquetipos y drivers deterministas`
 3. `feat(camada): motor de comportamientos con composicion y envolventes`
 4. `feat(camada): timeline canonico de reveal`
-5. `feat(camada): rig articulado de cabeza, orejas, ojos, bigotes y cola`
-6. `feat(camada): teaser vivo y particulas con profundidad`
-7. `feat(camada): previews con scrubber e inspector`
-8. `docs(camada): QA de caracterizacion y lecciones`
+5. `feat(camada): retrato v2 con anatomia y pelaje por capas`
+6. `feat(camada): marcas, ojos y posturas por arquetipo`
+7. `feat(camada): rig articulado de cabeza, orejas, ojos, bigotes y cola`
+8. `feat(camada): teaser vivo y particulas con profundidad`
+9. `feat(camada): previews con scrubber, inspector y 3 tamanos`
+10. `docs(camada): QA de caracterizacion y lecciones`
 
 Cada commit compila y mantiene la suite verde. El host debug no se repone.
 
@@ -339,6 +464,8 @@ Cada commit compila y mantiene la suite verde. El host debug no se repone.
 - [ ] Rig ≥ 6 partes y ≥ 3 drivers desfasados
 - [ ] 4 clases de evento v1, cada arquetipo con ≥ 3 pesos > 0
 - [ ] Reveal con ≥ 5 beats distinguibles
+- [ ] Retrato legible a 64 dp, 112 dp y pantalla completa (previews de los 3)
+- [ ] ≤ 40 paths por retrato, 0 bitmaps y tier LOW conserva la identidad
 - [ ] Producción intacta y ritmo de producción 1/3
 
 ## 19. Respuestas a las 5 preguntas

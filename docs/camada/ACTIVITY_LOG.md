@@ -94,6 +94,13 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **Postura:** bostezo, lamido, estiramiento y amasado pasan a P1; la comparativa queda solo en previews; sin host debug la verificación en dispositivo se declara no hecha.
 - **Evidencia:** `PLAN_CARACTER.md` v2; `DESIGN.md` §4 marcado como sustituido.
 
+### F11 · Retrato v2 y correcciones del plan (Ingeniería Compose + Diseño)
+- **Plan:** leer `BRIEF_RETRATO_V2.md`; ordenar el timeline por inicio y los tiempos de preview; ampliar el plan con la fase de retrato.
+- **Hecho:** tabla del timeline ordenada; previews ordenados (`75, 275, 525, 645, 750, 760, 1000`); nueva sección “Fase Retrato v2” con anatomía, pelaje por capas, marcas, ojos, posturas, gates 64/112/pantalla completa, ≤ 40 paths, 0 bitmaps y tests.
+- **Decisiones:** 8 primitivas de marca parametrizadas en vez de 11 geometrías; parallax solo en HIGH; `PortraitDetail` por tamaño, no por tier (LOW conserva la identidad).
+- **Restricción:** sin Gradle (otra sesión compilando, RAM escasa) y sin código de caracterización ni de retrato.
+- **Estado:** plan v3 pendiente de QA.
+
 ## Cierre
 
 - [x] Suite completa en verde.
