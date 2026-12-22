@@ -109,6 +109,11 @@ sensibles se enmascaran (`<WORKSPACE>`, serial `324651…`, credenciales nunca).
 - **Evidencia:** `assembleDebug` en verde; `CatPersonalityTest` y `CamadaDriversTest` en verde; suite completa 348 tests, 0 fallos, 1 saltado.
 - **Corrección:** el perfil `SLEEPY` tenía tempo fuera de rango (0,75 / 0,65 / 0,7) y rompía la inicialización del objeto; se ajustó a los límites 0,8 / 0,7 / 0,8.
 
+#### F12.2 · Motor de comportamientos (Ingeniería Compose)
+- **Plan:** 4 eventos v1 con peso por personalidad y ánimo, plan determinista, máximo un evento, envolvente attack/hold/release, gating por tier y prioridad `reveal > reacción > evento > idle`.
+- **Hecho:** `CamadaBehavior.kt` con `BehaviorEvent`, `CamadaBehaviorPlan`, scheduler, `evaluate` sobre buffer reutilizado, `idleWeight` y `winner`.
+- **Evidencia:** `CamadaBehaviorTest` en verde; `assembleDebug` en verde; suite completa 362 tests, 0 fallos, 1 saltado.
+
 ## Cierre
 
 - [x] Suite completa en verde.
