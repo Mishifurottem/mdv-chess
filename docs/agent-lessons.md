@@ -201,3 +201,9 @@ La regla de mantenimiento está en `AGENTS.md`. Añade entradas al final.
 - Causa: el umbral (90 %/10 %) se comparaba con el pico de muestra, pero la envolvente suavizada nunca alcanza ese pico en señales tonales.
 - Corrección: normalizar la envolvente por su propio máximo antes de buscar ataque y caída.
 - Regla: para medir ataque/decaimiento usar la envolvente normalizada; el pico de muestra no sirve de referencia.
+
+## 2026-12-22 — Callback no final rompe la lambda de cola
+- Síntoma: `No value passed for parameter 'onCheckedChange'` al llamar `MdvToggleRow(...) { ... }`.
+- Causa: la lambda de cola solo se asocia al último parámetro si este es de tipo función; `enabled: Boolean` iba después del callback.
+- Corrección: pasar `onCheckedChange = { ... }` con nombre.
+- Regla: en APIs de Compose, el callback principal va al final si se quiere usar sintaxis de lambda de cola.
