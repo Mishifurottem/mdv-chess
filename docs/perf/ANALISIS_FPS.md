@@ -2,7 +2,7 @@
 
 **Sesión:** Rendimiento y Fluidez de UI · **Fecha:** 2026-12-21/22 · **Rama:** `feat/ecosystem-v4`
 **Dispositivo:** Z2464N, APK release firmado con clave debug, datos conservados
-(**serial omitido**; la conexión se perdió durante el turno).
+(**serial omitido**; conexión ADB inalámbrica, intermitente durante el turno).
 **Entrada:** `build/perf/*.framestats.txt` y capturas de sonda propias.
 
 ---
@@ -22,9 +22,9 @@
   página entrante se compone al final del gesto.
 - Se implementó la unidad: **prefetch de la página entrante durante el scroll**
   (más el anillo en reposo). Tests JVM en verde.
-- **Medición después: NO MEDIDA.** El dispositivo ADB se desconectó antes de
-  poder reinstalar el release con el cambio. Queda declarado y con protocolo
-  para repetir.
+- **Medición después: hecha** con el dispositivo reconectado. El pico de UI de
+  asentado baja de 27-32 ms a 7,6-11,0 ms en 6/6 ejecuciones. **Se mantiene**
+  el commit `838f7d1`.
 
 ---
 
@@ -139,43 +139,51 @@ incluidos los tests nuevos de dirección y límites.
 
 **Riesgo:** bajo; es el comportamiento estándar de Compose más el anillo extra.
 Si el prefetch durante el gesto compite con el frame, el tiempo de UI podría
-subir durante el swipe aunque baje el pico de asentado: por eso hace falta la
-medición después.
+subir durante el swipe aunque baje el pico de asentado. La medición (§6) no
+muestra ese empeoramiento.
 
 ---
 
-## 6. Medición después: NO MEDIDA
+## 6. Medición después
 
-El dispositivo ADB se desconectó a mitad del turno (`adb devices` vacío y sin
-dispositivo USB visible). No se pudo instalar el release nuevo ni repetir la
-sonda, así que **no se afirma ninguna mejora**.
+Mismo dispositivo, mismo protocolo y misma sonda que §3, con el APK release que
+incluye `838f7d1`, firmado con la clave debug e instalado con `install -r`
+(datos conservados). Build bajo `flock`.
 
-**Protocolo para repetir (idéntico al "antes"):**
+| Espera T | Max UI antes (3 reps) | Max UI después (3 reps) |
+|---|---|---|
+| 0,5 s | 32,3 · 28,6 · 29,5 ms | **9,3 · 7,6 · 11,0 ms** |
+| 3 s | 27,4 · 8,0\* · 27,7 ms | **7,8 · 8,0 · 7,6 ms** |
 
-```sh
-# release firmado con clave debug, datos conservados
-adb install -r app/build/outputs/apk/release/app-release.apk
-export MDV_OUT=build/perf/probe-after
-for T in 0.5 3; do
-  for i in 1 2 3; do
-    adb shell am force-stop mdv.chess.app
-    adb shell am start -W -n mdv.chess.app/.MainActivity >/dev/null
-    sleep 11; sleep $T
-    tools/perf-capture.sh frames "T${T}-${i}" -- adb shell input swipe 780 1000 120 1000 250
-  done
-done
-```
+\* Captura truncada antes del frame de asentado; no cuenta como ausencia de pico.
 
-Criterio: comparar el **max UI del último frame** (hoy 28-32 ms) y el número de
-frames con UI >10 ms. Se considerará mejora si baja el pico de asentado sin
-subir el UI durante el gesto.
+Global de las 6 ejecuciones:
+
+| Métrica | Antes | Después |
+|---|---:|---:|
+| Frames | 213 | 162 |
+| UI p50 | 1,52 ms | 1,40 ms |
+| UI p95 | 6,74 ms | 7,52 ms |
+| UI peor | **32,3 ms** | **11,0 ms** |
+| Frames con UI >10 ms | 5 | 1 |
+
+**Conclusión:** el pico de asentado baja de ~30 ms a ≤11 ms en las 6 ejecuciones.
+El p95 global no mejora (7,5 vs 6,7 ms) porque el cambio afecta a un único frame
+por gesto y el p95 mide toda la distribución; el coste no se trasladó al gesto de
+forma apreciable. Los recuentos de frames después son menores (26-29 vs 35-41):
+no se explica del todo y se anota como cautela, pero el frame de asentado está
+incluido en todas las capturas después (el pico cae en f13-14 de 26-29).
+
+**Arranque:** `startup -n 5` después → 325/368/402/398/383 ms, mediana **383 ms**
+(antes 628 ms). `am start -W` mide el primer frame y esta unidad no toca el
+arranque: la diferencia se atribuye al estado del equipo, **no** a `838f7d1`.
+
+**Decisión: se mantiene `838f7d1`.**
 
 ---
 
 ## 7. Pendientes
 
-- Repetir la sonda después con el dispositivo conectado y registrar el
-  resultado aquí (misma tabla, columna "después").
 - Repetir `swipe-rapido` con más frames para reducir el ruido.
 - Mejorar la inferencia de Hz del script: aceptar el periodo real de la pantalla
   o leerlo de `dumpsys display`, para no etiquetar pacing de 60 como jank a 120.
