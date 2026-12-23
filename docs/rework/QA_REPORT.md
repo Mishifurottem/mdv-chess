@@ -103,3 +103,16 @@ Ajustes en Dark Botanical, e Inicio en White Botanical.
   - Dark Botanical: verificado en captura, toda la pantalla legible.
   - White Botanical: capturado; brillo medio 218/255 (pantalla clara, no negra).
     Entrenar ya no queda en negro en ninguno de los dos temas.
+
+## 7. QA de dispositivo preparada (sin teléfono conectado)
+
+`tools/qa-device-matrix.sh [carpeta]` deja lista la matriz mínima:
+- Requiere APK **debug** instalado (`run-as` para fijar el tema sin UI).
+- Fija White/Dark Botanical en `mdv_chess_prefs.xml`, relanza con
+  `--ez mdv.freeze_motion true` y captura Inicio, Jugar, Analizar, Entrenar,
+  Biblioteca, Gatos y Ajustes.
+- Guarda PNG + jerarquía `uiautomator` por pantalla y revisa solapes de texto y
+  texto fuera de pantalla al final.
+- Piezas ya validadas manualmente en el Z2464N: cambio de prefs, navegación por
+  `content-desc`, captura y dump congelado. El script completo no se ha podido
+  ejecutar de una vez porque el teléfono no está conectado ahora.
