@@ -116,3 +116,12 @@ Ajustes en Dark Botanical, e Inicio en White Botanical.
 - Piezas ya validadas manualmente en el Z2464N: cambio de prefs, navegación por
   `content-desc`, captura y dump congelado. El script completo no se ha podido
   ejecutar de una vez porque el teléfono no está conectado ahora.
+
+## 8. Créditos y memoria (2026-12-23)
+
+- Sección “Créditos y memoria” al final de Ajustes, tras “Acerca de”.
+- Datos: `Memorial` en `ui/components/Memorial.kt`, lista vacía por defecto con
+  comentario de cómo añadir entradas; “En memoria” no se muestra si está vacía.
+- QA en Z2464N: captura en Dark y White Botanical. Dark revisado a ojo (texto
+  legible, sin ruido). White medido sobre la captura: tinta (35,41,31) sobre
+  superficie (251,249,242) ≈ 14:1. Sin emojis ni animación.
