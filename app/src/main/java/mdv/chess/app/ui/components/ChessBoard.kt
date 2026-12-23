@@ -44,7 +44,6 @@ import mdv.chess.app.ui.chess.pieceGlyph
 import mdv.chess.app.R
 import mdv.chess.core.MoveGeneratorKt
 import mdv.chess.core.Position
-import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -181,32 +180,10 @@ fun ChessBoard(
         }
     }
 
-    // Casillas que la capa estática oculta porque las dibuja la capa animada.
-    val hiddenDuringMove = remember(lastMove, position) {
-        val hidden = mutableSetOf<Int>()
-        lastMove?.let { mv ->
-            hidden += mv.second
-            val movedPiece = position.pieceAt(mv.second)
-            if ((movedPiece == 'K' || movedPiece == 'k') && abs(mv.first % 8 - mv.second % 8) == 2) {
-                hidden += if (mv.second % 8 == 6) mv.second - 1 else mv.second + 1
-            }
-        }
-        hidden
-    }
-    // Piezas a animar (incluye la torre del enroque), estable por posición.
-    val movingSquares = remember(lastMove, position) {
-        val list = mutableListOf<Pair<Int, Int>>()
-        lastMove?.let { mv ->
-            list += mv
-            val movedPiece = position.pieceAt(mv.second)
-            if ((movedPiece == 'K' || movedPiece == 'k') && abs(mv.first % 8 - mv.second % 8) == 2) {
-                val rookFrom = if (mv.second % 8 == 6) mv.second + 1 else mv.second - 2
-                val rookTo = if (mv.second % 8 == 6) mv.second - 1 else mv.second + 1
-                list += rookFrom to rookTo
-            }
-        }
-        list
-    }
+    // Reparto entre capas: la estática oculta exactamente lo que dibuja la
+    // animada (contrato probado en ChessBoardLayersTest).
+    val hiddenDuringMove = remember(lastMove, position) { hiddenSquares(lastMove, position) }
+    val movingSquares = remember(lastMove, position) { movingPieces(lastMove, position) }
 
     val currentOnSquare by rememberUpdatedState(onSquare)
 
@@ -448,12 +425,13 @@ fun ChessBoard(
                 }
             }
 
-            // Pieza(s) en movimiento (incluye torre del enroque). También se
-            // dibuja con animation == 1: la capa estática oculta su destino, y
-            // si aquí se dejara de pintar, la pieza desaparecería al asentarse.
+            // Pieza(s) en movimiento (incluye torre del enroque). La capa
+            // estática oculta su destino también al terminar la animación, así
+            // que aquí se sigue dibujando: si no, la pieza desaparecería.
             val animation = progress.value
-            if (movingSquares.isNotEmpty()) {
-                movingSquares.forEach { mv ->
+            val drawnMoving = overlayPieces(movingSquares, animationDone = animation >= 1f)
+            if (drawnMoving.isNotEmpty()) {
+                drawnMoving.forEach { mv ->
                     val from = centerOf(mv.first)
                     val to = centerOf(mv.second)
                     val cx = from.x + (to.x - from.x) * animation
