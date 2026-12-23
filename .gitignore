@@ -29,3 +29,21 @@ keystore.properties
 # Imágenes de terceros sin licencia (no empaquetar ni commitear)
 imagenes_gatos_mascotas/*.jpeg
 imagenes_gatos_mascotas/*.jpg
+
+# Notas personales de trabajo (no publicar; se conservan en disco)
+AGENT_CONTEXT.md
+MDV_CHESS_COMPLETO.md
+MDV_CONTROL_CENTER.md
+
+# Mascotas sin procedencia declarada (hold hasta confirmar licencia)
+imagenes_gatos_mascotas/tamal_*.png
+
+# Artefactos locales de release (los APK van a GitHub Releases, no al repo)
+dist/
+
+# IDE / sistema
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+

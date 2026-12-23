@@ -146,7 +146,7 @@
 |---|---|---|
 | **Generación de video** | **Sí** | Herramienta del agente (`generate_video`): 9:16, 1080p/4k, inicio/fin por imagen, audio opcional. Lenta y costosa: no se usa sin aprobación. Duración máxima real por confirmar con un clip corto. |
 | **Generación de imagen** | **Sí** | Herramienta del agente (`generate_image`): hasta 4K, cualquier aspecto, edición con referencias. Se usa para b-roll botánico/objetos, **nunca** para UI ni gatos. |
-| **ffmpeg** | **Sí, fuera de PATH** | `/home/n4xus741/android-dev/toolchain/ffmpeg/ffmpeg` (7.0.2-static). Tiene `zoompan`, `xfade`, `overlay`, `maskedmerge`, libass (`ass`, `subtitles`), libx264, aac, mp3lame. **No tiene `drawtext`** → los textos se hacen con ASS/libass o placas PNG renderizadas con PIL. |
+| **ffmpeg** | **Sí, fuera de PATH** | `/home/<usuario>/android-dev/toolchain/ffmpeg/ffmpeg` (7.0.2-static). Tiene `zoompan`, `xfade`, `overlay`, `maskedmerge`, libass (`ass`, `subtitles`), libx264, aac, mp3lame. **No tiene `drawtext`** → los textos se hacen con ASS/libass o placas PNG renderizadas con PIL. |
 | **ffprobe** | **No** | Se inspecciona con `ffmpeg -i`. |
 | **Edición / retoque** | **Parcial** | Python 3 + Pillow 12.3 + numpy 2.4. No hay ImageMagick, GIMP, Inkscape, Blender ni Sox. |
 | **Generación de audio / música** | **No** | No hay herramienta de audio en esta sesión. Solo mezcla/edición con ffmpeg. |

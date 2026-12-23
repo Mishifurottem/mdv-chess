@@ -1,10 +1,10 @@
 # Estado del proyecto
 
-Estado técnico real de MDVchess `v12-beta` (`versionCode 12`, `versionName "v12-beta"`) a fecha 2026-12-19.
+Estado técnico real de MDVchess a fecha 2026-12-19. La evidencia de esta auditoría se recogió sobre `v12-beta` (`versionCode 12`); la versión en preparación es `mdv_chess_v16 gamma`.
 
 Notas de versionado:
-- `versionCode` Android: identificador entero de build (`12`).
-- Versión de proyecto/publicación: `v12-beta` (pre-release en GitHub).
+- `versionCode` Android: identificador entero de build (`16` para `mdv_chess_v16 gamma`; `12` en la evidencia histórica).
+- Versión en preparación: `mdv_chess_v16 gamma` (`versionName "mdv_chess_v16 gamma"`), sustituye a `v12-beta` (pre-release publicada en GitHub).
 
 Estados: **VERIFIED** · **IMPLEMENTED** · **PARTIAL** · **KNOWN ISSUE** · **BLOCKED**.
 
@@ -29,7 +29,7 @@ Estados: **VERIFIED** · **IMPLEMENTED** · **PARTIAL** · **KNOWN ISSUE** · **
 | Arranque en frío sin espera artificial | VERIFIED | Z2464N (2026-12-19): `am start -W` en frío → `TotalTime 1162 ms` (antes ~17 s de ritmo artificial). |
 | Animación de piezas | IMPLEMENTED | 220 ms configurable y escala de animación del sistema; revisión visual pendiente. |
 | CI con cuatro candados | VERIFIED | Workflow: tests+fuzz, release (R8 opt-in, no activado), verificación de APKs y `check-docs.py`; ejecución en GitHub en verde (2026-12-19). |
-| Inspección de paquete instalado (ADB, metadatos) | VERIFIED | Z2464N (`324651431196`): `dumpsys package mdv.chess.app` consultado (versionName/versionCode/flags/permisos solicitados); sin inspección de datos privados. |
+| Inspección de paquete instalado (ADB, metadatos) | VERIFIED | Z2464N (serial `324651…`): `dumpsys package mdv.chess.app` consultado (versionName/versionCode/flags/permisos solicitados); sin inspección de datos privados. |
 | Motores presentes en código | VERIFIED | `EngineManager` registra `MdvChessEngine` y `RushaChessEngine`; no hay assets de motor en `app/src/main/assets/engines/`. |
 | Calvin/Stockfish no empaquetados (APK v9 y v12-beta) | VERIFIED | Inspección de APKs (`dist/MDV-Chess-v9.apk`, APK v12-beta firmado): sin coincidencias `calvin`/`stockfish`; sin `assets/engines/`. |
 | Puzzles curados | VERIFIED | `app/src/main/java/mdv/chess/app/data/PuzzleLibrary.kt`: 17 entradas `ChessPuzzle`. |
