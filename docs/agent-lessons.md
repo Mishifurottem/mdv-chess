@@ -213,3 +213,9 @@ La regla de mantenimiento está en `AGENTS.md`. Añade entradas al final.
 - Causa: el nombre corto necesita el import explícito; antes funcionaba por el nombre cualificado.
 - Corrección: añadir `import androidx.compose.animation.core.tween`.
 - Regla: al acortar nombres cualificados, añadir el import en el mismo cambio.
+
+## 2026-12-23 — `git mv` en un workspace compartido se cuela en el commit de otra sesión
+- Síntoma: el renombrado de `pieces/_licenses` → `pieces/licenses` apareció dentro de un commit `feat(cats)` de otra sesión.
+- Causa: varias sesiones comparten el mismo índice de git; `git mv` deja el cambio staged y otro `git commit` lo arrastra.
+- Corrección: se asumió el resultado (los archivos quedaron correctos); no se reescribió historial compartido.
+- Regla: en workspaces compartidos no dejar cambios staged: agrupar `git add` + `git commit` en un solo paso o usar un worktree aislado.
