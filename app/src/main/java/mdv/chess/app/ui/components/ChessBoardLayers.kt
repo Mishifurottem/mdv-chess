@@ -6,14 +6,22 @@ import kotlin.math.abs
 /**
  * Reparto de piezas entre las dos capas del tablero.
  *
- * Contrato: la capa estática no dibuja ninguna casilla que la capa animada
- * esté mostrando. Si se rompe, la pieza desaparece: la oculta una capa y no la
- * pinta la otra. Las funciones son puras para poder probar el contrato en JVM
- * sin cargar gráficos.
+ * Contrato: mientras la animación corre, la capa estática oculta exactamente las
+ * casillas de destino que dibuja la capa animada. Al asentarse (`animationDone`),
+ * la animada suelta la propiedad y la estática vuelve a dibujarlo todo: nunca
+ * queda una casilla oculta sin que nadie la pinte.
+ *
+ * Las funciones son puras para poder probar el contrato en JVM sin cargar
+ * gráficos.
  */
 
 /** Casillas que la capa estática oculta porque las dibuja la capa animada. */
-internal fun hiddenSquares(lastMove: Pair<Int, Int>?, position: Position): Set<Int> {
+internal fun hiddenSquares(
+    lastMove: Pair<Int, Int>?,
+    position: Position,
+    animationDone: Boolean,
+): Set<Int> {
+    if (animationDone) return emptySet()
     val hidden = mutableSetOf<Int>()
     lastMove?.let { mv ->
         hidden += mv.second
@@ -27,7 +35,12 @@ internal fun hiddenSquares(lastMove: Pair<Int, Int>?, position: Position): Set<I
 }
 
 /** Piezas que dibuja la capa animada: la movida y, en enroque, la torre. */
-internal fun movingPieces(lastMove: Pair<Int, Int>?, position: Position): List<Pair<Int, Int>> {
+internal fun movingPieces(
+    lastMove: Pair<Int, Int>?,
+    position: Position,
+    animationDone: Boolean,
+): List<Pair<Int, Int>> {
+    if (animationDone) return emptyList()
     val pieces = mutableListOf<Pair<Int, Int>>()
     lastMove?.let { mv ->
         pieces += mv
@@ -40,16 +53,3 @@ internal fun movingPieces(lastMove: Pair<Int, Int>?, position: Position): List<P
     }
     return pieces
 }
-
-/**
- * Piezas que pinta la capa animada para un estado de animación dado.
- *
- * La animación no cambia la propiedad de la casilla: al terminar, la capa
- * estática sigue ocultándola, así que la animada debe seguir dibujándola. Si
- * se soltara al llegar a 1, la pieza desaparecería hasta el próximo movimiento.
- * El parámetro se conserva para que el contrato se pruebe en ambos estados.
- */
-internal fun overlayPieces(
-    moving: List<Pair<Int, Int>>,
-    animationDone: Boolean,
-): List<Pair<Int, Int>> = moving

@@ -28,17 +28,24 @@ comprueba que la posición resultante tiene `'k'` en a7 y `'.'` en a8.
 ## Corrección
 
 - El contrato entre capas vive en `ChessBoardLayers.kt`:
-  - `hiddenSquares(lastMove, position)`: casillas que oculta la capa estática
-    (destino de la pieza y, en enroque, torre).
-  - `movingPieces(lastMove, position)`: piezas que pinta la capa animada.
-  - `overlayPieces(moving, animationDone)`: la animación no suelta la propiedad
-    de la casilla; al terminar se sigue dibujando.
-- `ChessBoard` usa esas funciones en ambas capas.
+  - `hiddenSquares(lastMove, position, animationDone)`: casillas que oculta la
+    capa estática (destino de la pieza y, en enroque, torre). Al asentarse
+    devuelve el conjunto vacío.
+  - `movingPieces(lastMove, position, animationDone)`: piezas que pinta la capa
+    animada. Al asentarse devuelve la lista vacía.
+- `ChessBoard` lee `animationDone` de un `derivedStateOf` sobre el progreso: al
+  terminar, la capa animada suelta la casilla y la estática se redibuja una vez
+  con la pieza definitiva. Nunca queda una casilla oculta sin dueño.
 
 ## Evidencia
 
-- `ChessBoardLayersTest` (nuevo): con la regresión, fallan los dos tests del
-  contrato ("al terminar la animación"); corregido, pasan.
+- `ChessBoardLayersTest` (nuevo) recorre las 6 piezas en ambos colores (12
+  movimientos) y casos de captura, enroque corto/largo de ambos colores, al
+  paso y coronación de ambos colores. Para cada movimiento comprueba:
+  - durante la animación, ocultas = destinos dibujados y toda pieza ocupada se
+    dibuja por una capa u otra;
+  - al asentarse, no queda nada oculto ni animado y la estática dibuja todo.
+- Con la regresión, los tests del contrato fallan; corregido, pasan.
 - Suite completa JVM en verde y `:app:assembleDebug` en verde.
 - Captura "antes" (2 jugadores, tras e4, peón ausente): `16-ANTES-tras-mover.png`
   en /tmp/opencode/repro (fuera del repo).

@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -180,10 +181,15 @@ fun ChessBoard(
         }
     }
 
-    // Reparto entre capas: la estática oculta exactamente lo que dibuja la
-    // animada (contrato probado en ChessBoardLayersTest).
-    val hiddenDuringMove = remember(lastMove, position) { hiddenSquares(lastMove, position) }
-    val movingSquares = remember(lastMove, position) { movingPieces(lastMove, position) }
+    // Cambia una sola vez por movimiento: al asentar, la capa animada suelta
+    // la casilla y la estática la redibuja (contrato en ChessBoardLayersTest).
+    val animationDone by remember { derivedStateOf { progress.value >= 1f } }
+    val hiddenDuringMove = remember(lastMove, position, animationDone) {
+        hiddenSquares(lastMove, position, animationDone)
+    }
+    val movingSquares = remember(lastMove, position, animationDone) {
+        movingPieces(lastMove, position, animationDone)
+    }
 
     val currentOnSquare by rememberUpdatedState(onSquare)
 
@@ -425,13 +431,11 @@ fun ChessBoard(
                 }
             }
 
-            // Pieza(s) en movimiento (incluye torre del enroque). La capa
-            // estática oculta su destino también al terminar la animación, así
-            // que aquí se sigue dibujando: si no, la pieza desaparecería.
+            // Pieza(s) en movimiento (incluye torre del enroque). Al asentar
+            // esta lista queda vacía y la capa estática dibuja el destino.
             val animation = progress.value
-            val drawnMoving = overlayPieces(movingSquares, animationDone = animation >= 1f)
-            if (drawnMoving.isNotEmpty()) {
-                drawnMoving.forEach { mv ->
+            if (movingSquares.isNotEmpty()) {
+                movingSquares.forEach { mv ->
                     val from = centerOf(mv.first)
                     val to = centerOf(mv.second)
                     val cx = from.x + (to.x - from.x) * animation
