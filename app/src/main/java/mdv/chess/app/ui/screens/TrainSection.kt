@@ -53,6 +53,8 @@ import mdv.chess.app.ui.chess.MateSolver
 import mdv.chess.app.ui.chess.PieceSets
 import mdv.chess.app.ui.chess.PuzzleFlow
 import mdv.chess.app.ui.chess.isWhitePiece
+import mdv.chess.app.ui.chess.resolve
+import mdv.chess.app.ui.chess.snapshotLegalMoves
 import mdv.chess.app.ui.chess.squareName
 import mdv.chess.app.ui.rememberHaptics
 import mdv.chess.app.ui.rememberMdvSounds
@@ -128,11 +130,11 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
     val solvedTitles = remember { listOf<String>().toMutableStateList() }
     val seenTitles = remember { mutableStateListOf<String>() }
 
-    val legalMoves = remember(position) { MoveGeneratorKt.legalMoves(position) }
+    val legalSnapshot = remember(position) { snapshotLegalMoves(position) }
     // Piezas del bando que resuelve: punto indicador para saber qué se puede mover.
     val movable = remember(position, solved, validating) {
         if (solved || validating) emptySet()
-        else legalMoves
+        else legalSnapshot.resolve(position)
             .filter { isWhitePiece(position.pieceAt(it.from)) == attackerWhite }
             .map { it.from }
             .toSet()
@@ -240,8 +242,8 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
         }
     }
 
-    // Reutiliza la generación ya recordada por posición (no regenerar por toque).
-    fun currentLegalMoves(): List<Move> = legalMoves
+    // Reutiliza la generación recordada solo si sigue siendo de esta posición.
+    fun currentLegalMoves(): List<Move> = legalSnapshot.resolve(position)
 
     fun selectSquare(square: Int) {
         selected = square
@@ -378,7 +380,7 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
         val piece = position.pieceAt(from)
         if (piece == '.') return
         selected = from
-        targets = legalMoves.filter { it.from == from }.map { it.to }.toSet()
+        targets = currentLegalMoves().filter { it.from == from }.map { it.to }.toSet()
         message = "Pista: mueve ${pieceName(piece)} de ${squareName(from)}"
         messageIsError = false
     }
@@ -396,7 +398,7 @@ fun TrainSection(prefs: AppPrefs, stats: StatsStore, modifier: Modifier = Modifi
                         selectedIndex = -1,
                         onSelect = { choice ->
                             val code = options[choice].second
-                            val candidates = legalMoves
+                            val candidates = currentLegalMoves()
                                 .filter { it.from == from && it.to == to && it.promotion != null }
                             // El núcleo guarda la promoción como 'Q/R/B/N' (mayúscula).
                             val move = candidates.firstOrNull { it.promotion?.lowercaseChar() == code }

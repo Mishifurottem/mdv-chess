@@ -79,7 +79,9 @@ import mdv.chess.app.ui.chess.buildPgn
 import mdv.chess.app.ui.chess.GameAutoSave
 import mdv.chess.app.ui.chess.isWhitePiece
 import mdv.chess.app.ui.chess.positionsAfter
+import mdv.chess.app.ui.chess.resolve
 import mdv.chess.app.ui.chess.sansForMoves
+import mdv.chess.app.ui.chess.snapshotLegalMoves
 import mdv.chess.app.ui.rememberHaptics
 import mdv.chess.app.ui.rememberMdvSounds
 import mdv.chess.app.ui.components.ChessBoard
@@ -150,7 +152,7 @@ fun PlaySection(
     var pendingPromotion by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     // Una sola generación de movimientos legales por posición: la comparten
     // selección, validación de la promoción y el toque.
-    val legalMoves = remember(position) { MoveGeneratorKt.legalMoves(position) }
+    val legalSnapshot = remember(position) { snapshotLegalMoves(position) }
     var toolsOpen by remember { mutableStateOf(false) }
     var immersive by remember { mutableStateOf(false) }
     var resignOpen by remember { mutableStateOf(false) }
@@ -482,6 +484,9 @@ fun PlaySection(
 
     fun onSquare(square: Int) {
         if (resultMessage != null || thinking) return
+        // Se resuelve contra la posición viva del tap: una clausura puede
+        // ejecutarse después de una jugada del bot o de un evento tardío.
+        val legalMoves = legalSnapshot.resolve(position)
         val piece = position.pieceAt(square)
         val side = position.isWhiteTurn()
         val sel = selected
@@ -531,7 +536,7 @@ fun PlaySection(
                         selectedIndex = -1,
                         onSelect = { choice ->
                             val code = options[choice].second
-                            val candidates = legalMoves
+                            val candidates = legalSnapshot.resolve(position)
                                 .filter { it.from == from && it.to == to && it.promotion != null }
                             // El núcleo guarda la promoción como 'Q/R/B/N' (mayúscula).
                             val move = candidates.firstOrNull { it.promotion?.lowercaseChar() == code }
