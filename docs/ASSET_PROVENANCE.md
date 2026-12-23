@@ -11,6 +11,7 @@ Registro de licencia por archivo. Regla del proyecto: solo **CC0 1.0** o
 | `imagenes_gatos_mascotas/*.jpeg` (WhatsApp) | 11 | **De terceros** (el autor confirmó que no son suyas) | `BLOCKED` · excluidas de Git y del APK |
 | `imagenes_gatos_mascotas/cc0/*.jpg` | 7 | **CC0 1.0 / Public Domain Mark** vía Openverse | `VERIFIED` |
 | `app/src/main/assets/sfx/*.wav` | 24 | **Propia** (síntesis procedural del autor, `own-work`) | `VERIFIED` |
+| `app/src/main/res/raw/mdv_boot_intro.mp4` | 1 | **Sin procedencia declarada** (recurso sin referencia en código; la pantalla de arranque es animación Compose) | `PENDING` · se reemplazará por un vídeo propio con procedencia/licencia declarada; no se borra mientras tanto |
 
 Registro máquina-legible: [`../ASSET_LICENSES.csv`](../ASSET_LICENSES.csv).
 
@@ -57,6 +58,7 @@ unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -i cats
 - Las 11 imágenes de WhatsApp son de terceros (confirmado 2026-12-20): no se
   empaquetan ni se commitean; quedan en disco solo hasta que el autor las archive
   o borre.
+- El MP4 `mdv_boot_intro.mp4` no tiene procedencia declarada ni uso en código. Decisión del Product Owner (2026-12-23): se conserva hasta sustituirlo por uno propio y limpio; entonces se actualiza este registro.
 - Los WAV de `assets/sfx` fueron `BLOCKED` hasta el 2026-12-22; se sustituyeron
   por un set propio sintetizado con `tools/generate_sfx.py` (sin samples de
   terceros). El catálogo está en `docs/sonido/CATALOGO.md` y los hashes en

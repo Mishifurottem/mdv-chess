@@ -36,7 +36,7 @@ Estados: **VERIFIED** · **IMPLEMENTED** · **PARTIAL** · **KNOWN ISSUE** · **
 | Puzzles Lichess CC0 empaquetados | VERIFIED | `app/src/main/assets/puzzles/lichess_puzzles.csv`: 140 filas de datos (+ cabecera). |
 | Paletas de tablero en código | VERIFIED | `app/src/main/java/mdv/chess/app/ui/chess/ChessModels.kt`: 20 entradas en `BoardPalettes`. |
 | Sets de piezas en código | VERIFIED | `ChessModels.kt`: 12 entradas en `PieceSets` (8 glifos + 4 sets por assets: sashite, livius, meridian, meridian_shaded). |
-| Licencias de piezas en fuente | VERIFIED | `app/src/main/assets/pieces/_licenses/` contiene licencias para sashite (CC0 1.0), livius, meridian, meridian_shaded (dominio público/CC0 dedication). |
+| Licencias de piezas en fuente | VERIFIED | `app/src/main/assets/pieces/licenses/` contiene licencias para sashite (CC0 1.0), livius, meridian, meridian_shaded (dominio público/CC0 dedication). Se renombró desde `_licenses/` para que AGP no la excluya del APK. |
 
 ## Verificado históricamente (0.3.0-alpha, evidencia previa)
 
@@ -56,7 +56,7 @@ Estas comprobaciones provienen de la validación registrada para `0.3.0-alpha` (
 | Onboarding de primera ejecución | IMPLEMENTED | Flujo en código (`OnboardingFlow.kt`, `AppPrefs`); falta validación visual/manual completa en dispositivo. |
 | Boot de arranque en frío | IMPLEMENTED | `BootScreen.kt`/`MainActivity.kt`; falta validación manual completa (sonido, timing, transición) en dispositivo. |
 | Temas globales/personalización | IMPLEMENTED | `GlobalTheme.kt`, `SettingsDialog.kt`; falta revisión visual completa. |
-| Nuevos sets de piezas por assets | IMPLEMENTED | Assets/licencias en fuente; falta confirmar render/selección completa en dispositivo y empaquetado de licencias `_licenses` en APK (no observadas en APK v12-beta). |
+| Nuevos sets de piezas por assets | IMPLEMENTED | Assets/licencias en fuente (`assets/pieces/licenses/`, empaquetadas en el APK release verificado el 2026-12-23); falta confirmar render/selección completa en dispositivo. |
 | Reloj personalizado (minutos + incremento) | IMPLEMENTED | Compila/tests pasan; pendiente prueba manual en dispositivo. |
 | Selector de dificultad 1–13 | IMPLEMENTED | Compila/tests pasan; pendiente prueba manual en dispositivo. |
 | Flujo de puzzles recomendados | IMPLEMENTED | Lógica con tests; pendiente revisión manual en dispositivo. |
@@ -69,7 +69,7 @@ Estas comprobaciones provienen de la validación registrada para `0.3.0-alpha` (
 | Revisión visual de la interfaz | PARTIAL | No revisada píxel a píxel. |
 | Fuerza del bot | PARTIAL | Elo no calibrado; niveles limitan profundidad/tiempo. |
 | Análisis MultiPV | PARTIAL | Implementado; sin verificación exhaustiva. |
-| Atribuciones/licencias en APK para nuevos assets | PARTIAL | `assets/licenses/` incluye OFL para fuentes nuevas; `assets/legal/THIRD_PARTY_NOTICES.md` y `third_party/` no cubren todas las fuentes/piezas nuevas; licencias `_licenses` de piezas no aparecen en APK v12-beta. |
+| Atribuciones/licencias en APK para nuevos assets | PARTIAL | `assets/licenses/` incluye OFL para fuentes y `assets/pieces/licenses/` para piezas (verificado en el APK release del 2026-12-23); `third_party/` solo cubre Inter y JetBrains Mono. Falta revisión legal externa. |
 
 ## Problemas conocidos
 

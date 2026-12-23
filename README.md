@@ -122,7 +122,8 @@ conexión. No declara el permiso `INTERNET`.
 
 | Versión | APK | Descripción |
 |---|---|---|
-| **v12-beta** (más nueva) | `MDV-Chess-v12-beta.apk` | Pre-release en prueba. Últimos cambios. |
+| **mdv_chess_v16 gamma** (en preparación) | — | `versionCode 16`; sustituye a v12-beta. Aún sin APK publicado. |
+| **v12-beta** (última publicada) | `MDV-Chess-v12-beta.apk` | Pre-release en prueba. Últimos cambios. |
 | anteriores | ver [Releases](https://github.com/Mishifurottem/mdv-chess/releases) | Versiones previas; solo la última recibe parches. |
 
 Los números `vN` son el `versionCode` del APK. Los arreglos se acumulan solo en la
@@ -157,7 +158,8 @@ Si la verificación falla, no instales el archivo.
 
 ## Sobre el desarrollador
 
-Proyecto independiente de **MDVchess / Osis**: una sola persona, sin
+Proyecto independiente de **MDVchess / Osis**, mantenido por **mishifu**
+([@Mishifurottem](https://github.com/Mishifurottem)): una sola persona, sin
 empresa ni equipo, con filosofía *Privacy First*. Identidad, filosofía y forma
 de contacto completas en [docs/ABOUT.md](docs/ABOUT.md).
 

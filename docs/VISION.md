@@ -70,7 +70,7 @@ IzzyOnDroid y GitHub Releases son el camino posible mientras tanto.
 
 ### Horizonte 1 · 0–3 meses: credibilidad y base
 
-1. Cerrar la validación manual de v12-beta en el Z2464N.
+1. Cerrar la validación manual de `mdv_chess_v16 gamma` en el Z2464N.
 2. Extraer strings de UI a `strings.xml` y publicar **inglés + español**
    (mayor multiplicador de alcance; F-Droid es mayoritariamente no hispanohablante).
 3. Release firmada desde CI con verificación de checksum y SBOM adjunto
@@ -126,6 +126,6 @@ IzzyOnDroid y GitHub Releases son el camino posible mientras tanto.
 
 ## 9. Siguiente acción inmediata
 
-Validar v12-beta en el dispositivo, extraer strings para inglés y preparar la
+Validar `mdv_chess_v16 gamma` en el dispositivo, extraer strings para inglés y preparar la
 release firmada en CI. Todo lo demás tiene menos valor hasta que exista una
 versión instalable y verificable que los usuarios puedan usar sin fricción.

@@ -11,7 +11,7 @@ estrategia completa en [docs/VISION.md](docs/VISION.md).
 
 | Objetivo | Estado |
 |---|---|
-| Verificar en dispositivo la v12-beta (onboarding, boot, temas globales, sets de piezas, Entrenar) | IN PROGRESS (build/tests locales verificados; validación manual pendiente) |
+| Verificar en dispositivo la mdv_chess_v16 gamma (onboarding, boot, temas globales, sets de piezas, Entrenar) | IN PROGRESS (build/tests locales verificados; validación manual pendiente) |
 | Verificar en dispositivo reloj personalizado, 13 niveles y flujo de puzzles recomendados | IN PROGRESS (lógica/tests verificados; validación manual pendiente) |
 | Ejercitar la promoción en el dispositivo | PLANNED |
 | Revisión visual de la interfaz | PLANNED |

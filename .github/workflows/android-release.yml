@@ -2,7 +2,7 @@ name: Android Release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*", "mdv_chess_*"]
 
 permissions:
   contents: write
@@ -26,9 +26,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Check tag matches appVersionName
+        # git no permite espacios en un tag: se comparan normalizados a guiones.
+        # versionName "mdv_chess_v16 gamma" -> tag "mdv_chess_v16-gamma".
         run: |
-          if ! grep -q "appVersionName = \"${GITHUB_REF_NAME}\"" app/build.gradle.kts; then
-            echo "El tag ${GITHUB_REF_NAME} no coincide con appVersionName en app/build.gradle.kts" >&2
+          VERSION_NAME=$(sed -n 's/^val appVersionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          TAG_VERSION="${VERSION_NAME// /-}"
+          if [ "${GITHUB_REF_NAME}" != "${TAG_VERSION}" ]; then
+            echo "El tag ${GITHUB_REF_NAME} no coincide con '${TAG_VERSION}' (appVersionName: '${VERSION_NAME}')" >&2
             exit 1
           fi
 

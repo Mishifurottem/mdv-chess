@@ -3,6 +3,7 @@
 Leyenda: `PLANNED` · `IMPLEMENTED` · `VERIFIED` · `PARTIAL` · `BLOCKED` · `DEPRECATED`.
 
 **Última actualización:** 2026-12-20 · rama `feat/ecosystem-v4`
+**Versión de producto en preparación:** `mdv_chess_v16 gamma` (`versionCode 16`), sustituye a `v12-beta`.
 
 ## Sprints
 
@@ -31,7 +32,7 @@ Leyenda: `PLANNED` · `IMPLEMENTED` · `VERIFIED` · `PARTIAL` · `BLOCKED` · `
 | HYB-02 | Cancelación real Kotlin/nativa | PARTIAL | Token + generación + deadline + 2 hilos dedicados y degradación probada; Rusha no es interrumpible dentro de su búsqueda |
 | HYB-03 | Árbitro táctico no circular | VERIFIED | Prioridad lexicográfica, WDL normalizado, mate dominante y evitación de mate en 1 probadas; calibración pendiente (`DEFAULT_TUNABLE`) |
 | PRIV-01 | Permisos/backup/16 KB sobre binario final | PARTIAL | APK actual sin `INTERNET` y `allowBackup=false`; 16 KB verificado en `.so` de AndroidX; AAB no existe |
-| PRIV-02 | Licencia verificable por recurso | PARTIAL | 7 gatos CC0/PDM registrados; WhatsApp y WAV `BLOCKED` |
+| PRIV-02 | Licencia verificable por recurso | PARTIAL | 7 gatos CC0/PDM registrados; WhatsApp `BLOCKED`; WAV propios verificados; MP4 de arranque pendiente de reemplazo |
 | DB-01 | Aislamiento CORE/CHARACTERS | PARTIAL | Una BD Room con separación lógica; CORE solo se lee por `CoreReadOnlyPort` (lista blanca verificada en `DatabaseIsolationTest`) y la escritura vive en `CoreImportDao`/`BackupRestoreDao` (sin update/delete fuera de la restauración). Falta conectar la UI |
 | DB-02 | Exclusión de sondas | VERIFIED | Esquema con `is_probe`, `has_probe` y `probe_triggered_at_ply`; las consultas base excluyen `is_probe = 1` y las de sonda son explícitas; reglas `ProbePolicy` y exclusión en BD real probadas |
 | DB-03 | Importación SAF transaccional | VERIFIED | ZIP+JSON con checksums; límites anti zip-bomb/zip-slip; versión de esquema (igual/menor/mayor); restauración en una transacción con rollback; modos completo/selectivo; `SafBackupServiceTest`, `BackupArchiveTest`, `BackupCodecTest` |

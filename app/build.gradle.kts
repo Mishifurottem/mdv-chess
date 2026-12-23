@@ -12,8 +12,8 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-val appVersionCode = 12
-val appVersionName = "v12-beta"
+val appVersionCode = 16
+val appVersionName = "mdv_chess_v16 gamma"
 
 // Firma de release opcional por variables de entorno (el keystore nunca se commitea).
 // Ver docs/BUILD.md → "Firma de release".

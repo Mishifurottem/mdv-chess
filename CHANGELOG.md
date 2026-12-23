@@ -3,7 +3,9 @@
 Todos los cambios notables de ZYVRAX. Formato basado en
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
-## [Unreleased]
+## [mdv_chess_v16 gamma] - En preparación
+
+`versionCode 16`, `versionName "mdv_chess_v16 gamma"` (sustituye a `v12-beta`).
 
 ### Added
 
@@ -69,6 +71,14 @@ Todos los cambios notables de ZYVRAX. Formato basado en
 
 - Sin permiso `INTERNET` (verificado en el APK); sin tráfico en claro.
 - Sin SDK de telemetría, analítica ni publicidad en el grafo resuelto.
+
+### Release (2026-12-23)
+
+- Versión de producto renombrada a **mdv_chess_v16 gamma** (`versionCode 16`), sustituye a `v12-beta`.
+- Endurecimiento de publicación: `.gitignore` cubre notas personales, mascotas sin procedencia y `dist/`; serial de dispositivo y ruta local enmascarados en la documentación.
+- Licencias de piezas movidas a `assets/pieces/licenses/` para que AGP no las excluya del APK (ignoraba los directorios `_*`).
+- Dependencias actualizadas una a una con build + suite en verde: Robolectric 4.18.1, androidx.test 1.7.0/1.3.0 y AppCompat 1.8.0.
+- Checksum SHA-256 fijado para la distribución del wrapper de Gradle.
 
 ## [v12-beta] - 2026-12-16
 

@@ -1,6 +1,6 @@
 # Privacidad
 
-Política técnica de privacidad de MDVchess (`mdv.chess.app`, `v12-beta`).
+Política técnica de privacidad de MDVchess (`mdv.chess.app`); aplica a `v12-beta` y a la versión en preparación `mdv_chess_v16 gamma`.
 Cada afirmación se verifica en el código y en el APK compilado; lo no
 comprobable se marca como **UNKNOWN**.
 

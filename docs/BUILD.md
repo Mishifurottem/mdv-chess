@@ -72,8 +72,8 @@ de entorno:
 Sin esas variables, `:app:assembleRelease` produce
 `app-release-unsigned.apk`; con ellas, `app-release.apk` firmado.
 
-En CI (`.github/workflows/android-release.yml`, al empujar un tag `v*`) se usan
-estos secretos del repositorio:
+En CI (`.github/workflows/android-release.yml`, al empujar un tag `v*` o
+`mdv_chess_*`) se usan estos secretos del repositorio:
 
 | Secreto | Contenido |
 |---|---|
@@ -82,9 +82,10 @@ estos secretos del repositorio:
 | `MDV_KEY_ALIAS` | Alias de la clave |
 | `MDV_KEY_PASSWORD` | Contraseña de la clave |
 
-El tag debe coincidir con `appVersionName` (`app/build.gradle.kts`). El workflow
-firma, verifica el APK, genera el `.sha256` y sube APK + checksum + SBOM a la
-release.
+El tag debe coincidir con `appVersionName` (`app/build.gradle.kts`) una vez
+normalizado: git no admite espacios en un tag, así que `mdv_chess_v16 gamma`
+corresponde al tag `mdv_chess_v16-gamma`. El workflow firma, verifica el APK,
+genera el `.sha256` y sube APK + checksum + SBOM a la release.
 
 ## R8 / minificación
 
@@ -142,7 +143,7 @@ apksigner verify --print-certs app-debug.apk
 Para una release descargada, verifica el hash con el `.sha256` publicado:
 
 ```sh
-sha256sum -c MDV-Chess-v12-beta.apk.sha256
+sha256sum -c MDV-Chess-<versión>.apk.sha256
 ```
 
 ## SBOM (CycloneDX)
