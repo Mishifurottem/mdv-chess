@@ -63,6 +63,7 @@ import mdv.chess.app.ui.components.MdvButtonVariant
 import mdv.chess.app.ui.components.MdvDialog
 import mdv.chess.app.ui.components.MdvListRow
 import mdv.chess.app.ui.components.MdvToggleRow
+import mdv.chess.app.ui.components.Memorial
 import mdv.chess.app.ui.components.Mono
 import mdv.chess.app.ui.components.PillSelector
 import mdv.chess.app.ui.components.PrimaryThemeSelector
@@ -405,6 +406,35 @@ fun SettingsDialog(
                         color = cs.onSurfaceVariant,
                     )
                 }
+
+                SettingGroup("Créditos y memoria") {
+                    CreditLine("Desarrollo", "mishifu")
+                    CreditLine("Estudio", "Osis")
+                    CreditLine("Motores", "MDV Engine y Rusha")
+                    CreditLine("Arte felino", "Retratos vectoriales propios de «La camada»")
+                    CreditLine("Fuentes y piezas", "Licencias declaradas en el repositorio")
+                    if (Memorial.entries.isNotEmpty()) {
+                        Text(
+                            "En memoria",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = cs.onSurfaceVariant,
+                        )
+                        Memorial.entries.forEach { entry ->
+                            Column(Modifier.padding(vertical = 2.dp)) {
+                                Text(
+                                    entry.name,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = cs.onSurface,
+                                )
+                                Text(
+                                    entry.dedication,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = cs.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
         }
     }
 
@@ -461,6 +491,26 @@ private fun Collapsible(title: String, initiallyOpen: Boolean = false, content: 
         AnimatedVisibility(visible = open) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
         }
+    }
+}
+
+@Composable
+private fun CreditLine(label: String, value: String) {
+    val cs = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = cs.onSurfaceVariant,
+            modifier = Modifier.weight(0.38f),
+        )
+        Text(
+            value,
+            style = MaterialTheme.typography.bodySmall,
+            color = cs.onSurface,
+            textAlign = androidx.compose.ui.text.style.TextAlign.End,
+            modifier = Modifier.weight(0.62f),
+        )
     }
 }
 
