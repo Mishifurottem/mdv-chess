@@ -42,7 +42,7 @@ Todos los cambios notables de ZYVRAX. Formato basado en
 ### Changed
 
 - Marca visible renombrada a **ZYVRAX** (estudio: **Osis**): nombre de la app, textos de interfaz, metadatos PGN y documentación. Se mantienen el package `mdv.chess.app`, el `applicationId`, el repositorio y los nombres de los motores (MDV Engine, Rusha).
-- Navegación principal convertida en **cinta panorámica infinita** a pantalla completa, con deslizamiento suave y asentado, indicador de puntos por apartado (tocable para saltar) y sin efecto de escala/desvanecido: solo el movimiento de la cinta. Se retira el selector de pastillas y el módulo Gatos del recorrido (el Laboratorio sigue oculto).
+- Navegación principal convertida en **cinta panorámica infinita** a pantalla completa, con desplazamiento libre (sin snap por sección), indicador de puntos por apartado (tocable para saltar) y sin efecto de escala/desvanecido: solo el movimiento de la cinta. Se retira el selector de pastillas y el módulo Gatos del recorrido (el Laboratorio sigue oculto).
 - Los tableros consumen el arrastre horizontal para que la cinta no se mueva al tocar el tablero.
 - El Laboratorio de posiciones se oculta temporalmente (`UiFeatures.LABORATORY_ENABLED = false`) mientras se corrigen los errores detectados; su código y tests permanecen.
 
