@@ -44,6 +44,10 @@ enum class Sfx(val file: String, val volume: Float) {
     CAT_BLIP_TURBO("sfx/cat_blip_turbo.wav", 0.35f),
     CAT_BLIP_SARDINA("sfx/cat_blip_sardina.wav", 0.35f),
     CAT_BLIP_MOPA("sfx/cat_blip_mopa.wav", 0.35f),
+    CAT_HAPPY("sfx/cat_happy.wav", 0.40f),
+    CAT_SAD("sfx/cat_sad.wav", 0.35f),
+    CAT_THINKING("sfx/cat_thinking.wav", 0.30f),
+    CAT_EXCITED("sfx/cat_excited.wav", 0.40f),
 }
 
 class MdvSounds(context: Context, private val enabled: () -> Boolean) {
@@ -118,6 +122,15 @@ class MdvSounds(context: Context, private val enabled: () -> Boolean) {
         }
         play(sfx, rate = Random.nextDouble(0.95, 1.05).toFloat())
     }
+
+    /** Blip de emoción positiva (captura buena, jaque, etc.). */
+    fun catHappy() = play(Sfx.CAT_HAPPY, rate = Random.nextDouble(0.95, 1.05).toFloat())
+    /** Blip de emoción negativa (error, derrota). */
+    fun catSad() = play(Sfx.CAT_SAD, rate = Random.nextDouble(0.95, 1.05).toFloat())
+    /** Blip de pensamiento (idle, long_think). */
+    fun catThinking() = play(Sfx.CAT_THINKING, rate = Random.nextDouble(0.97, 1.03).toFloat())
+    /** Blip de emoción de emoción (victoria, comeback). */
+    fun catExcited() = play(Sfx.CAT_EXCITED, rate = Random.nextDouble(0.95, 1.05).toFloat())
 
     fun release() {
         runCatching { pool.release() }

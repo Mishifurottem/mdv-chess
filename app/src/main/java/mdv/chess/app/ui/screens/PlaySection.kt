@@ -89,6 +89,7 @@ import mdv.chess.app.ui.chess.snapshotLegalMoves
 import mdv.chess.app.ui.rememberHaptics
 import mdv.chess.app.ui.rememberMdvSounds
 import mdv.chess.app.ui.components.ChessBoard
+import mdv.chess.app.ui.components.TypewriterText
 import mdv.chess.app.ui.components.MdvButton
 import mdv.chess.app.ui.components.MdvButtonSize
 import mdv.chess.app.ui.components.MdvButtonVariant
@@ -444,6 +445,23 @@ fun PlaySection(
                 }
             }
         }
+    }
+
+    // Detección de inactividad del jugador: dispara IDLE y LONG_THINK.
+    LaunchedEffect(position, started, twoPlayers, resultMessage) {
+        if (!started || twoPlayers || resultMessage != null) return@LaunchedEffect
+        val botWhite = !playerWhite
+        if (position.isWhiteTurn() == botWhite) return@LaunchedEffect
+        // Es turno del humano: esperar y disparar reacciones de inactividad.
+        delay(8_000)
+        if (resultMessage != null) return@LaunchedEffect
+        val emotion = withContext(Dispatchers.IO) { catRepository.emotion(rival.id) }
+        val idleReaction = reactionDirector.reaction(CatMatchEvent.IDLE, emotion, rival.id, System.currentTimeMillis())
+        if (idleReaction != null) currentReaction = idleReaction
+        delay(12_000)
+        if (resultMessage != null) return@LaunchedEffect
+        val longThinkReaction = reactionDirector.reaction(CatMatchEvent.LONG_THINK, emotion, rival.id, System.currentTimeMillis())
+        if (longThinkReaction != null) currentReaction = longThinkReaction
     }
 
     // Turno del bot: el gato rival modula la búsqueda y la auditoría corre en vivo.
@@ -833,8 +851,10 @@ fun PlaySection(
                     Mono(it, size = 10.sp, color = cs.tertiary)
                 }
                 currentReaction?.let { reaction ->
-                    Text(
-                        reaction.line,
+                    TypewriterText(
+                        text = reaction.line,
+                        catId = rival.id,
+                        sounds = sounds,
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.primary,
                         modifier = Modifier.padding(top = 2.dp),
