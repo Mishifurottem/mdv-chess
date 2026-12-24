@@ -89,6 +89,7 @@ import mdv.chess.app.ui.rememberHaptics
 import mdv.chess.app.ui.rememberMdvSounds
 import mdv.chess.app.ui.components.ChessBoard
 import mdv.chess.app.ui.components.TypewriterText
+import mdv.chess.app.ui.components.CatSpeechBubble
 import mdv.chess.app.ui.components.MdvButton
 import mdv.chess.app.ui.components.MdvButtonSize
 import mdv.chess.app.ui.components.MdvButtonVariant
@@ -867,14 +868,14 @@ fun PlaySection(
                 auditNote?.let {
                     Mono(it, size = 10.sp, color = cs.tertiary)
                 }
-                currentReaction?.let { reaction ->
-                    TypewriterText(
-                        text = reaction.line,
+                // Burbuja verde del gato rival (aparece a un lado, temporal).
+                if (!twoPlayers) {
+                    CatSpeechBubble(
+                        reaction = currentReaction,
                         catId = rival.id,
                         sounds = sounds,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = cs.primary,
-                        modifier = Modifier.padding(top = 2.dp),
+                        catName = rival.name,
+                        modifier = Modifier.padding(top = 4.dp),
                     )
                 }
             }

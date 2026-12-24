@@ -5,6 +5,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +14,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,20 +32,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import mdv.chess.app.data.characters.CatReaction
 import mdv.chess.app.ui.MdvSounds
 
 /**
- * Burbuja de diálogo del gato rival (estilo Undertale) para el panel superior
- * del tablero. Muestra el retrato del gato + texto con efecto typewriter y blip.
+ * Mini burbuja verde de diálogo del gato rival. Aparece a un lado del gato
+ * (no superpuesta al tablero) y se oculta automáticamente tras unos segundos.
  *
- * @param reaction Reacción actual (null = no mostrar).
- * @param catId ID del gato rival.
- * @param sounds Sonidos de la app.
- * @param catName Nombre visible del gato.
- * @param catSpecialty Especialidad del gato.
+ * Estilo 8-bit: fondo verde, texto blanco, blip por carácter.
  */
 @Composable
 fun CatSpeechBubble(
@@ -52,7 +48,6 @@ fun CatSpeechBubble(
     catId: String,
     sounds: MdvSounds,
     catName: String,
-    catSpecialty: String,
     modifier: Modifier = Modifier,
 ) {
     var visible by remember { mutableStateOf(false) }
@@ -60,55 +55,55 @@ fun CatSpeechBubble(
     LaunchedEffect(reaction) {
         if (reaction != null) {
             visible = true
+            delay(4000)
+            visible = false
         } else {
-            // Ocultar después de un tiempo si no hay nueva reacción
-            delay(5000)
             visible = false
         }
     }
 
     AnimatedVisibility(
         visible = visible && reaction != null,
-        enter = fadeIn() + scaleIn(initialScale = 0.8f),
-        exit = fadeOut() + scaleOut(targetScale = 0.8f),
+        enter = fadeIn() + slideInHorizontally(initialOffsetX = { it / 2 }) + scaleIn(initialScale = 0.7f),
+        exit = fadeOut() + slideOutHorizontally(targetOffsetX = { it / 2 }) + scaleOut(targetScale = 0.7f),
         modifier = modifier,
     ) {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         reaction?.let { r ->
-            Row(
+            Box(
                 modifier = Modifier
-                    .padding(horizontal = 12.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color(0xFF4CAF50).copy(alpha = 0.85f))
-                    .border(1.dp, Color(0xFF2E7D32).copy(alpha = 0.6f), RoundedCornerShape(20.dp))
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color(0xFF4CAF50).copy(alpha = 0.9f))
+                    .border(1.dp, Color(0xFF2E7D32).copy(alpha = 0.7f), RoundedCornerShape(16.dp))
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
             ) {
-                // Retrato del gato (inicial centrada)
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFF2E7D32)),
-                    contentAlignment = Alignment.Center,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text(
-                        catName.take(1).uppercase(),
-                        style = MaterialTheme.typography.labelMedium,
+                    // Mini retrato del gato
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(Color(0xFF2E7D32)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            catName.take(1).uppercase(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White,
+                        )
+                    }
+                    TypewriterText(
+                        text = r.line,
+                        catId = catId,
+                        sounds = sounds,
+                        style = MaterialTheme.typography.labelSmall,
                         color = Color.White,
+                        charDelayMs = 30,
                     )
                 }
-                TypewriterText(
-                    text = r.line,
-                    catId = catId,
-                    sounds = sounds,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.White,
-                    charDelayMs = 30,
-                )
             }
         }
-        }  // close Box
-    }  // close AnimatedVisibility
-}  // close function
+    }
+}
