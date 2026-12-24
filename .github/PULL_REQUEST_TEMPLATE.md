@@ -1,14 +1,19 @@
-## Qué cambia
+## Descripción
+Qué cambia este PR y por qué.
 
-Descripción breve del cambio.
+## Tipo de cambio
+- [ ] Bug fix
+- [ ] Nueva funcionalidad
+- [ ] Refactor
+- [ ] Documentación
+- [ ] Otro (especificar):
 
-## Motivación
+## Checklist
+- [ ] `./gradlew :app:assembleDebug :app:testDebugUnitTest` en verde
+- [ ] `PrivacyManifestTest` en verde
+- [ ] Sin secretos, keystores ni APKs commiteados
+- [ ] Commit messages en español con prefijo (feat/fix/docs/test/chore)
+- [ ] Sin datos personales expuestos
 
-Issue relacionado (si existe): #
-
-## Comprobaciones
-
-- [ ] `./gradlew :app:testDebugUnitTest` pasa
-- [ ] No incluyo keystores, contraseñas, APKs ni datos personales
-- [ ] Añadí/actualicé pruebas si cambió la lógica
-- [ ] Actualicé la documentación afectada
+## Capturas (si aplica)
+Antes/después.

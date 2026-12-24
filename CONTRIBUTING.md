@@ -1,67 +1,56 @@
-# Contribuir
+# Contribuir a MDV Chess
 
-Gracias por querer ayudar con ZYVRAX. El proyecto lo mantiene una sola persona,
-ZYVRAX (Osis), y las colaboraciones son voluntarias y bienvenidas.
+¡Gracias por tu interés! MDV Chess es un proyecto local-first, offline y privacy-first. Antes de contribuir, lee este documento.
 
-## Reportar un error
+## Requisitos
 
-Abre un [Issue](https://github.com/Mishifurottem/mdv-chess/issues) con la plantilla
-de error e incluye:
+- JDK 17–21 (probado con 21)
+- Android SDK (compileSdk 36, targetSdk 36)
+- Gradle 8.11.1 (wrapper incluido)
 
-- Versión de la app (`Ajustes → Acerca de` o el nombre del APK, p. ej. `v9`).
-- Modelo de dispositivo y versión de Android.
-- Pasos para reproducirlo.
-- Qué esperabas y qué ocurrió.
-- Log o captura si es posible.
+Consulta `docs/BUILD.md` para instrucciones detalladas.
 
-## Proponer una funcionalidad
+## Flujo de trabajo
 
-Abre un Issue describiendo:
-
-- El problema que resuelve.
-- Cómo te imaginas la solución.
-- Alternativas consideradas.
-
-Ten en cuenta la filosofía del proyecto (ver [docs/ABOUT.md](docs/ABOUT.md)):
-funcionamiento local, sin cuentas y sin servicios remotos.
-
-## Enviar sugerencias
-
-Los comentarios cortos también son bienvenidos en Issues. Las críticas
-constructivas ayudan a mejorar.
-
-## Pull requests
-
-1. Haz un fork y crea una rama descriptiva.
-2. Mantén el cambio enfocado (un tema por PR).
-3. Ejecuta las pruebas:
+1. **Fork** del repositorio y crea una rama desde `feat/ecosystem-v4` (o la rama activa).
+2. **Un commit por unidad de trabajo**, mensaje en español con prefijo: `feat|fix|docs|test|chore`.
+3. **Ejecuta Gradle de una tarea a la vez** (máquina con 7.5 GB RAM):
    ```sh
-   ./gradlew :app:testDebugUnitTest
+   JAVA_HOME=~/.jdks/jdk-21.0.13.1+2 ./gradlew :app:assembleDebug :app:testDebugUnitTest
    ```
-4. Añade pruebas cuando cambies lógica.
-5. No incluyas keystores, contraseñas, APKs ni datos personales.
-6. Describe el cambio y su motivación en el PR.
+4. **Abre un PR** contra la rama activa. El CI ejecutará los tests automáticamente.
 
-Revisaré los PRs cuando pueda; la respuesta puede tardar.
+## Reglas del proyecto
 
-## Licencias
+- **No tocar** el package `mdv.chess.app`, `applicationId` ni URLs de GitHub.
+- **No commitear** secretos, keystores, `local.properties`, APKs ni imágenes sin licencia.
+- **No inventar** nombres de personas para la sección "En memoria".
+- **No añadir** dependencias de red, analítica ni telemetría.
+- **Un commit por unidad de trabajo** — no agrupar cambios no relacionados.
+- **Verificar con tests** antes de dar algo por terminado.
 
-ZYVRAX se distribuye bajo **Apache-2.0** ([LICENSE](LICENSE)). Al contribuir,
-aceptas que tu aporte se distribuya bajo la misma licencia. Si añades código o
-recursos de terceros, indica su licencia y actualiza
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) si corresponde.
+## Estilo de código
 
-## Compilar (desarrollo)
+- Kotlin + Jetpack Compose.
+- Seguir los patrones existentes (Mdv primitives, tokens de tema).
+- Animaciones: leer `docs/rework/MOTION.md` antes de tocar movimiento.
+- Motor de ajedrez: usar el skill `engine-dev` y medir con perft/bench.
 
-Requisitos: JDK 17+, Android SDK 36 y una conexión de red solo para descargar dependencias de Gradle la primera vez.
+## Tests
 
-```sh
-./gradlew :app:assembleDebug        # APK de depuración
-./gradlew :app:testDebugUnitTest    # pruebas unitarias
-```
+- Tests unitarios en `app/src/test/`.
+- Tests instrumentados en `app/src/androidTest/`.
+- Cobertura con Kover: `./gradlew :app:koverHtmlReportDebug`.
+- PrivacyManifestTest debe estar en verde (sin INTERNET, sin telemetría).
 
-La app resultante está en `app/build/outputs/apk/debug/app-debug.apk`.
+## Reportar bugs
 
-## Código de conducta
+Usa la plantilla de issue "Bug report". Incluye:
+- Versión de la app (nombre + versionCode).
+- Dispositivo y versión de Android.
+- Pasos para reproducir.
+- Comportamiento esperado vs observado.
 
-Sé respetuoso. Los Issues y PRs ofensivos, spam o con acoso se cerrarán.
+## Licencia
+
+Al contribuir, aceptas que tu código se licencie bajo Apache-2.0.

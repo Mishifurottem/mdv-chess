@@ -1,21 +1,19 @@
 ---
-name: Propuesta de mejora
-about: Idea o funcionalidad para ZYVRAX
-title: "[feature] "
+name: Feature request
+about: Sugerir una idea o mejora
+title: "[FEATURE] "
 labels: enhancement
+assignees: ''
 ---
 
-## Problema
+## Problema o necesidad
+¿Qué problema resuelve esta idea?
 
-Qué necesidad o problema motiva la propuesta.
+## Solución propuesta
+Describe la solución que te gustaría.
 
-## Propuesta
+## Alternativas consideradas
+Otras soluciones que consideraste.
 
-Cómo te imaginas la solución.
-
-## Alternativas
-
-Otras ideas que hayas considerado.
-
-> ZYVRAX funciona de forma local y sin cuentas; las propuestas que requieran
-> servidores o recopilar datos encajan mal con la filosofía del proyecto.
+## Contexto adicional
+Capturas, referencias, etc.

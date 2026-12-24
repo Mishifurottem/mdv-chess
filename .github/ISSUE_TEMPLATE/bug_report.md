@@ -1,26 +1,33 @@
 ---
-name: Reporte de error
-about: Algo no funciona como debería
-title: "[bug] "
+name: Bug report
+about: Reportar un error
+title: "[BUG] "
 labels: bug
+assignees: ''
 ---
 
 ## Descripción
+Descripción clara del error.
 
-Qué ocurrió y qué esperabas que ocurriera.
+## Versión
+- App: MDVchess
+- versionCode: 
+- Dispositivo: 
+- Android: 
 
 ## Pasos para reproducir
+1. 
+2. 
+3. 
 
-1.
-2.
-3.
+## Comportamiento esperado
+Qué debería pasar.
 
-## Entorno
+## Comportamiento observado
+Qué pasa en realidad.
 
-- Versión de la app (p. ej. v9 o `0.3.0-alpha`):
-- Dispositivo y versión de Android:
-- Instalada desde (release / build propia):
+## Capturas
+Si aplica, añade capturas.
 
-## Evidencia
-
-Log, captura o vídeo si es posible.
+## Información adicional
+Contexto adicional.
