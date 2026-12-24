@@ -281,7 +281,7 @@ fun PlaySection(
                 else -> null
             }
             if (event != null) {
-                val reaction = reactionDirector.reaction(event, catRepository.emotion(rival.id), nowMs)
+                val reaction = reactionDirector.reaction(event, catRepository.emotion(rival.id), rival.id, nowMs)
                 if (reaction != null) currentReaction = reaction
             }
         }
@@ -298,7 +298,7 @@ fun PlaySection(
                     MoveGeneratorKt.isCheckmate(next) -> if (next.isWhiteTurn() == playerWhite) CatMatchEvent.LOSS else CatMatchEvent.WIN
                     else -> CatMatchEvent.DRAW
                 }
-                val reaction = reactionDirector.reaction(endEvent, catRepository.emotion(rival.id), nowMs)
+                val reaction = reactionDirector.reaction(endEvent, catRepository.emotion(rival.id), rival.id, nowMs)
                 if (reaction != null) currentReaction = reaction
             }
             finish(status, token, isMate = MoveGeneratorKt.isCheckmate(next))
@@ -381,8 +381,14 @@ fun PlaySection(
             rival = CatRoster.byId(prefs.selectedRivalId ?: CatIntroDirector.featured(stats.gamesPlayed, playerSnapshot()).id) ?: CatIntroDirector.featured(stats.gamesPlayed, playerSnapshot())
             auditNote = null
             currentReaction = null
-            // No resetear selectedRivalId: se conserva la elección del usuario.
             reactionDirector.reset()
+            // Reacción de inicio de partida.
+            scope.launch {
+                val emotion = withContext(Dispatchers.IO) { catRepository.emotion(rival.id) }
+                val reaction = reactionDirector.reaction(CatMatchEvent.START, emotion, rival.id, System.currentTimeMillis())
+                if (reaction != null) currentReaction = reaction
+            }
+            // No resetear selectedRivalId: se conserva la elección del usuario.
             abandonSaved = false
             scope.launch(Dispatchers.IO) {
                 runCatching { catRepository.ensureRoster(listOf(rival)) }
