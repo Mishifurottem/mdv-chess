@@ -11,7 +11,7 @@ Registro de licencia por archivo. Regla del proyecto: solo **CC0 1.0** o
 | `imagenes_gatos_mascotas/*.jpeg` (WhatsApp) | 11 | **De terceros** (el autor confirmó que no son suyas) | `BLOCKED` · excluidas de Git y del APK |
 | `imagenes_gatos_mascotas/cc0/*.jpg` | 7 | **CC0 1.0 / Public Domain Mark** vía Openverse | `VERIFIED` |
 | `app/src/main/assets/sfx/*.wav` | 24 | **Propia** (síntesis procedural del autor, `own-work`) | `VERIFIED` |
-| `app/src/main/res/raw/mdv_boot_intro.mp4` | 1 | **Sin procedencia declarada** (recurso sin referencia en código; la pantalla de arranque es animación Compose) | `REPLACED` · el arranque ahora es procedural (Compose + boot_chime.wav 8-bit). El MP4 queda sin referencia en código y se puede retirar en la próxima limpieza |
+| `app/src/main/res/raw/mdv_boot_intro.mp4` | 0 | **Eliminado** (sin procedencia declarada) | `REMOVED` · el arranque es procedural (Compose + boot_chime.wav 8-bit, VERIFIED). Eliminado del repo y del APK |
 | `app/src/main/assets/sfx/boot_chime.wav` | 1 | **Propia** (síntesis procedural 8-bit, trabajo propio) | `VERIFIED` · sonido de arranque lineal y suave (arpegio C-E-G-C, volumen bajo) |
 
 Registro máquina-legible: [`../ASSET_LICENSES.csv`](../ASSET_LICENSES.csv).
