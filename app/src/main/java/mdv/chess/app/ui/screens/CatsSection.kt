@@ -45,6 +45,7 @@ import mdv.chess.app.data.characters.CatProfile
 import mdv.chess.app.data.characters.CatRival
 import mdv.chess.app.data.characters.CatRoster
 import mdv.chess.app.data.characters.CatStateRepository
+import mdv.chess.app.data.characters.reactionFor
 import mdv.chess.app.data.characters.EmotionEngine
 import mdv.chess.app.data.db.LocalData
 import mdv.chess.app.engine.audit.BlindSpotRegistry
@@ -271,6 +272,12 @@ private fun CatCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(emotion.label, fontSize = 11.sp, color = color, fontWeight = FontWeight.Medium)
+        Text(
+            reactionFor(emotion).line,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+        )
         if (featured) {
             MdvBadge("RIVAL ACTUAL", tone = MdvBadgeTone.Accent)
         }
