@@ -18,6 +18,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -167,6 +168,7 @@ fun PlaySection(
     val scope = rememberCoroutineScope()
     val catRepository = remember { CatStateRepository(LocalData.database(context).characterDao()) }
     var rival by remember { mutableStateOf(CatRoster.all.first()) }
+    var selectedRivalId by remember { mutableStateOf<String?>(null) }
     var auditNote by remember { mutableStateOf<String?>(null) }
     // Reacción visible del gato rival durante la partida (texto + pose).
     val reactionDirector = remember { MatchReactionDirector() }
@@ -377,9 +379,10 @@ fun PlaySection(
             val restoredClock = restoreWhiteMs != null && restoreBlackMs != null
             clockEnabled = if (restoredClock) (whiteMs > 0L || blackMs > 0L || (restoreIncrementMs ?: 0L) > 0L) else clockEnabled
             clockRunning = if (restoredClock) (whiteMs > 0L && blackMs > 0L) && resultMessage == null else base > 0
-            rival = CatIntroDirector.featured(stats.gamesPlayed, playerSnapshot())
+            rival = CatRoster.byId(selectedRivalId ?: CatIntroDirector.featured(stats.gamesPlayed, playerSnapshot()).id) ?: CatIntroDirector.featured(stats.gamesPlayed, playerSnapshot())
             auditNote = null
             currentReaction = null
+            // No resetear selectedRivalId: se conserva la elección del usuario.
             reactionDirector.reset()
             abandonSaved = false
             scope.launch(Dispatchers.IO) {
@@ -646,10 +649,41 @@ fun PlaySection(
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )
-                    val nextRival = CatIntroDirector.featured(stats.gamesPlayed, playerSnapshot())
+                    val metCats = CatIntroDirector.metCats(stats.gamesPlayed)
+                    val teaser = CatIntroDirector.nextTeaser(stats.gamesPlayed)
+                    val defaultRival = CatIntroDirector.featured(stats.gamesPlayed, playerSnapshot())
+                    if (selectedRivalId == null) selectedRivalId = defaultRival.id
                     Spacer(Modifier.height(4.dp))
+                    Text("Rival", style = MaterialTheme.typography.titleSmall)
+                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        metCats.forEach { cat ->
+                            val selected = selectedRivalId == cat.id
+                            OutlinedButton(
+                                onClick = { sounds.uiTap(); selectedRivalId = cat.id },
+                                colors = if (selected) ButtonDefaults.outlinedButtonColors(
+                                    containerColor = cs.primaryContainer,
+                                    contentColor = cs.onPrimaryContainer,
+                                ) else ButtonDefaults.outlinedButtonColors(),
+                            ) {
+                                Text(cat.name, style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                        teaser?.let { t ->
+                            OutlinedButton(
+                                onClick = {},
+                                enabled = false,
+                            ) {
+                                Text("???", style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                    val chosenRival = CatRoster.byId(selectedRivalId ?: defaultRival.id) ?: defaultRival
                     Text(
-                        "Rival: ${nextRival.name} · ${nextRival.specialty}",
+                        "${chosenRival.name} · ${chosenRival.specialty}",
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.primary,
                     )
