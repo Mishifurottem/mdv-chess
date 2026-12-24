@@ -62,3 +62,58 @@ línea por emoción y una por evento.
 - `ui/cats/**`, `ChessBoard.kt` y `LegalMoves.kt`: son de otras sesiones.
 - Nuevos assets de audio o imagen: se reutiliza lo existente.
 - Mopa espejo y nombres canónicos: siguen en Q2/Q4.
+
+---
+
+## 7. Variantes de expresión (48 por gato) y especiales (6)
+
+**Estado:** pendiente de confirmación del PO. Propuesta técnica para no bloquear.
+
+### 7.1 Las 48 variantes
+
+Se interpretan como **estados visuales del retrato** (rig), no como 48 dibujos distintos.
+Cada gato comparte el mismo rig de La camada; lo que cambia por gato es la
+modulación de personalidad (amplitud de gesto, velocidad, paleta de aura).
+
+El rig se compone de **6 ejes** × **8 niveles** = 48 combinaciones nombradas:
+
+| Eje | Niveles |
+|---|---|
+| Párpado (apertura) | cerrado · entrecerrado · neutro · abierto · sorprendido · guiño · parpadeo · dormido |
+| Pupila (dirección) | centro · izquierda · derecha · arriba · abajo · dilatada · contraída · errante |
+| Oreja (postura) | relajada · erguida · hacia atrás · aplanada · una arriba · ambas arriba · temblorosa · rotada |
+| Inclinación (cabeza) | centrada · ligera izq · ligera der · inclinada · alta · baja · girada · erguida |
+| Cola (estado) | quieta · ondulante · erizada · envuelta · extendida · vibrante · caída · levantada |
+| Respiración (ritmo) | lenta · normal · rápida · profunda · contenida · entrecortada · ronroneo · jadeo |
+
+Las 48 variantes son **nombres de combinación** (ej. "guiño + pupila dilatada +
+orejas erguidas + inclinación ligera + cola ondulante + respiración ronroneo")
+que el rig compone a partir de los ejes. Por gato solo cambia la modulación de
+personalidad (qué variantes usa más, con qué intensidad).
+
+### 7.2 Los 6 especiales
+
+Estados raros con tratamiento único (prioridad sobre las 48 normales, animación
+propia, frase exclusiva):
+
+| # | Especial | Cuándo |
+|---|---|---|
+| 1 | Zoomies | Racha de 3 capturas seguidas del jugador |
+| 2 | Erizado total | El gato recibe jaque mate |
+| 3 | Ronroneo profundo | Partida de más de 40 jugadas sin capturas |
+| 4 | Defensivo | El jugador come una pieza del gato |
+| 5 | Ignorándote | El jugador tarda más de 60 s en mover |
+| 6 | Slow blink | El gato gana la partida |
+
+### 7.3 Diálogos
+
+Pendiente de envío del PO. Cuando lleguen, se integran como constantes en
+`data/characters` (una línea por emoción, una por evento, una por especial),
+sin inventar lore extenso. Los textos de §2 y §3 de este plan son placeholders
+reemplazables.
+
+### 7.4 Decisión abierta
+
+- ¿Las 48 son visuales (rig) o diálogos (texto)? Esta propuesta asume visual.
+- ¿Los 6 especiales son por gato o compartidos? Esta propuesta asume compartidos.
+- Confirmar o corregir antes de implementar F6b/F6c.

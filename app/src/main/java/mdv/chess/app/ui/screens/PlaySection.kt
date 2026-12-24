@@ -57,6 +57,9 @@ import mdv.chess.app.data.characters.CatEmotion
 import mdv.chess.app.data.characters.CatEvent
 import mdv.chess.app.data.characters.CatIntroDirector
 import mdv.chess.app.data.characters.CatMoveChooser
+import mdv.chess.app.data.characters.CatMatchEvent
+import mdv.chess.app.data.characters.CatReaction
+import mdv.chess.app.data.characters.MatchReactionDirector
 import mdv.chess.app.data.characters.CatRival
 import mdv.chess.app.data.characters.CatRoster
 import mdv.chess.app.data.characters.CatStateRepository
@@ -165,6 +168,9 @@ fun PlaySection(
     val catRepository = remember { CatStateRepository(LocalData.database(context).characterDao()) }
     var rival by remember { mutableStateOf(CatRoster.all.first()) }
     var auditNote by remember { mutableStateOf<String?>(null) }
+    // Reacción visible del gato rival durante la partida (texto + pose).
+    val reactionDirector = remember { MatchReactionDirector() }
+    var currentReaction by remember { mutableStateOf<CatReaction?>(null) }
 
     // Relojes
     var whiteMs by remember { mutableLongStateOf(0L) }
@@ -262,11 +268,37 @@ fun PlaySection(
             }
         }
         val status = ChessGameStatus.statusOf(next, positions)
+        // Reacción del gato rival ante eventos de la partida (frecuencia acotada).
+        // Solo ante jugadas del humano; las del bot no generan reacción del rival.
+        if (!twoPlayers && moverWasWhite == playerWhite) {
+            val nowMs = System.currentTimeMillis()
+            val event = when {
+                MoveGeneratorKt.isCheckmate(next) -> CatMatchEvent.MATE
+                MoveGeneratorKt.isInCheck(next) -> CatMatchEvent.CHECK
+                move.promotion != null -> CatMatchEvent.PROMOTION
+                isCapture -> CatMatchEvent.CAPTURE
+                else -> null
+            }
+            if (event != null) {
+                val reaction = reactionDirector.reaction(event, catRepository.emotion(rival.id), nowMs)
+                if (reaction != null) currentReaction = reaction
+            }
+        }
         if (status != null) {
             if (MoveGeneratorKt.isCheckmate(next) && prefs.hapticMate) haptics.celebrateMate()
             val token = when {
                 MoveGeneratorKt.isCheckmate(next) -> if (next.isWhiteTurn()) "0-1" else "1-0"
                 else -> "1/2-1/2"
+            }
+            // Reacción de final de partida.
+            if (!twoPlayers && moverWasWhite == playerWhite) {
+                val nowMs = System.currentTimeMillis()
+                val endEvent = when {
+                    MoveGeneratorKt.isCheckmate(next) -> if (next.isWhiteTurn() == playerWhite) CatMatchEvent.LOSS else CatMatchEvent.WIN
+                    else -> CatMatchEvent.DRAW
+                }
+                val reaction = reactionDirector.reaction(endEvent, catRepository.emotion(rival.id), nowMs)
+                if (reaction != null) currentReaction = reaction
             }
             finish(status, token, isMate = MoveGeneratorKt.isCheckmate(next))
         } else {
@@ -347,6 +379,8 @@ fun PlaySection(
             clockRunning = if (restoredClock) (whiteMs > 0L && blackMs > 0L) && resultMessage == null else base > 0
             rival = CatIntroDirector.featured(stats.gamesPlayed, playerSnapshot())
             auditNote = null
+            currentReaction = null
+            reactionDirector.reset()
             abandonSaved = false
             scope.launch(Dispatchers.IO) {
                 runCatching { catRepository.ensureRoster(listOf(rival)) }
@@ -758,6 +792,14 @@ fun PlaySection(
                 )
                 auditNote?.let {
                     Mono(it, size = 10.sp, color = cs.tertiary)
+                }
+                currentReaction?.let { reaction ->
+                    Text(
+                        reaction.line,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.primary,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
                 }
             }
             if (thinking) {
