@@ -51,6 +51,7 @@ enum class Sfx(val file: String, val volume: Float) {
 }
 
 class MdvSounds(context: Context, private val enabled: () -> Boolean) {
+    @Volatile private var foreground = true
     private val appContext = context.applicationContext
     private val pool: SoundPool = SoundPool.Builder()
         .setMaxStreams(4)
@@ -79,7 +80,7 @@ class MdvSounds(context: Context, private val enabled: () -> Boolean) {
     }
 
     fun play(sfx: Sfx, rate: Float = 1f, volumeMul: Float = 1f) {
-        if (!enabled()) return
+        if (!enabled() || !foreground) return
         val id = ids[sfx] ?: return
         val v = (sfx.volume * volumeMul).coerceIn(0f, 1f)
         pool.play(id, v, v, 1, 0, rate.coerceIn(0.5f, 2f))
@@ -133,19 +134,45 @@ class MdvSounds(context: Context, private val enabled: () -> Boolean) {
     /** Blip de emoción de emoción (victoria, comeback). */
     fun catExcited() = play(Sfx.CAT_EXCITED, rate = Random.nextDouble(0.95, 1.05).toFloat())
 
+    fun setForeground(value: Boolean) {
+        foreground = value
+        if (!value) {
+            // Pausar todos los streams activos.
+            runCatching { pool.autoPause() }
+        } else {
+            runCatching { pool.autoResume() }
+        }
+    }
+
     fun release() {
         runCatching { pool.release() }
     }
 }
 
 @Composable
+@Suppress("DEPRECATION")
 fun rememberMdvSounds(enabled: Boolean): MdvSounds {
     val context = LocalContext.current
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
     val enabledRef = remember { java.util.concurrent.atomic.AtomicBoolean(enabled) }
     enabledRef.set(enabled)
     val sounds = remember(context.applicationContext) {
         MdvSounds(context.applicationContext) { enabledRef.get() }
     }
-    DisposableEffect(sounds) { onDispose { sounds.release() } }
+    // Pausar sonidos cuando la app va a segundo plano.
+    DisposableEffect(lifecycleOwner, sounds) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> sounds.setForeground(false)
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> sounds.setForeground(true)
+                else -> {}
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            sounds.release()
+        }
+    }
     return sounds
 }
