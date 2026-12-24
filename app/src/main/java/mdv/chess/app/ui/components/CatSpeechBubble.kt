@@ -100,7 +100,7 @@ fun CatSpeechBubble(
                         sounds = sounds,
                         style = MaterialTheme.typography.bodySmall,
                         color = Color.White,
-                        charDelayMs = 30,
+                        charDelayMs = 55,
                     )
                 }
             }

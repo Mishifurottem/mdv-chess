@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -275,7 +276,8 @@ fun PlaySection(
         if (!twoPlayers && moverWasWhite == playerWhite) {
             val nowMs = System.currentTimeMillis()
             val event = when {
-                MoveGeneratorKt.isCheckmate(next) -> CatMatchEvent.MATE
+                // Mate se maneja en la reacción de final de partida (WIN/LOSS), no aquí.
+                MoveGeneratorKt.isCheckmate(next) -> null
                 MoveGeneratorKt.isInCheck(next) -> CatMatchEvent.CHECK
                 move.promotion != null -> CatMatchEvent.PROMOTION
                 isCapture -> CatMatchEvent.CAPTURE
@@ -900,17 +902,17 @@ fun PlaySection(
         }
 
         // Burbuja verde del gato rival (aparece a un lado del gato, temporal).
-        if (!twoPlayers) {
-            CatSpeechBubble(
-                reaction = currentReaction,
-                catId = rival.id,
-                sounds = sounds,
-                catName = rival.name,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
+        // Espacio reservado para que el tablero no se mueva al aparecer/desaparecer.
+        Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            if (!twoPlayers) {
+                CatSpeechBubble(
+                    reaction = currentReaction,
+                    catId = rival.id,
+                    sounds = sounds,
+                    catName = rival.name,
+                )
+            }
         }
-
-        Spacer(Modifier.height(8.dp))
 
         ChessBoard(
             position = position,
