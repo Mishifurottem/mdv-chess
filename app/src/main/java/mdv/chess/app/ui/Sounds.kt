@@ -66,8 +66,9 @@ class MdvSounds(context: Context, private val enabled: () -> Boolean) {
     }.toMap()
 
     private fun loadSfx(sfx: Sfx): Int? {
-        // Preferir .ogg; fallback a .wav.
-        val candidates = listOf(sfx.file, sfx.file.removeSuffix(".ogg") + ".wav")
+        // Preferir .ogg; fallback a .wav. Evitar doble extensión.
+        val base = sfx.file.removeSuffix(".ogg").removeSuffix(".wav")
+        val candidates = listOf("$base.ogg", "$base.wav")
         for (name in candidates) {
             val id = runCatching {
                 appContext.assets.openFd(name).use { afd -> pool.load(afd, 1) }

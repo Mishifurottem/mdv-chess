@@ -54,7 +54,6 @@ import mdv.chess.app.data.GameOutcome
 import mdv.chess.app.data.LibraryItem
 import mdv.chess.app.data.LibraryType
 import mdv.chess.app.data.StatsStore
-import mdv.chess.app.data.characters.CatEmotion
 import mdv.chess.app.data.characters.CatEvent
 import mdv.chess.app.data.characters.CatIntroDirector
 import mdv.chess.app.data.characters.CatMoveChooser
@@ -282,8 +281,13 @@ fun PlaySection(
                 else -> null
             }
             if (event != null) {
-                val reaction = reactionDirector.reaction(event, catRepository.emotion(rival.id), rival.id, nowMs)
-                if (reaction != null) currentReaction = reaction
+                scope.launch(Dispatchers.IO) {
+                    val emotion = catRepository.emotion(rival.id)
+                    withContext(Dispatchers.Main) {
+                        val reaction = reactionDirector.reaction(event, emotion, rival.id, nowMs)
+                        if (reaction != null) currentReaction = reaction
+                    }
+                }
             }
         }
         if (status != null) {
@@ -299,8 +303,13 @@ fun PlaySection(
                     MoveGeneratorKt.isCheckmate(next) -> if (next.isWhiteTurn() == playerWhite) CatMatchEvent.LOSS else CatMatchEvent.WIN
                     else -> CatMatchEvent.DRAW
                 }
-                val reaction = reactionDirector.reaction(endEvent, catRepository.emotion(rival.id), rival.id, nowMs)
-                if (reaction != null) currentReaction = reaction
+                scope.launch(Dispatchers.IO) {
+                    val emotion = catRepository.emotion(rival.id)
+                    withContext(Dispatchers.Main) {
+                        val reaction = reactionDirector.reaction(endEvent, emotion, rival.id, nowMs)
+                        if (reaction != null) currentReaction = reaction
+                    }
+                }
             }
             finish(status, token, isMate = MoveGeneratorKt.isCheckmate(next))
         } else {
@@ -383,11 +392,14 @@ fun PlaySection(
             auditNote = null
             currentReaction = null
             reactionDirector.reset()
-            // Reacción de inicio de partida.
-            scope.launch {
-                val emotion = withContext(Dispatchers.IO) { catRepository.emotion(rival.id) }
-                val reaction = reactionDirector.reaction(CatMatchEvent.START, emotion, rival.id, System.currentTimeMillis())
-                if (reaction != null) currentReaction = reaction
+            // Reacción de inicio de partida (tras asegurar el roster).
+            scope.launch(Dispatchers.IO) {
+                runCatching { catRepository.ensureRoster(listOf(rival)) }
+                val emotion = catRepository.emotion(rival.id)
+                withContext(Dispatchers.Main) {
+                    val reaction = reactionDirector.reaction(CatMatchEvent.START, emotion, rival.id, System.currentTimeMillis())
+                    if (reaction != null) currentReaction = reaction
+                }
             }
             // No resetear selectedRivalId: se conserva la elección del usuario.
             abandonSaved = false
@@ -455,12 +467,13 @@ fun PlaySection(
         // Es turno del humano: esperar y disparar reacciones de inactividad.
         delay(8_000)
         if (resultMessage != null) return@LaunchedEffect
-        val emotion = withContext(Dispatchers.IO) { catRepository.emotion(rival.id) }
-        val idleReaction = reactionDirector.reaction(CatMatchEvent.IDLE, emotion, rival.id, System.currentTimeMillis())
+        val idleEmotion = withContext(Dispatchers.IO) { catRepository.emotion(rival.id) }
+        val idleReaction = reactionDirector.reaction(CatMatchEvent.IDLE, idleEmotion, rival.id, System.currentTimeMillis())
         if (idleReaction != null) currentReaction = idleReaction
         delay(12_000)
         if (resultMessage != null) return@LaunchedEffect
-        val longThinkReaction = reactionDirector.reaction(CatMatchEvent.LONG_THINK, emotion, rival.id, System.currentTimeMillis())
+        val longThinkEmotion = withContext(Dispatchers.IO) { catRepository.emotion(rival.id) }
+        val longThinkReaction = reactionDirector.reaction(CatMatchEvent.LONG_THINK, longThinkEmotion, rival.id, System.currentTimeMillis())
         if (longThinkReaction != null) currentReaction = longThinkReaction
     }
 
@@ -675,7 +688,11 @@ fun PlaySection(
                     val metCats = CatIntroDirector.metCats(stats.gamesPlayed)
                     val teaser = CatIntroDirector.nextTeaser(stats.gamesPlayed)
                     val defaultRival = CatIntroDirector.featured(stats.gamesPlayed, playerSnapshot())
-                    if (prefs.selectedRivalId == null) prefs.updateSelectedRivalId(defaultRival.id)
+                    if (prefs.selectedRivalId == null) {
+                        LaunchedEffect(defaultRival.id) {
+                            prefs.updateSelectedRivalId(defaultRival.id)
+                        }
+                    }
                     Spacer(Modifier.height(4.dp))
                     Text("Rival", style = MaterialTheme.typography.titleSmall)
                     Spacer(Modifier.height(4.dp))

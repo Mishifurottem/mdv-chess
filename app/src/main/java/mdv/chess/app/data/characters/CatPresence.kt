@@ -65,8 +65,11 @@ fun lineFor(catId: String, event: CatMatchEvent, recentlyUsed: MutableSet<String
     val pool = if (fresh.isNotEmpty()) fresh else options
     val chosen = pool.random()
     recentlyUsed.add(chosen)
-    // Limitar el conjunto de recientes para no bloquear indefinidamente.
-    if (recentlyUsed.size > 20) recentlyUsed.clear()
+    // Limitar el conjunto de recientes: eliminar la mitad más antigua en vez de borrar todo.
+    if (recentlyUsed.size > 20) {
+        val toRemove = recentlyUsed.take(recentlyUsed.size / 2)
+        recentlyUsed.removeAll(toRemove.toSet())
+    }
     return chosen
 }
 
@@ -75,18 +78,19 @@ fun lineFor(catId: String, event: CatMatchEvent, recentlyUsed: MutableSet<String
  * Mutable y determinista (sin reloj propio): el tiempo se pasa desde fuera.
  */
 class MatchReactionDirector(private val cooldownMs: Long = 4_000) {
+    private val lock = Any()
     private var lastAt: Long = Long.MIN_VALUE / 2
 
     private val recentlyUsed = mutableSetOf<String>()
 
     /** Devuelve la reacción o `null` si aún no toca. */
-    fun reaction(event: CatMatchEvent, emotion: CatEmotion, catId: String, nowMs: Long): CatReaction? {
+    fun reaction(event: CatMatchEvent, emotion: CatEmotion, catId: String, nowMs: Long): CatReaction? = synchronized(lock) {
         if (nowMs - lastAt < cooldownMs) return null
         lastAt = nowMs
-        return reactionFor(emotion).copy(line = lineFor(catId, event, recentlyUsed))
+        reactionFor(emotion).copy(line = lineFor(catId, event, recentlyUsed))
     }
 
-    fun reset() {
+    fun reset() = synchronized(lock) {
         lastAt = Long.MIN_VALUE / 2
         recentlyUsed.clear()
     }
