@@ -55,6 +55,7 @@ import mdv.chess.app.data.GameOutcome
 import mdv.chess.app.data.LibraryItem
 import mdv.chess.app.data.LibraryType
 import mdv.chess.app.data.StatsStore
+import mdv.chess.app.data.characters.CatEmotion
 import mdv.chess.app.data.characters.CatEvent
 import mdv.chess.app.data.characters.CatIntroDirector
 import mdv.chess.app.data.characters.CatMoveChooser
@@ -174,6 +175,7 @@ fun PlaySection(
     // Reacción visible del gato rival durante la partida (texto + pose).
     val reactionDirector = remember { MatchReactionDirector() }
     var currentReaction by remember { mutableStateOf<CatReaction?>(null) }
+    var rivalEmotion by remember { mutableStateOf(CatEmotion.CALM) }
 
     // Relojes
     var whiteMs by remember { mutableLongStateOf(0L) }
@@ -287,6 +289,7 @@ fun PlaySection(
                 scope.launch(Dispatchers.IO) {
                     val emotion = catRepository.emotion(rival.id)
                     withContext(Dispatchers.Main) {
+                        rivalEmotion = emotion
                         val reaction = reactionDirector.reaction(event, emotion, rival.id, nowMs)
                         if (reaction != null) currentReaction = reaction
                     }
@@ -309,6 +312,7 @@ fun PlaySection(
                 scope.launch(Dispatchers.IO) {
                     val emotion = catRepository.emotion(rival.id)
                     withContext(Dispatchers.Main) {
+                        rivalEmotion = emotion
                         val reaction = reactionDirector.reaction(endEvent, emotion, rival.id, nowMs)
                         if (reaction != null) currentReaction = reaction
                     }
@@ -395,14 +399,9 @@ fun PlaySection(
             auditNote = null
             currentReaction = null
             reactionDirector.reset()
-            // Reacción de inicio de partida (tras asegurar el roster).
+            // Asegurar roster en IO.
             scope.launch(Dispatchers.IO) {
                 runCatching { catRepository.ensureRoster(listOf(rival)) }
-                val emotion = catRepository.emotion(rival.id)
-                withContext(Dispatchers.Main) {
-                    val reaction = reactionDirector.reaction(CatMatchEvent.START, emotion, rival.id, System.currentTimeMillis())
-                    if (reaction != null) currentReaction = reaction
-                }
             }
             // No resetear selectedRivalId: se conserva la elección del usuario.
             abandonSaved = false
@@ -462,6 +461,15 @@ fun PlaySection(
         }
     }
 
+    // Reacción de inicio de partida.
+    LaunchedEffect(started, rival) {
+        if (!started) return@LaunchedEffect
+        val emotion = withContext(Dispatchers.IO) { catRepository.emotion(rival.id) }
+        rivalEmotion = emotion
+        val reaction = reactionDirector.reaction(CatMatchEvent.START, emotion, rival.id, System.currentTimeMillis())
+        if (reaction != null) currentReaction = reaction
+    }
+
     // Detección de inactividad del jugador: dispara IDLE y LONG_THINK.
     LaunchedEffect(position, started, twoPlayers, resultMessage) {
         if (!started || twoPlayers || resultMessage != null) return@LaunchedEffect
@@ -471,11 +479,13 @@ fun PlaySection(
         delay(8_000)
         if (resultMessage != null) return@LaunchedEffect
         val idleEmotion = withContext(Dispatchers.IO) { catRepository.emotion(rival.id) }
+        rivalEmotion = idleEmotion
         val idleReaction = reactionDirector.reaction(CatMatchEvent.IDLE, idleEmotion, rival.id, System.currentTimeMillis())
         if (idleReaction != null) currentReaction = idleReaction
         delay(12_000)
         if (resultMessage != null) return@LaunchedEffect
         val longThinkEmotion = withContext(Dispatchers.IO) { catRepository.emotion(rival.id) }
+        rivalEmotion = longThinkEmotion
         val longThinkReaction = reactionDirector.reaction(CatMatchEvent.LONG_THINK, longThinkEmotion, rival.id, System.currentTimeMillis())
         if (longThinkReaction != null) currentReaction = longThinkReaction
     }
@@ -910,6 +920,7 @@ fun PlaySection(
                     catId = rival.id,
                     sounds = sounds,
                     catName = rival.name,
+                    emotion = rivalEmotion,
                 )
             }
         }
