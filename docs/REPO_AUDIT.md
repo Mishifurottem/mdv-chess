@@ -2,6 +2,10 @@
 
 **Fecha:** 2026-12-20 · **Rama:** `feat/ecosystem-v4` · **Base:** `main` (`463c3a8`)
 
+> **(OBSOLETO: 2026-12-24)** Las cifras de esta auditoría están desactualizadas:
+> el repo tiene 2 tests instrumentados (`androidTest/`) y 436 tests unitarios.
+> Se conserva como referencia histórica.
+
 Fuente de verdad: el repositorio real. Nada de este documento asume APKs de
 referencia ni archivos ausentes.
 

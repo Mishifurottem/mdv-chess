@@ -1,5 +1,9 @@
 # Estado del proyecto
 
+> **(OBSOLETO: 2026-12-24)** Este documento refleja el estado a fecha 2026-12-19 (v12-beta).
+> El estado actual es `mdv_chess_v16 gamma` (versionCode 16) con 436 tests, cat ecosystem F6 completo,
+> diálogos integrados y sonidos 8-bit. Se conserva como referencia histórica.
+
 Estado técnico real de MDVchess a fecha 2026-12-19. La evidencia de esta auditoría se recogió sobre `v12-beta` (`versionCode 12`); la versión en preparación es `mdv_chess_v16 gamma`.
 
 Notas de versionado:

@@ -10,7 +10,7 @@
   <a href="https://github.com/Mishifurottem/mdv-chess/releases/tag/v12-beta">
     <img src="https://img.shields.io/badge/Release-v12--beta-2ea44f?style=for-the-badge" alt="Release" />
   </a>
-  <img src="https://img.shields.io/badge/Tests-429%20passing-brightgreen?style=for-the-badge" alt="Tests" />
+  <img src="https://img.shields.io/badge/Tests-436%20passing-brightgreen?style=for-the-badge" alt="Tests" />
   <img src="https://img.shields.io/badge/Coverage-13%25%2B-yellow?style=for-the-badge" alt="Coverage" />
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <a href="LICENSE">

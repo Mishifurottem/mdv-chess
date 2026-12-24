@@ -1,9 +1,10 @@
 # Arquitectura
 
-**Estado actual del repo:** app Android de un solo módulo `:app`, UI Compose,
-motores locales en proceso, núcleo ajedrecístico en `app/libs/mdv-chess-core.jar`
-y persistencia en `SharedPreferences` + archivos. Sin Room, sin personajes y sin
-capa de privacidad propia.
+> **(OBSOLETO: 2026-12-24)** Este documento describe el estado del repo antes de
+> la integración de Room, el ecosistema felino y la capa de privacidad.
+> El estado actual incluye Room (`MdvDatabase`), 23 archivos en `data/characters/`,
+> `privacy/PrivacyController`, temas Botanical y 436 tests.
+> Se conserva como referencia histórica.
 
 ## Subsistemas objetivo (desacoplados)
 
