@@ -474,6 +474,7 @@ private fun SectionPage(
     when (index) {
         0 -> {
             // El disco va en IO: la composición nunca espera a los archivos.
+            @Suppress("ProduceStateDoesNotAssignValue")
             val libraryItems by produceState(initialValue = emptyList<LibraryItem>(), library) {
                 value = library.listAsync()
             }

@@ -393,6 +393,7 @@ fun AnalyzeSection(
                 // El motor emite `info` en ráfaga: el SAN se calcula cuando la
                 // línea se asienta y fuera del hilo principal, no en cada emisión.
                 val lines = info.lines
+                @Suppress("ProduceStateDoesNotAssignValue")
                 val renderedLines by produceState(
                     initialValue = emptyList<Pair<EngineLine, String>>(),
                     lines,
@@ -400,11 +401,11 @@ fun AnalyzeSection(
                 ) {
                     if (lines.isEmpty()) {
                         value = emptyList()
-                        return@produceState
-                    }
-                    delay(250)
-                    value = withContext(Dispatchers.Default) {
-                        lines.map { line -> line to pvToSanText(position, line.pv, 6) }
+                    } else {
+                        delay(250)
+                        value = withContext(Dispatchers.Default) {
+                            lines.map { line -> line to pvToSanText(position, line.pv, 6) }
+                        }
                     }
                 }
                 renderedLines.forEach { (line, sanText) ->
