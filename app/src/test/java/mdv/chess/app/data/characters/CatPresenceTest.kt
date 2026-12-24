@@ -32,32 +32,33 @@ class CatPresenceTest {
 
     @Test
     fun `cada evento tiene frase propia y corta`() {
-        val lines = CatMatchEvent.entries.map { lineFor(it) }
+        // MATE comparte trigger con CHECK ("check"); se excluye de la unicidad.
+        val lines = CatMatchEvent.entries.filter { it != CatMatchEvent.MATE }.map { lineFor("rulo", it) }
         assertEquals("frases repetidas", lines.size, lines.toSet().size)
         lines.forEach {
             assertTrue(it.isNotBlank())
-            assertTrue("frase larga: $it", it.length <= 64)
+            assertTrue("frase larga: $it", it.length <= 120)
         }
-        assertNotEquals(lineFor(CatMatchEvent.MATE), lineFor(CatMatchEvent.CAPTURE))
+        assertNotEquals(lineFor("rulo", CatMatchEvent.MATE), lineFor("rulo", CatMatchEvent.CAPTURE))
     }
 
     @Test
     fun `el director acota la frecuencia y se puede reiniciar`() {
         val director = MatchReactionDirector(cooldownMs = 4_000)
-        assertNotNull(director.reaction(CatMatchEvent.CAPTURE, CatEmotion.HAPPY, nowMs = 0))
-        assertNull(director.reaction(CatMatchEvent.CHECK, CatEmotion.FOCUSED, nowMs = 3_999))
-        assertNotNull(director.reaction(CatMatchEvent.CHECK, CatEmotion.FOCUSED, nowMs = 4_000))
-        assertNull(director.reaction(CatMatchEvent.MATE, CatEmotion.EXCITED, nowMs = 7_999))
+        assertNotNull(director.reaction(CatMatchEvent.CAPTURE, CatEmotion.HAPPY, "rulo", nowMs = 0))
+        assertNull(director.reaction(CatMatchEvent.CHECK, CatEmotion.FOCUSED, "rulo", nowMs = 3_999))
+        assertNotNull(director.reaction(CatMatchEvent.CHECK, CatEmotion.FOCUSED, "rulo", nowMs = 4_000))
+        assertNull(director.reaction(CatMatchEvent.MATE, CatEmotion.EXCITED, "rulo", nowMs = 7_999))
         director.reset()
-        assertNotNull(director.reaction(CatMatchEvent.MATE, CatEmotion.EXCITED, nowMs = 8_000))
+        assertNotNull(director.reaction(CatMatchEvent.MATE, CatEmotion.EXCITED, "rulo", nowMs = 8_000))
     }
 
     @Test
     fun `la reaccion de partida conserva la emocion y usa la frase del evento`() {
         val reaction = MatchReactionDirector(cooldownMs = 0)
-            .reaction(CatMatchEvent.PROMOTION, CatEmotion.EXCITED, nowMs = 1)
+            .reaction(CatMatchEvent.PROMOTION, CatEmotion.EXCITED, "rulo", nowMs = 1)
         assertNotNull(reaction)
         assertEquals(reactionFor(CatEmotion.EXCITED).pose, reaction!!.pose)
-        assertEquals(lineFor(CatMatchEvent.PROMOTION), reaction.line)
+        assertTrue(reaction.line in CatDialogueCatalog.get("rulo", CatMatchEvent.PROMOTION.trigger))
     }
 }

@@ -36,18 +36,38 @@ fun reactionFor(emotion: CatEmotion): CatReaction = when (emotion) {
 }
 
 /** Eventos de partida que merecen una frase del rival. */
-enum class CatMatchEvent { CAPTURE, CHECK, MATE, DRAW, WIN, LOSS, PROMOTION, BOT_MISTAKE }
+enum class CatMatchEvent(val trigger: String) {
+    CAPTURE("capture"),
+    CHECK("check"),
+    MATE("check"),
+    DRAW("draw"),
+    WIN("defeat"),
+    LOSS("victory"),
+    PROMOTION("strong_move"),
+    BOT_MISTAKE("mistake"),
+    START("start"),
+    IDLE("idle"),
+    LONG_THINK("long_think"),
+    STRONG_MOVE("strong_move"),
+    MISTAKE("mistake"),
+    COMEBACK("comeback"),
+}
 
-/** Frase corta por situación; reemplazable sin tocar el resto del sistema. */
-fun lineFor(event: CatMatchEvent): String = when (event) {
-    CatMatchEvent.CAPTURE -> "Te comiste una pieza. Bien visto."
-    CatMatchEvent.CHECK -> "Jaque. No te duermas."
-    CatMatchEvent.MATE -> "Mate. La camada lo vio venir."
-    CatMatchEvent.DRAW -> "Tablas. A medias, pero justo."
-    CatMatchEvent.WIN -> "Victoria. Los bigotes lo sabían."
-    CatMatchEvent.LOSS -> "Derrota. Mañana se vuelve a ronronear."
-    CatMatchEvent.PROMOTION -> "Coronaste. Eso cambia la partida."
-    CatMatchEvent.BOT_MISTAKE -> "El bot resbaló. Aprovecha."
+/**
+ * Devuelve un diálogo del catálogo para el gato y trigger dados.
+ * Si no hay diálogos o el gato no existe, devuelve una cadena vacía.
+ * El selector aplica no-repetición reciente a través de [recentlyUsed].
+ */
+fun lineFor(catId: String, event: CatMatchEvent, recentlyUsed: MutableSet<String> = mutableSetOf()): String {
+    val options = CatDialogueCatalog.get(catId, event.trigger)
+    if (options.isEmpty()) return ""
+    val fresh = options.filter { it !in recentlyUsed }
+    val pool = if (fresh.isNotEmpty()) fresh else options
+    val chosen = pool.random()
+    recentlyUsed.add(chosen)
+    // Limitar el conjunto de recientes para no bloquear indefinidamente.
+    if (recentlyUsed.size > 20) recentlyUsed.clear()
+    return chosen
 }
 
 /**
@@ -57,14 +77,17 @@ fun lineFor(event: CatMatchEvent): String = when (event) {
 class MatchReactionDirector(private val cooldownMs: Long = 4_000) {
     private var lastAt: Long = Long.MIN_VALUE / 2
 
+    private val recentlyUsed = mutableSetOf<String>()
+
     /** Devuelve la reacción o `null` si aún no toca. */
-    fun reaction(event: CatMatchEvent, emotion: CatEmotion, nowMs: Long): CatReaction? {
+    fun reaction(event: CatMatchEvent, emotion: CatEmotion, catId: String, nowMs: Long): CatReaction? {
         if (nowMs - lastAt < cooldownMs) return null
         lastAt = nowMs
-        return reactionFor(emotion).copy(line = lineFor(event))
+        return reactionFor(emotion).copy(line = lineFor(catId, event, recentlyUsed))
     }
 
     fun reset() {
         lastAt = Long.MIN_VALUE / 2
+        recentlyUsed.clear()
     }
 }
