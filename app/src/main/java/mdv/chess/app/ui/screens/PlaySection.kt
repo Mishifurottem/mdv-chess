@@ -868,16 +868,7 @@ fun PlaySection(
                 auditNote?.let {
                     Mono(it, size = 10.sp, color = cs.tertiary)
                 }
-                // Burbuja verde del gato rival (aparece a un lado, temporal).
-                if (!twoPlayers) {
-                    CatSpeechBubble(
-                        reaction = currentReaction,
-                        catId = rival.id,
-                        sounds = sounds,
-                        catName = rival.name,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
+
             }
             if (thinking) {
                 CircularProgressIndicator(Modifier.height(18.dp), strokeWidth = 2.dp, color = cs.primary)
@@ -907,6 +898,19 @@ fun PlaySection(
                 ClockTile("Blancas", { whiteMs }, active = position.isWhiteTurn(), modifier = Modifier.weight(1f))
             }
         }
+
+        // Burbuja verde del gato rival (aparece a un lado del gato, temporal).
+        if (!twoPlayers) {
+            CatSpeechBubble(
+                reaction = currentReaction,
+                catId = rival.id,
+                sounds = sounds,
+                catName = rival.name,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+        }
+
+        Spacer(Modifier.height(8.dp))
 
         ChessBoard(
             position = position,
