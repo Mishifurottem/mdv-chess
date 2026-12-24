@@ -913,7 +913,7 @@ fun PlaySection(
 
         // Burbuja verde del gato rival (aparece a un lado del gato, temporal).
         // Espacio reservado para que el tablero no se mueva al aparecer/desaparecer.
-        Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
             if (!twoPlayers) {
                 CatSpeechBubble(
                     reaction = currentReaction,

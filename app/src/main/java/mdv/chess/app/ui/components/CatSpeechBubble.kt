@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,9 +36,9 @@ import mdv.chess.app.ui.MdvSounds
 import mdv.chess.app.ui.cats.render.CamadaPortrait
 
 /**
- * Mini burbuja verde de diálogo del gato rival, estilo Mittens.
- * El gato (retrato vectorial) aparece a la izquierda del texto.
- * Aparece temporalmente (6s) y no superpone el tablero.
+ * Burbuja de diálogo del gato rival, estilo Mittens.
+ * El gato (retrato vectorial grande) está FUERA de la burbuja, a la izquierda.
+ * La burbuja es verde botánico y persiste mientras haya una reacción activa.
  */
 @Composable
 fun CatSpeechBubble(
@@ -55,46 +54,51 @@ fun CatSpeechBubble(
     LaunchedEffect(reaction) {
         if (reaction != null) {
             visible = true
-            delay(6000)
-            visible = false
+            // Persiste: no se oculta automáticamente.
         } else {
+            // Ocultar tras un tiempo si no hay nueva reacción
+            delay(8000)
             visible = false
         }
     }
 
     AnimatedVisibility(
         visible = visible && reaction != null,
-        enter = fadeIn() + slideInHorizontally(initialOffsetX = { -it / 3 }) + scaleIn(initialScale = 0.7f),
-        exit = fadeOut() + slideOutHorizontally(targetOffsetX = { -it / 3 }) + scaleOut(targetScale = 0.7f),
+        enter = fadeIn() + slideInHorizontally(initialOffsetX = { -it / 3 }) + scaleIn(initialScale = 0.8f),
+        exit = fadeOut() + slideOutHorizontally(targetOffsetX = { -it / 3 }) + scaleOut(targetScale = 0.8f),
         modifier = modifier,
     ) {
         reaction?.let { r ->
             Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF4CAF50).copy(alpha = 0.9f))
-                    .border(1.dp, Color(0xFF2E7D32).copy(alpha = 0.7f), RoundedCornerShape(16.dp))
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                // Gato a la izquierda (retrato vectorial, pequeño)
-                Box(Modifier.size(48.dp, 40.dp)) {
+                // Gato GRANDE fuera de la burbuja, a la izquierda
+                Box(Modifier.size(64.dp, 56.dp)) {
                     CamadaPortrait(
                         catId = catId,
                         mood = emotion,
                         animate = true,
-                        modifier = Modifier.size(48.dp, 40.dp),
+                        modifier = Modifier.size(64.dp, 56.dp),
                     )
                 }
-                TypewriterText(
-                    text = r.line,
-                    catId = catId,
-                    sounds = sounds,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color.White,
-                    charDelayMs = 55,
-                )
+                // Burbuja verde botánico (más pequeña, a la derecha del gato)
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color(0xFF3F6B46).copy(alpha = 0.92f))
+                        .border(1.dp, Color(0xFF2A4A30).copy(alpha = 0.7f), RoundedCornerShape(14.dp))
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                ) {
+                    TypewriterText(
+                        text = r.line,
+                        catId = catId,
+                        sounds = sounds,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color(0xFFF5F3EA),
+                        charDelayMs = 55,
+                    )
+                }
             }
         }
     }
