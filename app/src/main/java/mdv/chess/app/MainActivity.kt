@@ -86,6 +86,7 @@ import mdv.chess.app.ui.screens.PlaySection
 import mdv.chess.app.ui.screens.SettingsDialog
 import mdv.chess.app.ui.screens.TrainSection
 import mdv.chess.app.ui.rememberMdvSounds
+import mdv.chess.app.ui.MdvSounds
 import mdv.chess.app.ui.theme.GlobalThemeId
 import mdv.chess.app.ui.theme.MdvTheme
 import mdv.chess.app.ui.components.MdvIcon
@@ -398,6 +399,7 @@ private fun AppRoot(prefs: AppPrefs, stats: StatsStore, library: GameLibrary, en
                                     playSeed = fen
                                     navigate(1)
                                 },
+                                sounds = sounds,
                             )
                         }
                         BotanicalPageFrame(
@@ -455,6 +457,7 @@ private fun SectionPage(
     stats: StatsStore,
     library: GameLibrary,
     engineManager: EngineManager,
+    sounds: MdvSounds? = null,
     modifier: Modifier = Modifier,
     continueGame: Boolean = false,
     onContinueConsumed: () -> Unit = {},
@@ -512,6 +515,7 @@ private fun SectionPage(
             onOpenInAnalyze = onOpenSeedInAnalyze,
             onPlayFen = onPlayFen,
             modifier = modifier,
+            sounds = sounds,
         )
     }
 }

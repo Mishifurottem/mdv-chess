@@ -45,6 +45,7 @@ import mdv.chess.app.data.characters.CatProfile
 import mdv.chess.app.data.characters.CatRival
 import mdv.chess.app.data.characters.CatRoster
 import mdv.chess.app.data.characters.CatStateRepository
+import mdv.chess.app.ui.MdvSounds
 import mdv.chess.app.data.characters.reactionFor
 import mdv.chess.app.data.characters.EmotionEngine
 import mdv.chess.app.data.db.LocalData
@@ -58,6 +59,7 @@ import mdv.chess.app.ui.components.MdvButton
 import mdv.chess.app.ui.components.MdvProgress
 import mdv.chess.app.ui.components.Panel
 import mdv.chess.app.ui.components.SectionHeader
+import mdv.chess.app.ui.components.TypewriterText
 import mdv.chess.app.ui.motion.mdvPressable
 
 /** Color de cada humor: provisional, a juego con el tema oscuro. */
@@ -82,6 +84,7 @@ fun CatsSection(
     stats: StatsStore,
     modifier: Modifier = Modifier,
     scrollable: Boolean = true,
+    sounds: MdvSounds? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -189,6 +192,7 @@ fun CatsSection(
                         featured = cat.id == featured.id,
                         budget = budget,
                         animate = cat.id in animatedIds,
+                        sounds = sounds,
                         modifier = Modifier.weight(1f),
                         onClick = { simulate(cat) },
                     )
@@ -250,6 +254,7 @@ private fun CatCard(
     budget: CamadaBudget,
     animate: Boolean,
     featured: Boolean = false,
+    sounds: MdvSounds? = null,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -272,12 +277,23 @@ private fun CatCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(emotion.label, fontSize = 11.sp, color = color, fontWeight = FontWeight.Medium)
-        Text(
-            reactionFor(emotion).line,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2,
-        )
+        if (featured && sounds != null) {
+            TypewriterText(
+                text = reactionFor(emotion).line,
+                catId = cat.id,
+                sounds = sounds,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                charDelayMs = 40,
+            )
+        } else {
+            Text(
+                reactionFor(emotion).line,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+            )
+        }
         if (featured) {
             MdvBadge("RIVAL ACTUAL", tone = MdvBadgeTone.Accent)
         }

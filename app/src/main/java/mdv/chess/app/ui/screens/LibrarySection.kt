@@ -47,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import mdv.chess.app.data.AppPrefs
+import mdv.chess.app.ui.MdvSounds
 import mdv.chess.app.data.GameLibrary
 import mdv.chess.app.data.LibraryItem
 import mdv.chess.app.data.LibraryType
@@ -87,6 +88,7 @@ fun LibrarySection(
     onOpenInAnalyze: (AnalysisSeed) -> Unit,
     onPlayFen: (String) -> Unit,
     modifier: Modifier = Modifier,
+    sounds: MdvSounds? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
@@ -223,7 +225,7 @@ fun LibrarySection(
                 }
             }
             "Gatos" -> item {
-                CatsSection(prefs = prefs, stats = stats, scrollable = false)
+                CatsSection(prefs = prefs, stats = stats, scrollable = false, sounds = sounds)
             }
             else -> item {
                 if (UiFeatures.LABORATORY_ENABLED) {

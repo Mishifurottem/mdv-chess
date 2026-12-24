@@ -33,6 +33,17 @@ enum class Sfx(val file: String, val volume: Float) {
     PUZZLE_SOLVED("sfx/puzzle_solved.ogg", 0.75f),
     PGN_LOAD("sfx/pgn_load.ogg", 0.45f),
     HISTORY("sfx/history_step.ogg", 0.30f),
+    CAT_BLIP_RULO("sfx/cat_blip_rulo.wav", 0.40f),
+    CAT_BLIP_CHISMOSO("sfx/cat_blip_chismoso.wav", 0.35f),
+    CAT_BLIP_NOCTIS("sfx/cat_blip_noctis.wav", 0.30f),
+    CAT_BLIP_CHETO("sfx/cat_blip_cheto.wav", 0.35f),
+    CAT_BLIP_TAMAL("sfx/cat_blip_tamal.wav", 0.30f),
+    CAT_BLIP_RUBICO("sfx/cat_blip_rubico.wav", 0.35f),
+    CAT_BLIP_TOSTADA("sfx/cat_blip_tostada.wav", 0.40f),
+    CAT_BLIP_COPITO("sfx/cat_blip_copito.wav", 0.30f),
+    CAT_BLIP_TURBO("sfx/cat_blip_turbo.wav", 0.35f),
+    CAT_BLIP_SARDINA("sfx/cat_blip_sardina.wav", 0.35f),
+    CAT_BLIP_MOPA("sfx/cat_blip_mopa.wav", 0.35f),
 }
 
 class MdvSounds(context: Context, private val enabled: () -> Boolean) {
@@ -88,6 +99,25 @@ class MdvSounds(context: Context, private val enabled: () -> Boolean) {
     fun puzzleSolved() = play(Sfx.PUZZLE_SOLVED, rate = 1.08f)
     fun pgnLoad() = play(Sfx.PGN_LOAD)
     fun history(forward: Boolean) = play(Sfx.HISTORY, rate = if (forward) 1.05f else 0.95f)
+
+    /** Blip de voz del gato (estilo Undertale) para el diálogo que se está mostrando. */
+    fun catBlip(catId: String) {
+        val sfx = when (catId) {
+            "rulo" -> Sfx.CAT_BLIP_RULO
+            "chismoso" -> Sfx.CAT_BLIP_CHISMOSO
+            "noctis" -> Sfx.CAT_BLIP_NOCTIS
+            "cheto" -> Sfx.CAT_BLIP_CHETO
+            "tamal" -> Sfx.CAT_BLIP_TAMAL
+            "rubico" -> Sfx.CAT_BLIP_RUBICO
+            "tostada" -> Sfx.CAT_BLIP_TOSTADA
+            "copito" -> Sfx.CAT_BLIP_COPITO
+            "turbo" -> Sfx.CAT_BLIP_TURBO
+            "sardina" -> Sfx.CAT_BLIP_SARDINA
+            "mopa" -> Sfx.CAT_BLIP_MOPA
+            else -> Sfx.CAT_BLIP_RULO
+        }
+        play(sfx, rate = Random.nextDouble(0.95, 1.05).toFloat())
+    }
 
     fun release() {
         runCatching { pool.release() }
