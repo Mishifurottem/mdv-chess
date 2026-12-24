@@ -122,6 +122,10 @@ class AppPrefs private constructor(context: Context) {
     var engineKey by mutableStateOf(prefs.getString("engine_key", "mdv") ?: "mdv")
         private set
 
+    /** Gato rival seleccionado en Jugar (id del roster); null = automático. */
+    var selectedRivalId by mutableStateOf(prefs.getString("selected_rival_id", null))
+        private set
+
     var lastGameFen by mutableStateOf(prefs.getString("last_fen", "") ?: "")
         private set
     var lastGameMoves by mutableStateOf(prefs.getString("last_moves", "") ?: "")
@@ -266,6 +270,12 @@ class AppPrefs private constructor(context: Context) {
     fun updateEngineKey(value: String) {
         engineKey = value
         prefs.edit().putString("engine_key", value).apply()
+    }
+
+    fun updateSelectedRivalId(value: String?) {
+        selectedRivalId = value
+        if (value == null) prefs.edit().remove("selected_rival_id").apply()
+        else prefs.edit().putString("selected_rival_id", value).apply()
     }
 
     fun saveLastGame(

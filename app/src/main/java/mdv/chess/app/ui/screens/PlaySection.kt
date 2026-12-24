@@ -168,7 +168,6 @@ fun PlaySection(
     val scope = rememberCoroutineScope()
     val catRepository = remember { CatStateRepository(LocalData.database(context).characterDao()) }
     var rival by remember { mutableStateOf(CatRoster.all.first()) }
-    var selectedRivalId by remember { mutableStateOf<String?>(null) }
     var auditNote by remember { mutableStateOf<String?>(null) }
     // Reacción visible del gato rival durante la partida (texto + pose).
     val reactionDirector = remember { MatchReactionDirector() }
@@ -379,7 +378,7 @@ fun PlaySection(
             val restoredClock = restoreWhiteMs != null && restoreBlackMs != null
             clockEnabled = if (restoredClock) (whiteMs > 0L || blackMs > 0L || (restoreIncrementMs ?: 0L) > 0L) else clockEnabled
             clockRunning = if (restoredClock) (whiteMs > 0L && blackMs > 0L) && resultMessage == null else base > 0
-            rival = CatRoster.byId(selectedRivalId ?: CatIntroDirector.featured(stats.gamesPlayed, playerSnapshot()).id) ?: CatIntroDirector.featured(stats.gamesPlayed, playerSnapshot())
+            rival = CatRoster.byId(prefs.selectedRivalId ?: CatIntroDirector.featured(stats.gamesPlayed, playerSnapshot()).id) ?: CatIntroDirector.featured(stats.gamesPlayed, playerSnapshot())
             auditNote = null
             currentReaction = null
             // No resetear selectedRivalId: se conserva la elección del usuario.
@@ -652,7 +651,7 @@ fun PlaySection(
                     val metCats = CatIntroDirector.metCats(stats.gamesPlayed)
                     val teaser = CatIntroDirector.nextTeaser(stats.gamesPlayed)
                     val defaultRival = CatIntroDirector.featured(stats.gamesPlayed, playerSnapshot())
-                    if (selectedRivalId == null) selectedRivalId = defaultRival.id
+                    if (prefs.selectedRivalId == null) prefs.updateSelectedRivalId(defaultRival.id)
                     Spacer(Modifier.height(4.dp))
                     Text("Rival", style = MaterialTheme.typography.titleSmall)
                     Spacer(Modifier.height(4.dp))
@@ -661,9 +660,9 @@ fun PlaySection(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         metCats.forEach { cat ->
-                            val selected = selectedRivalId == cat.id
+                            val selected = prefs.selectedRivalId == cat.id
                             OutlinedButton(
-                                onClick = { sounds.uiTap(); selectedRivalId = cat.id },
+                                onClick = { sounds.uiTap(); prefs.updateSelectedRivalId(cat.id) },
                                 colors = if (selected) ButtonDefaults.outlinedButtonColors(
                                     containerColor = cs.primaryContainer,
                                     contentColor = cs.onPrimaryContainer,
@@ -681,7 +680,7 @@ fun PlaySection(
                             }
                         }
                     }
-                    val chosenRival = CatRoster.byId(selectedRivalId ?: defaultRival.id) ?: defaultRival
+                    val chosenRival = CatRoster.byId(prefs.selectedRivalId ?: defaultRival.id) ?: defaultRival
                     Text(
                         "${chosenRival.name} · ${chosenRival.specialty}",
                         style = MaterialTheme.typography.bodySmall,
