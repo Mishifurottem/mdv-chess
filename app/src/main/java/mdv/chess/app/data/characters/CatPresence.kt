@@ -77,7 +77,7 @@ fun lineFor(catId: String, event: CatMatchEvent, recentlyUsed: MutableSet<String
  * Acota las reacciones para no molestar: como mucho una cada [cooldownMs].
  * Mutable y determinista (sin reloj propio): el tiempo se pasa desde fuera.
  */
-class MatchReactionDirector(private val cooldownMs: Long = 4_000) {
+class MatchReactionDirector(private val cooldownMs: Long = 6_000) {
     private val lock = Any()
     private var lastAt: Long = Long.MIN_VALUE / 2
 

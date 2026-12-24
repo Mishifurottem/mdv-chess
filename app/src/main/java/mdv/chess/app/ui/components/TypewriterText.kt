@@ -32,7 +32,7 @@ fun TypewriterText(
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.bodySmall,
     color: Color = Color.Unspecified,
-    charDelayMs: Long = 35,
+    charDelayMs: Long = 60,
     onFinished: () -> Unit = {},
 ) {
     var displayed by remember(text) { mutableStateOf("") }

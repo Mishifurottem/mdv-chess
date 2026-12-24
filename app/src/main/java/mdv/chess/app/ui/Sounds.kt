@@ -33,21 +33,21 @@ enum class Sfx(val file: String, val volume: Float) {
     PUZZLE_SOLVED("sfx/puzzle_solved.ogg", 0.75f),
     PGN_LOAD("sfx/pgn_load.ogg", 0.45f),
     HISTORY("sfx/history_step.ogg", 0.30f),
-    CAT_BLIP_RULO("sfx/cat_blip_rulo.wav", 0.40f),
-    CAT_BLIP_CHISMOSO("sfx/cat_blip_chismoso.wav", 0.35f),
-    CAT_BLIP_NOCTIS("sfx/cat_blip_noctis.wav", 0.30f),
-    CAT_BLIP_CHETO("sfx/cat_blip_cheto.wav", 0.35f),
-    CAT_BLIP_TAMAL("sfx/cat_blip_tamal.wav", 0.30f),
-    CAT_BLIP_RUBICO("sfx/cat_blip_rubico.wav", 0.35f),
-    CAT_BLIP_TOSTADA("sfx/cat_blip_tostada.wav", 0.40f),
-    CAT_BLIP_COPITO("sfx/cat_blip_copito.wav", 0.30f),
-    CAT_BLIP_TURBO("sfx/cat_blip_turbo.wav", 0.35f),
-    CAT_BLIP_SARDINA("sfx/cat_blip_sardina.wav", 0.35f),
-    CAT_BLIP_MOPA("sfx/cat_blip_mopa.wav", 0.35f),
-    CAT_HAPPY("sfx/cat_happy.wav", 0.40f),
-    CAT_SAD("sfx/cat_sad.wav", 0.35f),
-    CAT_THINKING("sfx/cat_thinking.wav", 0.30f),
-    CAT_EXCITED("sfx/cat_excited.wav", 0.40f),
+    CAT_BLIP_RULO("sfx/cat_blip_rulo.wav", 0.65f),
+    CAT_BLIP_CHISMOSO("sfx/cat_blip_chismoso.wav", 0.60f),
+    CAT_BLIP_NOCTIS("sfx/cat_blip_noctis.wav", 0.55f),
+    CAT_BLIP_CHETO("sfx/cat_blip_cheto.wav", 0.60f),
+    CAT_BLIP_TAMAL("sfx/cat_blip_tamal.wav", 0.55f),
+    CAT_BLIP_RUBICO("sfx/cat_blip_rubico.wav", 0.60f),
+    CAT_BLIP_TOSTADA("sfx/cat_blip_tostada.wav", 0.65f),
+    CAT_BLIP_COPITO("sfx/cat_blip_copito.wav", 0.55f),
+    CAT_BLIP_TURBO("sfx/cat_blip_turbo.wav", 0.60f),
+    CAT_BLIP_SARDINA("sfx/cat_blip_sardina.wav", 0.60f),
+    CAT_BLIP_MOPA("sfx/cat_blip_mopa.wav", 0.60f),
+    CAT_HAPPY("sfx/cat_happy.wav", 0.65f),
+    CAT_SAD("sfx/cat_sad.wav", 0.60f),
+    CAT_THINKING("sfx/cat_thinking.wav", 0.55f),
+    CAT_EXCITED("sfx/cat_excited.wav", 0.65f),
 }
 
 class MdvSounds(context: Context, private val enabled: () -> Boolean) {
@@ -56,7 +56,7 @@ class MdvSounds(context: Context, private val enabled: () -> Boolean) {
         .setMaxStreams(4)
         .setAudioAttributes(
             AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_GAME)
+                .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build(),
         ).build()

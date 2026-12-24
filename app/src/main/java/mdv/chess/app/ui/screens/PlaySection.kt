@@ -461,9 +461,11 @@ fun PlaySection(
         }
     }
 
-    // Reacción de inicio de partida.
+    // Reacción de inicio de partida (tras 2s para que el jugador vea el tablero).
     LaunchedEffect(started, rival) {
         if (!started) return@LaunchedEffect
+        delay(2_000)
+        if (resultMessage != null) return@LaunchedEffect
         val emotion = withContext(Dispatchers.IO) { catRepository.emotion(rival.id) }
         rivalEmotion = emotion
         val reaction = reactionDirector.reaction(CatMatchEvent.START, emotion, rival.id, System.currentTimeMillis())
@@ -476,13 +478,13 @@ fun PlaySection(
         val botWhite = !playerWhite
         if (position.isWhiteTurn() == botWhite) return@LaunchedEffect
         // Es turno del humano: esperar y disparar reacciones de inactividad.
-        delay(8_000)
+        delay(15_000)
         if (resultMessage != null) return@LaunchedEffect
         val idleEmotion = withContext(Dispatchers.IO) { catRepository.emotion(rival.id) }
         rivalEmotion = idleEmotion
         val idleReaction = reactionDirector.reaction(CatMatchEvent.IDLE, idleEmotion, rival.id, System.currentTimeMillis())
         if (idleReaction != null) currentReaction = idleReaction
-        delay(12_000)
+        delay(20_000)
         if (resultMessage != null) return@LaunchedEffect
         val longThinkEmotion = withContext(Dispatchers.IO) { catRepository.emotion(rival.id) }
         rivalEmotion = longThinkEmotion
