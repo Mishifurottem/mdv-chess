@@ -129,6 +129,10 @@ class MainActivity : ComponentActivity() {
                     runCatching {
                         appContext.assets.openFd("sfx/boot_done.wav").use { doneId = bootPool.load(it, 1) }
                     }
+                    var chimeId = 0
+                    runCatching {
+                        appContext.assets.openFd("sfx/boot_chime.wav").use { chimeId = bootPool.load(it, 1) }
+                    }
                     runCatching {
                         val afd = appContext.assets.openFd("sfx/boot_tick.wav")
                         loopPlayer.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
@@ -139,6 +143,7 @@ class MainActivity : ComponentActivity() {
                     }
                     bootStatus = "BOOTING"
                     bootLabel = "Inicializando sistema..."
+                    if (chimeId != 0) runCatching { bootPool.play(chimeId, 0.40f, 0.40f, 1, 0, 1f) }
                     // Carga real
                     val loaded = withContext(Dispatchers.IO) {
                         val p = AppPrefs.of(appContext)

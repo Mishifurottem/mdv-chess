@@ -32,8 +32,11 @@ class CatPresenceTest {
 
     @Test
     fun `cada evento tiene frase propia y corta`() {
-        // MATE comparte trigger con CHECK ("check"); se excluye de la unicidad.
-        val lines = CatMatchEvent.entries.filter { it != CatMatchEvent.MATE }.map { lineFor("rulo", it) }
+        // Algunos eventos comparten trigger (MATE/CHECK, PROMOTION/STRONG_MOVE, BOT_MISTAKE/MISTAKE).
+        val uniqueTriggers = CatMatchEvent.entries.map { it.trigger }.distinct()
+        val lines = uniqueTriggers.map { trigger ->
+            CatDialogueCatalog.get("rulo", trigger).firstOrNull() ?: ""
+        }
         assertEquals("frases repetidas", lines.size, lines.toSet().size)
         lines.forEach {
             assertTrue(it.isNotBlank())
