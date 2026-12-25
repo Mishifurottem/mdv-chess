@@ -61,7 +61,7 @@ conexión. No declara el permiso `INTERNET`.
 
 ## Capturas
 
-> Capturas de `0.3.0-alpha`; pendientes de actualizar para `v12-beta`.
+> Capturas de versiones anteriores; se actualizarán para `v16 gamma`.
 
 <div align="center">
 
