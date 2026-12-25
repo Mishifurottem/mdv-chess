@@ -61,7 +61,7 @@ conexión. No declara el permiso `INTERNET`.
 
 ## Capturas
 
-> Capturas de versiones anteriores; se actualizarán para `v16 gamma`.
+> Capturas actualizadas para `v16 gamma` (recortadas, sin datos sensibles).
 
 <div align="center">
 
@@ -69,43 +69,43 @@ conexión. No declara el permiso `INTERNET`.
   <tbody>
     <tr>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/01-inicio.jpeg" target="_blank"><img src="capturas/01-inicio.jpeg" alt="MDVchess: pantalla de inicio" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Inicio</sub>
+        <a href="capturas/01-inicio.png" target="_blank"><img src="capturas/01-inicio.png" alt="MDVchess: pantalla de inicio" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Inicio</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/02-jugar.jpeg" target="_blank"><img src="capturas/02-jugar.jpeg" alt="MDVchess: pantalla de juego" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Jugar</sub>
+        <a href="capturas/02-jugar.png" target="_blank"><img src="capturas/02-jugar.png" alt="MDVchess: pantalla de juego" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Jugar</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/03-analizar.jpeg" target="_blank"><img src="capturas/03-analizar.jpeg" alt="MDVchess: pantalla de análisis" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Analizar</sub>
-      </td>
-    </tr>
-    <tr>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/04-entrenar.jpeg" target="_blank"><img src="capturas/04-entrenar.jpeg" alt="MDVchess: pantalla de entrenamiento" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Entrenar</sub>
-      </td>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/05-biblioteca-1.jpeg" target="_blank"><img src="capturas/05-biblioteca-1.jpeg" alt="MDVchess: análisis con gráfico de evaluación" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Análisis · evaluación</sub>
-      </td>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/06-ajustes.jpeg" target="_blank"><img src="capturas/06-ajustes.jpeg" alt="MDVchess: ajustes" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Ajustes</sub>
+        <a href="capturas/03-analizar.png" target="_blank"><img src="capturas/03-analizar.png" alt="MDVchess: pantalla de análisis" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Analizar</sub>
       </td>
     </tr>
     <tr>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/07-puzzle.jpeg" target="_blank"><img src="capturas/07-puzzle.jpeg" alt="MDVchess: puzzle en juego" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Puzzle en juego</sub>
+        <a href="capturas/04-entrenar.png" target="_blank"><img src="capturas/04-entrenar.png" alt="MDVchess: pantalla de entrenamiento" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Entrenar</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/08-biblioteca-2.jpeg" target="_blank"><img src="capturas/08-biblioteca-2.jpeg" alt="MDVchess: biblioteca" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Biblioteca</sub>
+        <a href="capturas/05-biblioteca.png" target="_blank"><img src="capturas/05-biblioteca.png" alt="MDVchess: análisis con gráfico de evaluación" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Análisis · evaluación</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/09-menu-1.jpeg" target="_blank"><img src="capturas/09-menu-1.jpeg" alt="MDVchess: estación de ajedrez" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Inicio · estación</sub>
+        <a href="capturas/06-ajustes.png" target="_blank"><img src="capturas/06-ajustes.png" alt="MDVchess: ajustes" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Ajustes</sub>
       </td>
     </tr>
     <tr>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/10-menu-2.jpeg" target="_blank"><img src="capturas/10-menu-2.jpeg" alt="MDVchess: nueva partida" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Jugar · nueva partida</sub>
+        <a href="capturas/07-gatos.png" target="_blank"><img src="capturas/07-gatos.png" alt="MDVchess: puzzle en juego" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Puzzle en juego</sub>
       </td>
       <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/11-final-partida.jpeg" target="_blank"><img src="capturas/11-final-partida.jpeg" alt="MDVchess: final de partida" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Final de partida</sub>
+        <a href="capturas/05-biblioteca.png" target="_blank"><img src="capturas/05-biblioteca.png" alt="MDVchess: biblioteca" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Biblioteca</sub>
+      </td>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/01-inicio.png" target="_blank"><img src="capturas/01-inicio.png" alt="MDVchess: estación de ajedrez" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Inicio · estación</sub>
+      </td>
+    </tr>
+    <tr>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/02-jugar.png" target="_blank"><img src="capturas/02-jugar.png" alt="MDVchess: nueva partida" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Jugar · nueva partida</sub>
+      </td>
+      <td style="width: 33%; padding: 4px; text-align: center;">
+        <a href="capturas/02-jugar.png" target="_blank"><img src="capturas/02-jugar.png" alt="MDVchess: final de partida" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Final de partida</sub>
       </td>
     </tr>
   </tbody>
