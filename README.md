@@ -8,8 +8,9 @@
 
 <p>
   <a href="https://github.com/Mishifurottem/mdv-chess/releases/tag/v12-beta">
-    <img src="https://img.shields.io/badge/Release-v12--beta-2ea44f?style=for-the-badge" alt="Release" />
+    <img src="https://img.shields.io/badge/Release-v12--beta-2ea44f?style=for-the-badge" alt="Release v12-beta" />
   </a>
+  <img src="https://img.shields.io/badge/Dev-v16--gamma-blue?style=for-the-badge" alt="Dev v16-gamma" />
   <img src="https://img.shields.io/badge/Tests-436%20passing-brightgreen?style=for-the-badge" alt="Tests" />
   <img src="https://img.shields.io/badge/Coverage-13%25%2B-yellow?style=for-the-badge" alt="Coverage" />
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
@@ -34,6 +35,7 @@
 - [Descarga](#descarga)
 - [Limitaciones](#limitaciones)
 - [Sobre el desarrollador](#sobre-el-desarrollador)
+- [Cambios v16 (gamma)](#cambios-v16-gamma--en-desarrollo)
 - [Cambios v12 (beta)](#cambios-v12-beta)
 - [Documentación](#documentación)
 - [English](#english)
@@ -164,6 +166,16 @@ Proyecto independiente de **MDVchess / Osis**, mantenido por **mishifu**
 ([@Mishifurottem](https://github.com/Mishifurottem)): una sola persona, sin
 empresa ni equipo, con filosofía *Privacy First*. Identidad, filosofía y forma
 de contacto completas en [docs/ABOUT.md](docs/ABOUT.md).
+
+## Cambios v16 (gamma) — en desarrollo
+
+Ecosistema felino en producción: 594 diálogos con personalidad por gato (estilo
+comedia negra), diálogos Undertale (typewriter + blip 8-bit por gato), selector
+de rival con desbloqueo real, burbuja verde sobre el tablero, modo +18 en Ajustes.
+Corrección de causa raíz del tablero (jugadas legales contra la posición viva).
+Tema Botánico (Dark/White) con 23 temas heredados ocultos. 24 SFX propios.
+Preparación para lanzamiento: licencia Apache-2.0, CI/CD, PRIVACY.md, SBOM.
+Detalle completo por versión en [CHANGELOG.md](CHANGELOG.md).
 
 ## Cambios v12 (beta)
 
