@@ -61,57 +61,15 @@ conexión. No declara el permiso `INTERNET`.
 
 ## Capturas
 
-> Capturas actualizadas para `v16 gamma`.
+Las capturas se generan localmente y no se versionan en el repo (para evitar
+datos sensibles en la barra de estado). Para generarlas:
 
-<div align="center">
-
-<table style="width: 100%; max-width: 900px; border-collapse: collapse; margin: 10px auto;">
-  <tbody>
-    <tr>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/01-inicio.png" target="_blank"><img src="capturas/01-inicio.png" alt="MDVchess: pantalla de inicio" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Inicio</sub>
-      </td>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/02-jugar.png" target="_blank"><img src="capturas/02-jugar.png" alt="MDVchess: pantalla de juego" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Jugar</sub>
-      </td>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/03-analizar.png" target="_blank"><img src="capturas/03-analizar.png" alt="MDVchess: pantalla de análisis" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Analizar</sub>
-      </td>
-    </tr>
-    <tr>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/04-entrenar.png" target="_blank"><img src="capturas/04-entrenar.png" alt="MDVchess: pantalla de entrenamiento" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Entrenar</sub>
-      </td>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/05-biblioteca.png" target="_blank"><img src="capturas/05-biblioteca.png" alt="MDVchess: análisis con gráfico de evaluación" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Análisis · evaluación</sub>
-      </td>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/06-ajustes.png" target="_blank"><img src="capturas/06-ajustes.png" alt="MDVchess: ajustes" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Ajustes</sub>
-      </td>
-    </tr>
-    <tr>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/07-gatos.png" target="_blank"><img src="capturas/07-gatos.png" alt="MDVchess: puzzle en juego" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Puzzle en juego</sub>
-      </td>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/05-biblioteca.png" target="_blank"><img src="capturas/05-biblioteca.png" alt="MDVchess: biblioteca" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Biblioteca</sub>
-      </td>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/01-inicio.png" target="_blank"><img src="capturas/01-inicio.png" alt="MDVchess: estación de ajedrez" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Inicio · estación</sub>
-      </td>
-    </tr>
-    <tr>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/02-jugar.png" target="_blank"><img src="capturas/02-jugar.png" alt="MDVchess: nueva partida" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Jugar · nueva partida</sub>
-      </td>
-      <td style="width: 33%; padding: 4px; text-align: center;">
-        <a href="capturas/02-jugar.png" target="_blank"><img src="capturas/02-jugar.png" alt="MDVchess: final de partida" style="width: 100%; border: 1px solid #ddd; border-radius: 6px;" /></a><br><sub>Final de partida</sub>
-      </td>
-    </tr>
-  </tbody>
-</table>
-
-</div>
+```sh
+adb shell am start -n mdv.chess.app/.MainActivity
+adb exec-out screencap -p > captura.png
+# Recortar barra de estado (60px arriba, 20px abajo)
+python3 -c "from PIL import Image; im=Image.open('captura.png'); im.crop((0,60,im.size[0],im.size[1]-20)).save('captura.png')"
+```
 
 ## Requisitos
 
