@@ -61,7 +61,7 @@ conexión. No declara el permiso `INTERNET`.
 
 ## Capturas
 
-> Capturas actualizadas para `v16 gamma` (recortadas, sin datos sensibles).
+> Capturas actualizadas para `v16 gamma`.
 
 <div align="center">
 
