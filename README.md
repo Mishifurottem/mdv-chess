@@ -126,8 +126,8 @@ conexión. No declara el permiso `INTERNET`.
 
 | Versión | APK | Descripción |
 |---|---|---|
-| **mdv_chess_v16 gamma** (en preparación) | — | `versionCode 16`; sustituye a v12-beta. Aún sin APK publicado. |
-| **v12-beta** (última publicada) | `MDV-Chess-v12-beta.apk` | Pre-release en prueba. Últimos cambios. |
+| **mdv_chess_v16 gamma** (publicada) | `MDV-Chess-v16-gamma-release.apk` | `versionCode 16`. Ecosistema felino, diálogos Undertale, sonidos 8-bit, burbuja verde, modo +18. |
+| **v12-beta** (anterior) | `MDV-Chess-v12-beta.apk` | Pre-release en prueba. Últimos cambios. |
 | anteriores | ver [Releases](https://github.com/Mishifurottem/mdv-chess/releases) | Versiones previas; solo la última recibe parches. |
 
 Los números `vN` son el `versionCode` del APK. Los arreglos se acumulan solo en la
@@ -183,6 +183,12 @@ Onboarding persistente, arranque en frío, temas globales, nuevos sets de piezas
 correcciones en Entrenar y endurecimiento de estabilidad/seguridad. Detalle
 completo por versión en [CHANGELOG.md](CHANGELOG.md).
 
+## Contribuir
+
+¿Quieres contribuir? Lee [CONTRIBUTING.md](CONTRIBUTING.md) para el flujo de
+trabajo, reglas del proyecto y estilo de código. Para reportar bugs, usa la
+plantilla de issue. Para vulnerabilidades, sigue [SECURITY.md](SECURITY.md).
+
 ## Documentación
 
 | Documento | Contenido |
@@ -213,7 +219,8 @@ no `INTERNET` permission, no telemetry.
 - **Train** with offline puzzles; **Library** for games, positions and your cat
   collection stored locally.
 - **Cats:** the roster is introduced gradually, with a rotating rival that
-  adapts to your play style.
+  adapts to your play style. 594 dialogues with personality per cat (Undertale
+  style typewriter + 8-bit blip). Green speech bubble over the board. +18 mode.
 - **UI:** continuous panoramic ribbon between modules and a botanical "Plant UI"
   theme with reversible stop-motion plant growth.
 - Engines: MDV Engine (own) and Rusha (lightweight).
