@@ -57,6 +57,8 @@ import mdv.chess.app.data.LibraryType
 import mdv.chess.app.data.StatsStore
 import mdv.chess.app.data.characters.CatEmotion
 import mdv.chess.app.data.characters.CatEvent
+import mdv.chess.app.data.characters.gamePhase
+import mdv.chess.app.data.characters.allowedTriggers
 import mdv.chess.app.data.characters.CatIntroDirector
 import mdv.chess.app.data.characters.CatMoveChooser
 import mdv.chess.app.data.characters.CatMatchEvent
@@ -285,7 +287,8 @@ fun PlaySection(
                 isCapture -> CatMatchEvent.CAPTURE
                 else -> null
             }
-            if (event != null) {
+            val phase = gamePhase(sans.size)
+            if (event != null && event.trigger in allowedTriggers(phase)) {
                 scope.launch(Dispatchers.IO) {
                     val emotion = catRepository.emotion(rival.id)
                     withContext(Dispatchers.Main) {

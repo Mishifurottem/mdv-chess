@@ -36,6 +36,35 @@ fun reactionFor(emotion: CatEmotion): CatReaction = when (emotion) {
 }
 
 /** Eventos de partida que merecen una frase del rival. */
+/** Fase de la partida según el número de jugadas. */
+enum class GamePhase { OPENING, MIDDLEGAME, ENDGAME }
+
+/** Calidad de una jugada según el cambio de evaluación (en centipawns). */
+enum class MoveQuality { BRILLIANT, GOOD, INACCURACY, MISTAKE, BLUNDER }
+
+fun gamePhase(moveCount: Int): GamePhase = when {
+    moveCount < 10 -> GamePhase.OPENING
+    moveCount < 30 -> GamePhase.MIDDLEGAME
+    else -> GamePhase.ENDGAME
+}
+
+fun moveQuality(evalDeltaCp: Int): MoveQuality = when {
+    evalDeltaCp >= 100 -> MoveQuality.BRILLIANT
+    evalDeltaCp >= -50 -> MoveQuality.GOOD
+    evalDeltaCp >= -100 -> MoveQuality.INACCURACY
+    evalDeltaCp >= -200 -> MoveQuality.MISTAKE
+    else -> MoveQuality.BLUNDER
+}
+
+/** Triggers permitidos por fase de partida. */
+fun allowedTriggers(phase: GamePhase): Set<String> = when (phase) {
+    GamePhase.OPENING -> setOf("start", "idle", "mistake", "capture", "strong_move")
+    GamePhase.MIDDLEGAME -> setOf("start", "idle", "long_think", "mistake", "capture", "check",
+        "strong_move", "comeback", "victory", "defeat", "draw", "promotion")
+    GamePhase.ENDGAME -> setOf("idle", "long_think", "mistake", "capture", "check",
+        "strong_move", "comeback", "victory", "defeat", "draw")
+}
+
 enum class CatMatchEvent(val trigger: String) {
     CAPTURE("capture"),
     CHECK("check"),

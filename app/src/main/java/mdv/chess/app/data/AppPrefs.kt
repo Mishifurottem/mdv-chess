@@ -122,6 +122,10 @@ class AppPrefs private constructor(context: Context) {
     var engineKey by mutableStateOf(prefs.getString("engine_key", "mdv") ?: "mdv")
         private set
 
+    /** Modo +18: diálogos más confianzudos (requiere confirmación del usuario). */
+    var adultMode by mutableStateOf(prefs.getBoolean("adult_mode", false))
+        private set
+
     /** Gato rival seleccionado en Jugar (id del roster); null = automático. */
     var selectedRivalId by mutableStateOf(prefs.getString("selected_rival_id", null))
         private set
@@ -270,6 +274,11 @@ class AppPrefs private constructor(context: Context) {
     fun updateEngineKey(value: String) {
         engineKey = value
         prefs.edit().putString("engine_key", value).apply()
+    }
+
+    fun updateAdultMode(value: Boolean) {
+        adultMode = value
+        prefs.edit().putBoolean("adult_mode", value).apply()
     }
 
     fun updateSelectedRivalId(value: String?) {

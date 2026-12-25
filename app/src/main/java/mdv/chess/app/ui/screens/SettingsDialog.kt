@@ -279,6 +279,7 @@ fun SettingsDialog(
                     MdvToggleRow("Flecha del último movimiento", "Se dibuja sobre el tablero", prefs.showArrow, prefs::updateShowArrow)
                     MdvToggleRow("Vibración", "Respuesta táctil al mover", prefs.haptics, prefs::updateHaptics)
                     MdvToggleRow("Sonidos", "Audio al mover y navegar", prefs.sounds, prefs::updateSounds)
+                    MdvToggleRow("Modo +18", "Diálogos más confianzudos de los gatos (requiere confirmación)", prefs.adultMode, prefs::updateAdultMode)
                 }
 
                 SettingGroup("Motor") {
