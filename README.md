@@ -249,4 +249,6 @@ Distribuido bajo la licencia [Apache-2.0](LICENSE). Los avisos de terceros está
 
 <div align="center">
   <sub>Desarrollado por <strong>MDVchess</strong> · <strong>Osis</strong></sub>
+  <br><br>
+  <sub>🎄 Feliz Navidad a todos · Merry Christmas to all 🎄</sub>
 </div>
