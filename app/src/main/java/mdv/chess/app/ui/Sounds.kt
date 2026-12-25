@@ -8,6 +8,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import kotlin.random.Random
+import mdv.chess.app.data.characters.CatEmotion
 
 /**
  * Efectos de sonido locales (offline) empaquetados en `app/src/main/assets/sfx/`
@@ -106,8 +107,9 @@ class MdvSounds(context: Context, private val enabled: () -> Boolean) {
     fun pgnLoad() = play(Sfx.PGN_LOAD)
     fun history(forward: Boolean) = play(Sfx.HISTORY, rate = if (forward) 1.05f else 0.95f)
 
-    /** Blip de voz del gato (estilo Undertale) para el diálogo que se está mostrando. */
-    fun catBlip(catId: String) {
+    /** Blip de voz del gato (estilo Undertale) para el diálogo que se está mostrando.
+     *  El pitch varía según la emoción del gato para hacerlo dinámico. */
+    fun catBlip(catId: String, emotion: CatEmotion? = null) {
         val sfx = when (catId) {
             "rulo" -> Sfx.CAT_BLIP_RULO
             "chismoso" -> Sfx.CAT_BLIP_CHISMOSO
@@ -122,7 +124,17 @@ class MdvSounds(context: Context, private val enabled: () -> Boolean) {
             "mopa" -> Sfx.CAT_BLIP_MOPA
             else -> Sfx.CAT_BLIP_RULO
         }
-        play(sfx, rate = Random.nextDouble(0.95, 1.05).toFloat())
+        // Pitch dinámico según emoción
+        val baseRate = when (emotion) {
+            CatEmotion.EXCITED -> Random.nextDouble(1.15, 1.25)
+            CatEmotion.HAPPY -> Random.nextDouble(1.05, 1.15)
+            CatEmotion.FOCUSED -> Random.nextDouble(1.0, 1.1)
+            CatEmotion.CALM -> Random.nextDouble(0.95, 1.05)
+            CatEmotion.SLEEPY -> Random.nextDouble(0.75, 0.85)
+            CatEmotion.FRUSTRATED -> Random.nextDouble(0.85, 0.95)
+            null -> Random.nextDouble(0.95, 1.05)
+        }
+        play(sfx, rate = baseRate.toFloat())
     }
 
     /** Blip de emoción positiva (captura buena, jaque, etc.). */

@@ -94,6 +94,7 @@ fun CatSpeechBubble(
                         text = r.line,
                         catId = catId,
                         sounds = sounds,
+                        emotion = emotion,
                         style = MaterialTheme.typography.labelSmall,
                         color = Color(0xFFF5F3EA),
                         charDelayMs = 60,

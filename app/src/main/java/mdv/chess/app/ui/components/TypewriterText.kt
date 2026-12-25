@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import kotlinx.coroutines.delay
 import mdv.chess.app.ui.MdvSounds
+import mdv.chess.app.data.characters.CatEmotion
 
 /**
  * Texto que se revela carácter por carácter (estilo Undertale), con un blip
@@ -29,6 +30,7 @@ fun TypewriterText(
     text: String,
     catId: String,
     sounds: MdvSounds,
+    emotion: CatEmotion? = null,
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.bodySmall,
     color: Color = Color.Unspecified,
@@ -48,7 +50,7 @@ fun TypewriterText(
             // Blip cada ciertos caracteres (no en espacios ni puntuación)
             val ch = text[i]
             if (ch.isLetterOrDigit()) {
-                sounds.catBlip(catId)
+                sounds.catBlip(catId, emotion)
             }
             delay(charDelayMs)
         }
